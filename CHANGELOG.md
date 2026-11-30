@@ -7,6 +7,29 @@ the public API; such changes are listed under "Changed" with a migration note.
 
 ## [Unreleased]
 
+### Changed
+
+- Site: the playground is no longer a separate app on its own port. Its scenes live in
+  the documentation site under `#/playground/<scene>` (one dev server: `pnpm dev`);
+  former `?scene=` links are redirected. The e2e, visual and benchmark suites open the
+  scenes there.
+- Site: StudentHub's app shell — the sidebar (brand, search button, navigation with
+  collapsible playground scenes) and one full-width sticky site header of the same height
+  on every page: the page title and its context, and the language and theme at the right
+  end. Page search opens in a dialog (the sidebar button, `/` or Ctrl/⌘+K; arrows and
+  Enter). A page's own controls sit in the page as a toolbar under its lead; sections are
+  listed in the “On this page” rail (examples and performance included) instead of
+  in-page chips. Centred footer, balanced card grids, and a chart builder with the
+  preview beside a sticky settings card (Data, Appearance, Behaviour tabs), then metrics
+  and code.
+- Playground scenes: charts format numbers and dates in the site language; the scene's
+  own chart-locale select and the `?locale=` parameter are gone.
+- The benchmark scene is now the “Speed test”, written for visitors: pick a workload
+  (four presets or fine-tuning), run one six-step test with its progress shown, and read
+  a plain verdict and a graded time for every step. Single steps stay one click away;
+  the `window.__bench` harness and the `chart`/`points`/`charts`/`renderer` parameters
+  are unchanged.
+
 ## [0.1.0] - 2026-11-27
 
 First public release.

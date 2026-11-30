@@ -35,7 +35,7 @@ package would only make sense for a framework-free SVG string renderer
 
 Workspace packages resolve each other's **TypeScript sources** in development
 through the custom export condition `@startupjafari/source` (see `tsconfig.base.json`
-`customConditions`, `vitest.config.ts`, playground `vite.config.ts`). No build is
+`customConditions`, `vitest.config.ts`, the site's `vite.config.ts`). No build is
 needed to test or develop. Published manifests (`publishConfig.exports`) expose
 only `dist`.
 
