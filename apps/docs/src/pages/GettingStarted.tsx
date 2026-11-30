@@ -2,7 +2,9 @@ import type { ReactNode } from 'react';
 import { CHARTS } from '../docs/charts';
 import { kkPlural, ruPlural, useT, useText, type L } from '../i18n';
 import { Link } from '../lib/router';
-import { Callout, PageHeader, Section } from '../ui/Callout';
+import { VERSION } from '../lib/version';
+import { Callout, Section } from '../ui/Callout';
+import { PageHeader } from '../ui/page-header';
 
 const PACKAGE_NAMES = [
   '@startupjafari/charts',
@@ -37,9 +39,9 @@ interface GettingStartedText {
 const TEXT: L<GettingStartedText> = {
   en: {
     lead: 'Jafari Charts is a data visualisation library for React, built from scratch: its own scales, tick algorithms, curves, layouts, interactions, SVG and Canvas renderers.',
-    statusTitle: 'Status: 0.1.0 (development)',
+    statusTitle: `Status: ${VERSION}, the first public release`,
     status:
-      'The library is not published to npm yet and the API may still change before 1.0. This site documents the current source in the repository.',
+      'The library is on npm. Until 1.0 a minor version may change the API; the changelog lists every change. This site documents the current source in the repository.',
     principles: 'Principles',
     principleItems: [
       <>
@@ -102,9 +104,9 @@ const TEXT: L<GettingStartedText> = {
   },
   ru: {
     lead: 'Jafari Charts — библиотека визуализации данных для React, написанная с нуля: собственные шкалы, алгоритмы делений, кривые, раскладки, взаимодействия, SVG- и Canvas-рендереры.',
-    statusTitle: 'Статус: 0.1.0 (в разработке)',
+    statusTitle: `Статус: ${VERSION}, первый публичный релиз`,
     status:
-      'Библиотека ещё не опубликована в npm, и до версии 1.0 API может меняться. Этот сайт описывает текущие исходники в репозитории.',
+      'Библиотека опубликована в npm. До версии 1.0 минорная версия может менять API; все изменения перечислены в журнале изменений. Этот сайт описывает текущие исходники в репозитории.',
     principles: 'Принципы',
     principleItems: [
       <>
@@ -168,9 +170,9 @@ const TEXT: L<GettingStartedText> = {
   },
   kk: {
     lead: 'Jafari Charts — React үшін нөлден жазылған деректерді визуализациялау кітапханасы: өз шкалалары, бөліктерді таңдау алгоритмдері, қисықтары, орналасулары, өзара әрекеттесулері, SVG және Canvas рендерерлері бар.',
-    statusTitle: 'Күйі: 0.1.0 (әзірленуде)',
+    statusTitle: `Күйі: ${VERSION}, алғашқы жария шығарылым`,
     status:
-      'Кітапхана npm-де әлі жарияланған жоқ, 1.0 нұсқасына дейін API өзгеруі мүмкін. Бұл сайт репозиторийдегі ағымдағы бастапқы кодты сипаттайды.',
+      'Кітапхана npm-де жарияланған. 1.0 нұсқасына дейін кіші нұсқа API-ді өзгертуі мүмкін; барлық өзгеріс өзгерістер журналында көрсетілген. Бұл сайт репозиторийдегі ағымдағы бастапқы кодты сипаттайды.',
     principles: 'Қағидаттар',
     principleItems: [
       <>
@@ -241,7 +243,7 @@ export function GettingStarted() {
   return (
     <article>
       <PageHeader eyebrow={ui.nav.gettingStarted} title={ui.pages.introduction} lead={t.lead} />
-      <Callout tone="warning" title={t.statusTitle}>
+      <Callout tone="info" title={t.statusTitle}>
         {t.status}
       </Callout>
 

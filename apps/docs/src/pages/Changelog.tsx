@@ -1,7 +1,8 @@
 import changelog from '../../../../CHANGELOG.md?raw';
 import { useLang, useT, useText, type L } from '../i18n';
 import { Markdown } from '../lib/markdown';
-import { Callout, PageHeader } from '../ui/Callout';
+import { Callout } from '../ui/Callout';
+import { PageHeader } from '../ui/page-header';
 
 interface ChangelogText {
   lead: string;

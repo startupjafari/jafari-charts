@@ -36,9 +36,15 @@ function osPrefersDark(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+/** `?theme=light|dark` (the e2e suites use it) wins over the stored choice for this visit. */
+function fromQuery(): SiteTheme | null {
+  const v = new URLSearchParams(location.search).get('theme');
+  return v === 'light' || v === 'dark' ? v : null;
+}
+
 /** In-memory preference, so the choice works even when storage is blocked. */
 let preference: ThemePreference =
-  typeof window === 'undefined' ? 'system' : (readStored() ?? 'system');
+  typeof window === 'undefined' ? 'system' : (fromQuery() ?? readStored() ?? 'system');
 
 function current(): SiteTheme {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
@@ -54,6 +60,12 @@ function apply(theme: SiteTheme): void {
 /** Applies and remembers the visitor's choice (`system` forgets the stored one). */
 export function setThemePreference(next: ThemePreference): void {
   preference = next;
+  // An explicit choice replaces the `?theme=` override in the address.
+  const url = new URL(location.href);
+  if (url.searchParams.has('theme')) {
+    url.searchParams.delete('theme');
+    history.replaceState(history.state, '', url);
+  }
   writeStored(next === 'system' ? null : next);
   apply(next === 'system' ? (osPrefersDark() ? 'dark' : 'light') : next);
 }

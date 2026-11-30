@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { useT, useText, type L } from '../i18n';
 import { Link } from '../lib/router';
-import { PageHeader, Section } from '../ui/Callout';
+import { Section } from '../ui/Callout';
+import { PageHeader } from '../ui/page-header';
 import { Example } from '../ui/Example';
 
 interface Step {

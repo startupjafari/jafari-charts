@@ -12,7 +12,13 @@ export function Flag({ code, className }: { code: FlagCode; className?: string }
 
   if (code === 'ru') {
     return (
-      <svg viewBox="0 0 24 18" className={cls} aria-hidden preserveAspectRatio="none">
+      <svg
+        viewBox="0 0 24 18"
+        className={cls}
+        data-flag={code}
+        aria-hidden
+        preserveAspectRatio="none"
+      >
         <rect width="24" height="6" y="0" fill="#ffffff" />
         <rect width="24" height="6" y="6" fill="#0039a6" />
         <rect width="24" height="6" y="12" fill="#d52b1e" />
@@ -22,7 +28,13 @@ export function Flag({ code, className }: { code: FlagCode; className?: string }
 
   if (code === 'kz') {
     return (
-      <svg viewBox="0 0 24 18" className={cls} aria-hidden preserveAspectRatio="none">
+      <svg
+        viewBox="0 0 24 18"
+        className={cls}
+        data-flag={code}
+        aria-hidden
+        preserveAspectRatio="none"
+      >
         <rect width="24" height="18" fill="#00afca" />
         <circle cx="12" cy="8.5" r="3.1" fill="#fec50c" />
         <g stroke="#fec50c" strokeWidth="0.6">
@@ -39,7 +51,13 @@ export function Flag({ code, className }: { code: FlagCode; className?: string }
   const s = `s-${uid}`;
   const t = `t-${uid}`;
   return (
-    <svg viewBox="0 0 60 30" className={cls} aria-hidden preserveAspectRatio="none">
+    <svg
+      viewBox="0 0 60 30"
+      className={cls}
+      data-flag={code}
+      aria-hidden
+      preserveAspectRatio="none"
+    >
       <clipPath id={s}>
         <path d="M0,0 v30 h60 v-30 z" />
       </clipPath>

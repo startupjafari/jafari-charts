@@ -1,6 +1,7 @@
 import { formatNumber, type CurveType, type Renderer, type ThemeMode } from '@startupjafari/charts';
 import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLang, useT, useText, type L } from '../i18n';
+import { RotateCcw } from 'lucide-react';
 import { Link } from '../lib/router';
 import {
   BASE_COLORS,
@@ -19,7 +20,8 @@ import {
 } from '../playground/model';
 import { Preview } from '../playground/Preview';
 import { useHoverFps, useRenderMetrics } from '../playground/useMetrics';
-import { Callout, PageHeader } from '../ui/Callout';
+import { Callout } from '../ui/Callout';
+import { PageHeader } from '../ui/page-header';
 import { CodeBlock } from '../ui/CodeBlock';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { Button } from '../ui/button';
@@ -34,6 +36,8 @@ const PALETTE_NAMES: readonly PaletteName[] = ['default', 'ocean', 'sunset', 'fo
 interface PlaygroundText {
   lead: string;
   form: string;
+  /** Name of the settings tabs (Data, Appearance, Behaviour). */
+  sections: string;
   chartType: string;
   kindLabel: (info: KindInfo) => string;
   dataPoints: string;
@@ -69,6 +73,7 @@ interface PlaygroundText {
   curve: string;
   reset: string;
   preview: string;
+  panels: Record<'data' | 'appearance' | 'behaviour', { title: string; subtitle: string }>;
   metricsTitle: string;
   renderPaint: string;
   changeToMeasure: string;
@@ -125,6 +130,7 @@ const TEXT: L<PlaygroundText> = {
   en: {
     lead: 'Configure a chart, watch it update, copy the code — and see how fast it renders on your device.',
     form: 'Chart configuration',
+    sections: 'Settings sections',
     chartType: 'Chart type',
     kindLabel: (k) => `${k.label} (${k.component})`,
     dataPoints: 'Data points',
@@ -166,6 +172,14 @@ const TEXT: L<PlaygroundText> = {
     curve: 'Curve',
     reset: 'Reset',
     preview: 'Preview',
+    panels: {
+      data: {
+        title: 'Data',
+        subtitle: 'What is drawn: the chart type, the size of the data set, series.',
+      },
+      appearance: { title: 'Appearance', subtitle: 'Colours, theme, renderer and size.' },
+      behaviour: { title: 'Behaviour', subtitle: 'Tooltip, legend, zoom and entry animation.' },
+    },
     metricsTitle: 'Performance in your browser',
     renderPaint: 'Render + paint',
     changeToMeasure: 'change any option to measure',
@@ -200,6 +214,7 @@ const TEXT: L<PlaygroundText> = {
   ru: {
     lead: 'Настройте диаграмму, посмотрите, как она обновляется, скопируйте код — и узнайте, как быстро она отрисовывается на вашем устройстве.',
     form: 'Настройки диаграммы',
+    sections: 'Разделы настроек',
     chartType: 'Тип диаграммы',
     kindLabel: (k) => `${RU_KINDS[k.kind]} (${k.component})`,
     dataPoints: 'Точки данных',
@@ -242,6 +257,14 @@ const TEXT: L<PlaygroundText> = {
     curve: 'Кривая',
     reset: 'Сбросить',
     preview: 'Превью',
+    panels: {
+      data: { title: 'Данные', subtitle: 'Что рисуется: тип диаграммы, объём данных, ряды.' },
+      appearance: { title: 'Оформление', subtitle: 'Цвета, тема, рендерер и размер.' },
+      behaviour: {
+        title: 'Поведение',
+        subtitle: 'Подсказка, легенда, масштаб и анимация появления.',
+      },
+    },
     metricsTitle: 'Производительность в вашем браузере',
     renderPaint: 'Рендер и отрисовка',
     changeToMeasure: 'измените любой параметр, чтобы измерить',
@@ -278,6 +301,7 @@ const TEXT: L<PlaygroundText> = {
   kk: {
     lead: 'Диаграмманы баптаңыз, оның қалай жаңаратынын көріңіз, кодты көшіріңіз — және құрылғыңызда қаншалықты жылдам рендерленетінін біліңіз.',
     form: 'Диаграмма баптаулары',
+    sections: 'Баптау бөлімдері',
     chartType: 'Диаграмма түрі',
     kindLabel: (k) => `${KK_KINDS[k.kind]} (${k.component})`,
     dataPoints: 'Деректер нүктелері',
@@ -320,6 +344,17 @@ const TEXT: L<PlaygroundText> = {
     curve: 'Қисық',
     reset: 'Қалпына келтіру',
     preview: 'Алдын ала көру',
+    panels: {
+      data: {
+        title: 'Деректер',
+        subtitle: 'Не салынады: диаграмма түрі, деректер көлемі, қатарлар.',
+      },
+      appearance: { title: 'Безендіру', subtitle: 'Түстер, тақырып, рендерер және өлшем.' },
+      behaviour: {
+        title: 'Мінез-құлық',
+        subtitle: 'Қалқымалы кеңес, шартты белгілер, масштаб және пайда болу анимациясы.',
+      },
+    },
     metricsTitle: 'Браузеріңіздегі өнімділік',
     renderPaint: 'Рендеринг және салу',
     changeToMeasure: 'өлшеу үшін кез келген параметрді өзгертіңіз',
@@ -354,6 +389,10 @@ const TEXT: L<PlaygroundText> = {
     ),
   },
 };
+
+type SettingsTab = keyof PlaygroundText['panels'];
+
+const SETTINGS_TABS: readonly SettingsTab[] = ['data', 'appearance', 'behaviour'];
 
 /** A labelled field: StudentHub's `Label` over the control, an optional hint under it. */
 function Field({
@@ -472,6 +511,7 @@ export function Playground() {
       ? '—'
       : `${formatNumber(v, { locale: lang, maximumFractionDigits: v < 10 ? 1 : 0 })} ${t.ms}`;
   const [config, setConfigState] = useState<PlaygroundConfig>(DEFAULT_CONFIG);
+  const [tab, setTab] = useState<SettingsTab>('data');
   const previewRef = useRef<HTMLDivElement>(null);
   const data = useMemo(() => makeData(config, lang), [config, lang]);
   const code = useMemo(() => generateCode(config, lang), [config, lang]);
@@ -508,273 +548,334 @@ export function Playground() {
   const previewClass = config.theme === 'auto' ? '' : ` ${config.theme}`;
 
   return (
-    <article className="playground">
-      <PageHeader eyebrow={ui.nav.tools} title={ui.pages.playground} lead={t.lead} />
-      <div className="pg-layout">
-        <form className="pg-controls" aria-label={t.form} onSubmit={(e) => e.preventDefault()}>
-          <SelectField
-            label={t.chartType}
-            value={config.kind}
-            onChange={setKind}
-            options={KINDS.map((k) => ({ value: k.kind, label: t.kindLabel(k) }))}
-          />
+    <article className="playground flex flex-col gap-6">
+      <PageHeader title={ui.pages.builder} lead={t.lead} />
 
-          {info.points.length > 1 ? (
-            <SelectField
-              label={
-                info.x === 'time' || info.x === 'number'
-                  ? t.dataPoints
-                  : info.kind === 'radial'
-                    ? t.rings
-                    : t.categories
-              }
-              {...(info.x === 'time' && config.points >= 10000
-                ? { hint: t.downsampleHint }
-                : info.x === 'number' && config.points >= 10000
-                  ? { hint: t.scatterHint }
-                  : {})}
-              value={String(config.points)}
-              onChange={(v) => update({ points: Number(v) })}
-              options={info.points.map((p) => ({
-                value: String(p),
-                label: formatNumber(p, { locale: lang }),
-              }))}
+      {/* The preview with the settings beside it (sticky on wide screens), so every change
+          is seen as it is made; the metrics and the code follow the preview. On narrower
+          screens: preview, settings, metrics, code. */}
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22.5rem]">
+        <section
+          className="overflow-hidden rounded-xl ring-1 ring-foreground/10 xl:col-start-1"
+          aria-label={t.preview}
+        >
+          <div
+            className={`pg-preview${previewClass}`}
+            ref={previewRef}
+            onPointerEnter={onPointerEnter}
+            onPointerLeave={onPointerLeave}
+          >
+            <ErrorBoundary resetKey={JSON.stringify(config)} label={ui.errors.chart}>
+              <Preview config={config} data={data} lang={lang} />
+            </ErrorBoundary>
+          </div>
+        </section>
+
+        {/* One settings card, StudentHub's SectionPanel: what is drawn, how it looks, how it
+          behaves, one tab at a time. */}
+        <form
+          className="flex min-w-0 flex-col rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10 xl:sticky xl:top-20 xl:col-start-2 xl:row-span-4 xl:row-start-1 xl:max-h-[calc(100dvh-6rem)]"
+          aria-labelledby="pg-settings-title"
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <header className="flex shrink-0 items-center gap-3 border-b border-border py-2.5 pr-2.5 pl-4">
+            <h2
+              id="pg-settings-title"
+              className="m-0 min-w-0 flex-1 truncate text-sm font-semibold"
+            >
+              {t.form}
+            </h2>
+            <Button type="button" variant="ghost" size="sm" onClick={() => update(DEFAULT_CONFIG)}>
+              <RotateCcw aria-hidden />
+              {t.reset}
+            </Button>
+          </header>
+          <div className="flex shrink-0 flex-col gap-2 border-b border-border p-3">
+            <SegmentedTabs
+              items={SETTINGS_TABS.map((key) => ({ value: key, label: t.panels[key].title }))}
+              value={tab}
+              onChange={setTab}
+              aria-label={t.sections}
+              collapsible={false}
+              stretch
             />
-          ) : null}
-
-          {info.kind === 'gauge' ? (
-            <Field label={t.value(config.gaugeValue)}>
-              {(id) => (
-                <input
-                  id={id}
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={config.gaugeValue}
-                  onChange={(e) => update({ gaugeValue: Number(e.target.value) })}
+            <p className="m-0 px-1 text-xs leading-snug text-muted-foreground">
+              {t.panels[tab].subtitle}
+            </p>
+          </div>
+          <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto overscroll-contain p-4 sm:grid-cols-2 xl:grid-cols-1">
+            {tab === 'data' ? (
+              <>
+                <SelectField
+                  label={t.chartType}
+                  value={config.kind}
+                  onChange={setKind}
+                  options={KINDS.map((k) => ({ value: k.kind, label: t.kindLabel(k) }))}
                 />
-              )}
-            </Field>
-          ) : null}
 
-          {info.maxSeries > 1 ? (
-            <Choice
-              label={t.series}
-              items={[1, 2, 3, 4]
-                .filter((n) => n <= info.maxSeries)
-                .map((n) => ({ value: String(n), label: String(n) }))}
-              value={String(seriesCount)}
-              onChange={(n) => update({ series: Number(n) })}
-            />
-          ) : null}
+                {info.points.length > 1 ? (
+                  <SelectField
+                    label={
+                      info.x === 'time' || info.x === 'number'
+                        ? t.dataPoints
+                        : info.kind === 'radial'
+                          ? t.rings
+                          : t.categories
+                    }
+                    {...(info.x === 'time' && config.points >= 10000
+                      ? { hint: t.downsampleHint }
+                      : info.x === 'number' && config.points >= 10000
+                        ? { hint: t.scatterHint }
+                        : {})}
+                    value={String(config.points)}
+                    onChange={(v) => update({ points: Number(v) })}
+                    options={info.points.map((p) => ({
+                      value: String(p),
+                      label: formatNumber(p, { locale: lang }),
+                    }))}
+                  />
+                ) : null}
 
-          <SelectField
-            label={t.colours}
-            options={PALETTE_NAMES.map((value) => ({ value, label: t.palettes[value] }))}
-            value={config.palette}
-            onChange={(palette) => update({ palette })}
-          />
-          <div className="color-row" role="group" aria-label={t.seriesColours}>
-            {Array.from({ length: colorSlots }, (_, i) => (
-              <label
-                key={i}
-                className="color-input"
-                title={DEMO_TEXT[lang].series[i] ?? t.colour(i + 1)}
-              >
-                <input
-                  type="color"
-                  value={shownColors[i] ?? BASE_COLORS[i % BASE_COLORS.length]}
-                  onChange={(e) => setColor(i, e.target.value)}
-                  aria-label={t.colour(i + 1)}
+                {info.kind === 'gauge' ? (
+                  <Field label={t.value(config.gaugeValue)}>
+                    {(id) => (
+                      <input
+                        id={id}
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={config.gaugeValue}
+                        onChange={(e) => update({ gaugeValue: Number(e.target.value) })}
+                      />
+                    )}
+                  </Field>
+                ) : null}
+
+                {info.maxSeries > 1 ? (
+                  <Choice
+                    label={t.series}
+                    items={[1, 2, 3, 4]
+                      .filter((n) => n <= info.maxSeries)
+                      .map((n) => ({ value: String(n), label: String(n) }))}
+                    value={String(seriesCount)}
+                    onChange={(n) => update({ series: Number(n) })}
+                  />
+                ) : null}
+
+                {info.curve ? (
+                  <SelectField
+                    label={t.curve}
+                    value={config.curve}
+                    onChange={(curve) => update({ curve })}
+                    options={CURVES.map((c) => ({ value: c, label: c }))}
+                  />
+                ) : null}
+              </>
+            ) : null}
+
+            {tab === 'appearance' ? (
+              <>
+                <div className="field">
+                  <SelectField
+                    label={t.colours}
+                    options={PALETTE_NAMES.map((value) => ({ value, label: t.palettes[value] }))}
+                    value={config.palette}
+                    onChange={(palette) => update({ palette })}
+                  />
+                  <div className="color-row" role="group" aria-label={t.seriesColours}>
+                    {Array.from({ length: colorSlots }, (_, i) => (
+                      <label
+                        key={i}
+                        className="color-input"
+                        title={DEMO_TEXT[lang].series[i] ?? t.colour(i + 1)}
+                      >
+                        <input
+                          type="color"
+                          value={shownColors[i] ?? BASE_COLORS[i % BASE_COLORS.length]}
+                          onChange={(e) => setColor(i, e.target.value)}
+                          aria-label={t.colour(i + 1)}
+                        />
+                      </label>
+                    ))}
+                    {config.palette === 'default' ? (
+                      <span className="field-hint">{t.themePaletteHint}</span>
+                    ) : null}
+                  </div>
+                </div>
+
+                <Choice
+                  label={t.theme}
+                  items={[
+                    { value: 'auto', label: t.auto },
+                    { value: 'light', label: t.light },
+                    { value: 'dark', label: t.dark },
+                  ]}
+                  value={config.theme}
+                  onChange={(theme: ThemeMode) => update({ theme })}
                 />
-              </label>
-            ))}
-            {config.palette === 'default' ? (
-              <span className="field-hint">{t.themePaletteHint}</span>
+
+                <Choice
+                  label={t.renderer}
+                  items={[
+                    { value: 'svg', label: 'SVG' },
+                    { value: 'canvas', label: 'Canvas' },
+                    { value: 'auto', label: t.auto },
+                  ]}
+                  value={config.renderer}
+                  onChange={(renderer: Renderer) => update({ renderer })}
+                />
+
+                <div className="field">
+                  <Toggle
+                    label={t.fillWidth}
+                    checked={config.fillWidth}
+                    onChange={(fillWidth) => update({ fillWidth })}
+                  />
+                  {!config.fillWidth ? (
+                    <label className="range">
+                      <span>{t.width(config.width)}</span>
+                      <input
+                        type="range"
+                        min={240}
+                        max={1200}
+                        step={20}
+                        value={config.width}
+                        onChange={(e) => update({ width: Number(e.target.value) })}
+                      />
+                    </label>
+                  ) : null}
+                  <label className="range">
+                    <span>{t.height(config.height)}</span>
+                    <input
+                      type="range"
+                      min={info.kind === 'sparkline' ? 24 : 120}
+                      max={600}
+                      step={8}
+                      value={config.height}
+                      onChange={(e) => update({ height: Number(e.target.value) })}
+                    />
+                  </label>
+                </div>
+              </>
+            ) : null}
+
+            {tab === 'behaviour' ? (
+              <>
+                <div className="field">
+                  <Toggle
+                    label={t.animation}
+                    checked={config.animation}
+                    onChange={(animation) => update({ animation })}
+                  />
+                  {info.tooltip ? (
+                    <Toggle
+                      label={t.tooltip}
+                      checked={config.tooltip}
+                      onChange={(tooltip) => update({ tooltip })}
+                    />
+                  ) : null}
+                  {info.legend ? (
+                    <Toggle
+                      label={t.legend}
+                      checked={config.legend}
+                      onChange={(legend) => update({ legend })}
+                    />
+                  ) : null}
+                  {info.zoom ? (
+                    <Toggle
+                      label={t.zoom}
+                      checked={config.zoom}
+                      onChange={(zoom) => update({ zoom })}
+                    />
+                  ) : null}
+                </div>
+
+                {info.tooltip && info.axes && info.x === 'time' && config.tooltip ? (
+                  <Choice
+                    label={t.tooltipMode}
+                    items={[
+                      { value: 'shared', label: t.shared },
+                      { value: 'item', label: t.item },
+                    ]}
+                    value={config.tooltipMode}
+                    onChange={(tooltipMode) => update({ tooltipMode })}
+                  />
+                ) : null}
+
+                {info.legend && config.legend ? (
+                  <Choice
+                    label={t.legendPosition}
+                    items={[
+                      { value: 'bottom', label: t.bottom },
+                      { value: 'top', label: t.top },
+                    ]}
+                    value={config.legendPosition}
+                    onChange={(legendPosition) => update({ legendPosition })}
+                  />
+                ) : null}
+              </>
             ) : null}
           </div>
-
-          <Choice
-            label={t.theme}
-            items={[
-              { value: 'auto', label: t.auto },
-              { value: 'light', label: t.light },
-              { value: 'dark', label: t.dark },
-            ]}
-            value={config.theme}
-            onChange={(theme: ThemeMode) => update({ theme })}
-          />
-
-          <Choice
-            label={t.renderer}
-            items={[
-              { value: 'svg', label: 'SVG' },
-              { value: 'canvas', label: 'Canvas' },
-              { value: 'auto', label: t.auto },
-            ]}
-            value={config.renderer}
-            onChange={(renderer: Renderer) => update({ renderer })}
-          />
-
-          <div className="field">
-            <Toggle
-              label={t.fillWidth}
-              checked={config.fillWidth}
-              onChange={(fillWidth) => update({ fillWidth })}
-            />
-            {!config.fillWidth ? (
-              <label className="range">
-                <span>{t.width(config.width)}</span>
-                <input
-                  type="range"
-                  min={240}
-                  max={1200}
-                  step={20}
-                  value={config.width}
-                  onChange={(e) => update({ width: Number(e.target.value) })}
-                />
-              </label>
-            ) : null}
-            <label className="range">
-              <span>{t.height(config.height)}</span>
-              <input
-                type="range"
-                min={info.kind === 'sparkline' ? 24 : 120}
-                max={600}
-                step={8}
-                value={config.height}
-                onChange={(e) => update({ height: Number(e.target.value) })}
-              />
-            </label>
-          </div>
-
-          <div className="field">
-            <Toggle
-              label={t.animation}
-              checked={config.animation}
-              onChange={(animation) => update({ animation })}
-            />
-            {info.tooltip ? (
-              <Toggle
-                label={t.tooltip}
-                checked={config.tooltip}
-                onChange={(tooltip) => update({ tooltip })}
-              />
-            ) : null}
-            {info.legend ? (
-              <Toggle
-                label={t.legend}
-                checked={config.legend}
-                onChange={(legend) => update({ legend })}
-              />
-            ) : null}
-            {info.zoom ? (
-              <Toggle label={t.zoom} checked={config.zoom} onChange={(zoom) => update({ zoom })} />
-            ) : null}
-          </div>
-
-          {info.tooltip && info.axes && info.x === 'time' && config.tooltip ? (
-            <Choice
-              label={t.tooltipMode}
-              items={[
-                { value: 'shared', label: t.shared },
-                { value: 'item', label: t.item },
-              ]}
-              value={config.tooltipMode}
-              onChange={(tooltipMode) => update({ tooltipMode })}
-            />
-          ) : null}
-
-          {info.legend && config.legend ? (
-            <Choice
-              label={t.legendPosition}
-              items={[
-                { value: 'bottom', label: t.bottom },
-                { value: 'top', label: t.top },
-              ]}
-              value={config.legendPosition}
-              onChange={(legendPosition) => update({ legendPosition })}
-            />
-          ) : null}
-
-          {info.curve ? (
-            <SelectField
-              label={t.curve}
-              value={config.curve}
-              onChange={(curve) => update({ curve })}
-              options={CURVES.map((c) => ({ value: c, label: c }))}
-            />
-          ) : null}
-
-          <Button type="button" variant="outline" size="md" onClick={() => update(DEFAULT_CONFIG)}>
-            {t.reset}
-          </Button>
         </form>
 
-        <div className="pg-main">
-          <section className="pg-preview-frame" aria-label={t.preview}>
-            <div
-              className={`pg-preview${previewClass}`}
-              ref={previewRef}
-              onPointerEnter={onPointerEnter}
-              onPointerLeave={onPointerLeave}
-            >
-              <ErrorBoundary resetKey={JSON.stringify(config)} label={ui.errors.chart}>
-                <Preview config={config} data={data} lang={lang} />
-              </ErrorBoundary>
-            </div>
-          </section>
+        <section
+          className="flex min-w-0 flex-col gap-3 xl:col-start-1"
+          aria-labelledby="pg-metrics-title"
+        >
+          <h2 id="pg-metrics-title" className="pg-subtitle">
+            {t.metricsTitle}
+          </h2>
+          <div className="metric-grid" aria-live="polite">
+            <Metric
+              label={t.renderPaint}
+              value={fmtMs(metrics.renderMs)}
+              note={metrics.renderMs === null ? t.changeToMeasure : t.afterLastChange}
+            />
+            <Metric
+              label={t.domNodes}
+              value={
+                metrics.domNodes === null ? '—' : formatNumber(metrics.domNodes, { locale: lang })
+              }
+              note={t.insideChart}
+            />
+            <Metric
+              label={t.hoverFps}
+              value={
+                fps.fps === null
+                  ? '—'
+                  : formatNumber(fps.fps, { locale: lang, maximumFractionDigits: 0 })
+              }
+              note={
+                fps.active
+                  ? t.measuring(fmtMs(fps.worstFrameMs))
+                  : fps.fps === null
+                    ? t.movePointer
+                    : t.lastHover(fmtMs(fps.worstFrameMs))
+              }
+            />
+            <Metric
+              label={t.renderer}
+              value={metrics.renderer ?? '—'}
+              note={config.renderer === 'auto' ? t.chosenByAuto : t.asConfigured}
+            />
+          </div>
+          <p className="field-hint">{t.measuredNote(import.meta.env.DEV)}</p>
+        </section>
 
-          <section className="pg-metrics" aria-labelledby="pg-metrics-title">
-            <h2 id="pg-metrics-title" className="pg-subtitle">
-              {t.metricsTitle}
-            </h2>
-            <div className="metric-grid" aria-live="polite">
-              <Metric
-                label={t.renderPaint}
-                value={fmtMs(metrics.renderMs)}
-                note={metrics.renderMs === null ? t.changeToMeasure : t.afterLastChange}
-              />
-              <Metric
-                label={t.domNodes}
-                value={
-                  metrics.domNodes === null ? '—' : formatNumber(metrics.domNodes, { locale: lang })
-                }
-                note={t.insideChart}
-              />
-              <Metric
-                label={t.hoverFps}
-                value={
-                  fps.fps === null
-                    ? '—'
-                    : formatNumber(fps.fps, { locale: lang, maximumFractionDigits: 0 })
-                }
-                note={
-                  fps.active
-                    ? t.measuring(fmtMs(fps.worstFrameMs))
-                    : fps.fps === null
-                      ? t.movePointer
-                      : t.lastHover(fmtMs(fps.worstFrameMs))
-                }
-              />
-              <Metric
-                label={t.renderer}
-                value={metrics.renderer ?? '—'}
-                note={config.renderer === 'auto' ? t.chosenByAuto : t.asConfigured}
-              />
-            </div>
-            <p className="field-hint">{t.measuredNote(import.meta.env.DEV)}</p>
-          </section>
+        <section
+          className="flex min-w-0 flex-col gap-3 xl:col-start-1"
+          aria-labelledby="pg-code-title"
+        >
+          <h2 id="pg-code-title" className="pg-subtitle">
+            {t.code}
+          </h2>
+          <CodeBlock code={code} title="Chart.tsx" />
+        </section>
 
-          <section aria-labelledby="pg-code-title">
-            <h2 id="pg-code-title" className="pg-subtitle">
-              {t.code}
-            </h2>
-            <CodeBlock code={code} title="Chart.tsx" />
-          </section>
+        <div className="min-w-0 xl:col-start-1">
+          <Callout>{t.dataNote}</Callout>
         </div>
       </div>
-      <Callout>{t.dataNote}</Callout>
     </article>
   );
 }

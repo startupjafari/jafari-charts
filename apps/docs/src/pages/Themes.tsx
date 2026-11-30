@@ -1,6 +1,7 @@
 import { cssVar, darkTheme, lightTheme, palette, type ThemeTokens } from '@startupjafari/charts';
 import { useLang, useT, useText, type L } from '../i18n';
-import { Callout, PageHeader, Section } from '../ui/Callout';
+import { Callout, Section } from '../ui/Callout';
+import { PageHeader } from '../ui/page-header';
 import { CodeBlock } from '../ui/CodeBlock';
 import { Example } from '../ui/Example';
 

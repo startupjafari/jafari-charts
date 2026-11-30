@@ -18,6 +18,9 @@ const LANGUAGES: readonly { value: Lang; flag: FlagCode }[] = [
   { value: 'en', flag: 'en' },
 ];
 
+/** Below `sm` a compact trigger is the flag or icon alone: no name, no chevron. */
+const COMPACT_TRIGGER = 'max-sm:gap-0 max-sm:px-2.5 max-sm:[&>svg]:hidden';
+
 /** StudentHub's theme select order: system, light, dark. */
 const THEMES: readonly { value: ThemePreference; icon: typeof Sun }[] = [
   { value: 'system', icon: Monitor },
@@ -49,7 +52,11 @@ export function LanguageSelect({
         if (next !== lang) switchLanguage(next as Lang);
       }}
     >
-      <SelectTrigger size={size} aria-label={t.a11y.language} className={cn('gap-1.5', className)}>
+      <SelectTrigger
+        size={size}
+        aria-label={t.a11y.language}
+        className={cn('gap-1.5', compact && COMPACT_TRIGGER, className)}
+      >
         <SelectValue>
           <span className="flex items-center gap-2">
             <Flag code={current.flag} />
@@ -73,20 +80,36 @@ export function LanguageSelect({
   );
 }
 
-/** Theme select (StudentHub's theme setting): system, light or dark, icon + name. */
+/**
+ * Theme select (StudentHub's theme setting): system, light or dark, icon + name. `compact`
+ * shows only the icon below `sm`, where the phone header has no room for the name.
+ */
 export function ThemeSelect({
   size = 'lg',
+  compact = false,
   className,
 }: {
   size?: ControlSize;
+  compact?: boolean;
   className?: string;
 }) {
   const t = useT();
   const pref = useThemePreference();
+  const current = THEMES.find((th) => th.value === pref) ?? THEMES[0]!;
+  const CurrentIcon = current.icon;
   return (
     <Select value={pref} onValueChange={(next) => setThemePreference(next as ThemePreference)}>
-      <SelectTrigger size={size} aria-label={t.theme.label} className={cn('gap-1.5', className)}>
-        <SelectValue />
+      <SelectTrigger
+        size={size}
+        aria-label={t.theme.label}
+        className={cn('gap-1.5', compact && COMPACT_TRIGGER, className)}
+      >
+        <SelectValue>
+          <span className="flex items-center gap-2">
+            <CurrentIcon className="size-4" aria-hidden />
+            <span className={cn(compact && 'max-sm:sr-only')}>{t.theme[current.value]}</span>
+          </span>
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {THEMES.map(({ value, icon: Icon }) => (

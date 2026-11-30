@@ -7,11 +7,11 @@ test.describe('every page renders', () => {
   for (const path of ROUTES) {
     test(`${path} (en, ru and kk)`, async ({ page }) => {
       const errors = await openDocs(page, path);
-      await expect(page.locator('main h1').first()).toBeVisible();
+      await expect(page.locator('h1').first()).toBeVisible();
       for (const lang of ['ru', 'kk']) {
         await openDocs(page, path === '/' ? `/${lang}` : `/${lang}${path}`);
         await expect(page.locator('html')).toHaveAttribute('lang', lang);
-        await expect(page.locator('main h1').first()).toBeVisible();
+        await expect(page.locator('h1').first()).toBeVisible();
       }
       expect(errors).toEqual([]);
     });
@@ -19,30 +19,50 @@ test.describe('every page renders', () => {
 
   test('unknown paths show the not-found page', async ({ page }) => {
     await openDocs(page, '/no-such-page');
-    await expect(page.locator('main h1')).toHaveText('Page not found');
+    await expect(page.locator('h1')).toHaveText('Page not found');
   });
 });
 
 test.describe('desktop shell', () => {
   test.skip(({ isMobile }) => isMobile, 'Desktop sidebar and rail.');
 
-  test('sidebar marks the current page and filters entries', async ({ page }) => {
+  test('sidebar marks the current page', async ({ page }) => {
     await openDocs(page, '/charts/bar-chart');
     const nav = page.getByRole('navigation', { name: 'Documentation' });
     await expect(nav.getByRole('link', { name: 'BarChart', exact: true })).toHaveAttribute(
       'aria-current',
       'page',
     );
+  });
+
+  test('search dialog: “/”, the sidebar button, arrows and Enter', async ({ page }) => {
+    await openDocs(page, '/charts/bar-chart');
+    const dialog = page.getByRole('dialog', { name: 'Search the docs' });
+    const field = dialog.getByRole('combobox', { name: 'Search pages' });
     await page.keyboard.press('/');
-    const filter = page.getByRole('searchbox', { name: 'Filter pages' });
-    await expect(filter).toBeFocused();
-    await filter.fill('gauge');
-    await expect(nav.getByRole('link')).toHaveCount(1);
-    await expect(nav.getByRole('link', { name: 'GaugeChart' })).toBeVisible();
-    await filter.fill('zzzz');
-    await expect(nav).toContainText('No pages match');
-    await filter.press('Escape');
-    await expect(filter).toHaveValue('');
+    await expect(field).toBeFocused();
+    await field.fill('gauge');
+    await expect(dialog.getByRole('option')).toHaveCount(1);
+    await expect(dialog.getByRole('option', { name: 'GaugeChart' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await field.fill('zzzz');
+    await expect(dialog).toContainText('No pages match');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+
+    // Reopened from the sidebar, the field starts empty; Enter opens the highlighted page.
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await expect(field).toHaveValue('');
+    await field.fill('chart');
+    await page.keyboard.press('ArrowDown');
+    const second = dialog.getByRole('option').nth(1);
+    await expect(second).toHaveAttribute('aria-selected', 'true');
+    const target = await second.getAttribute('href');
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(new RegExp(`${target}$`));
   });
 
   test('“On this page” lists the sections and follows the reader', async ({ page }) => {
@@ -130,7 +150,7 @@ test.describe('Kazakh', () => {
     // An unprefixed link now follows the stored choice.
     await page.goto('/#/installation');
     await expect(page).toHaveURL(/#\/kk\/installation$/);
-    await expect(page.locator('main h1')).toHaveText('Орнату');
+    await expect(page.locator('h1')).toHaveText('Орнату');
     await expect(page).toHaveTitle('Орнату · Jafari Charts');
     // And back to English.
     await page.getByRole('combobox', { name: 'Тіл' }).first().click();
@@ -146,16 +166,21 @@ test.describe('Kazakh', () => {
     await expect(page.getByRole('tab', { name: 'Алдын ала көру' }).first()).toBeVisible();
   });
 
-  test('the phone drawer switches to Қазақша', async ({ page, isMobile }) => {
+  test('on phones the header keeps the switch, and the drawer follows it', async ({
+    page,
+    isMobile,
+  }) => {
     test.skip(!isMobile, 'Phone only.');
     await openDocs(page, '/getting-started');
-    await page.getByRole('button', { name: 'Open navigation' }).click();
-    const drawer = page.getByRole('dialog');
-    await drawer.getByRole('combobox', { name: 'Language' }).click();
+    // The site header carries the language on every page (the flag alone on a phone).
+    await page.getByRole('banner').getByRole('combobox', { name: 'Language' }).click();
     await expect(page.getByRole('option')).toHaveText(['Русский', 'Қазақша', 'English']);
     await page.getByRole('option', { name: 'Қазақша' }).click();
     await expect(page).toHaveURL(/#\/kk\/getting-started$/);
-    await expect(drawer.getByRole('link', { name: 'Жылдам бастау' })).toBeVisible();
+    await page.getByRole('button', { name: 'Навигацияны ашу' }).click();
+    await expect(
+      page.getByRole('dialog').getByRole('link', { name: 'Жылдам бастау' }),
+    ).toBeVisible();
   });
 
   const DETECTION = [
@@ -226,17 +251,22 @@ test('playground controls drive the chart and the code', async ({ page }) => {
   await form.getByRole('combobox', { name: 'Chart type' }).click();
   await page.getByRole('option', { name: 'Bar (BarChart)' }).click();
   await expect(code).toContainText('<BarChart');
+  // The settings come in three tabs: Data, Appearance, Behaviour.
+  await form.getByRole('button', { name: 'Appearance', exact: true }).click();
   await form
     .getByRole('group', { name: 'Renderer' })
     .getByRole('button', { name: 'Canvas' })
     .click();
   await expect(code).toContainText('renderer="canvas"');
+  await form.getByRole('button', { name: 'Behaviour', exact: true }).click();
   const animation = form.getByRole('switch', { name: 'Animation' });
   await expect(animation).toHaveAttribute('aria-checked', 'true');
   await animation.click();
   await expect(animation).toHaveAttribute('aria-checked', 'false');
   await expect(code).toContainText('animation={false}');
+  // Reset sits in the settings card's header.
   await form.getByRole('button', { name: 'Reset' }).click();
+  await form.getByRole('button', { name: 'Data', exact: true }).click();
   await expect(form.getByRole('combobox', { name: 'Chart type' })).toHaveText('Line (LineChart)');
 });
 
@@ -267,6 +297,21 @@ test.describe('phone layout', () => {
     await drawer.getByRole('link', { name: 'DonutChart' }).click();
     await expect(page).toHaveURL(/#\/charts\/donut-chart$/);
     await expect(drawer).toBeHidden();
+  });
+
+  test('search from the drawer: the drawer gives way to the search dialog', async ({ page }) => {
+    await openDocs(page, '/getting-started');
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Search', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Search the docs' });
+    await expect(dialog).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    const field = dialog.getByRole('combobox', { name: 'Search pages' });
+    await expect(field).toBeFocused();
+    await field.fill('donut');
+    await dialog.getByRole('option', { name: 'DonutChart' }).click();
+    await expect(page).toHaveURL(/#\/charts\/donut-chart$/);
+    await expect(dialog).toBeHidden();
   });
 
   test('no page scrolls sideways at phone width', async ({ page }) => {

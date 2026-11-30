@@ -2,8 +2,9 @@ import * as Library from '@startupjafari/charts';
 import { CHARTS } from '../docs/charts';
 import { BASE_PROPS } from '../docs/props';
 import { useLang, useT, useText, type L } from '../i18n';
-import { Link, useLocation } from '../lib/router';
-import { Callout, PageHeader, Section } from '../ui/Callout';
+import { Link } from '../lib/router';
+import { Callout, Section } from '../ui/Callout';
+import { PageHeader } from '../ui/page-header';
 import { Code, CodeBlock } from '../ui/CodeBlock';
 import { inlineCode, PropsTable } from '../ui/PropsTable';
 
@@ -534,7 +535,6 @@ const { exportChart } = await import('@startupjafari/charts/export'); // lazy`,
   table: { export: 'Export', description: 'Description' },
   baseProps: { lead: 'Shared by every chart.' },
   export: {
-    toc: 'Export',
     title: 'Export (@startupjafari/charts/export)',
     lead: 'A separate entry point: never in your main bundle unless imported.',
   },
@@ -571,7 +571,6 @@ const { exportChart } = await import('@startupjafari/charts/export'); // лен�
     table: { export: 'Имя', description: 'Описание' },
     baseProps: { lead: 'Общие для всех диаграмм.' },
     export: {
-      toc: 'Экспорт',
       title: 'Экспорт (@startupjafari/charts/export)',
       lead: 'Отдельная точка входа: в основной бандл попадает, только если вы её импортируете.',
     },
@@ -605,7 +604,6 @@ const { exportChart } = await import('@startupjafari/charts/export'); // кеш�
     table: { export: 'Атауы', description: 'Сипаттамасы' },
     baseProps: { lead: 'Барлық диаграммаға ортақ.' },
     export: {
-      toc: 'Экспорт',
       title: 'Экспорт (@startupjafari/charts/export)',
       lead: 'Бөлек кіру нүктесі: оны импорттамасаңыз, негізгі бандлға кірмейді.',
     },
@@ -677,7 +675,6 @@ function ApiTable({ entries }: { entries: ApiEntry[] }) {
 }
 
 export function ApiReference() {
-  const { path } = useLocation();
   const t = useText(TEXT);
   const ui = useT();
   const groups: ApiGroup[] = [
@@ -707,24 +704,7 @@ export function ApiReference() {
     .sort();
   return (
     <article>
-      <PageHeader eyebrow={ui.nav.reference} title={ui.pages.api} lead={t.lead}>
-        <nav aria-label={ui.a11y.onThisPage}>
-          <ul className="page-toc">
-            {[
-              ...groups,
-              { id: 'base-props', title: 'BaseChartProps' },
-              { id: 'export', title: t.export.toc },
-              { id: 'types', title: t.types.title },
-            ].map((g) => (
-              <li key={g.id}>
-                <Link to={path} section={g.id}>
-                  {g.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </PageHeader>
+      <PageHeader eyebrow={ui.nav.reference} title={ui.pages.api} lead={t.lead} />
       <CodeBlock code={t.importsCode} />
       {groups.map((g) => (
         <Section key={g.id} id={g.id} title={g.title} lead={g.lead}>

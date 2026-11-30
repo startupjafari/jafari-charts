@@ -13,8 +13,8 @@
   "scripts": {
     "build": "pnpm -r --filter './packages/*' run build",
     "build:apps": "pnpm -r --filter './apps/*' run build",
+    "dev": "pnpm --filter @startupjafari/charts-docs dev",
     "dev:docs": "pnpm --filter @startupjafari/charts-docs dev",
-    "dev:playground": "pnpm --filter @startupjafari/charts-playground dev",
     "typecheck": "pnpm -r run typecheck",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",

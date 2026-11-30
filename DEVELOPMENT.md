@@ -9,23 +9,22 @@
 
 ## Commands
 
-| Task                               | Command                                       |
-| ---------------------------------- | --------------------------------------------- |
-| Install                            | `pnpm install`                                |
-| Playground (dev sandbox, fixtures) | `pnpm dev:playground` → http://localhost:5174 |
-| Docs site                          | `pnpm dev:docs`                               |
-| Unit + component + SSR tests       | `pnpm test` (`pnpm test:watch`)               |
-| Coverage                           | `pnpm test:coverage`                          |
-| E2E / visual / a11y                | `pnpm test:e2e`                               |
-| Docs site E2E / a11y               | `pnpm test:e2e:docs`                          |
-| Docs site visual baselines         | `pnpm test:visual:docs` (`…:update`, Docker)  |
-| Type check                         | `pnpm typecheck`                              |
-| Lint / format                      | `pnpm lint`, `pnpm format`                    |
-| Build packages                     | `pnpm build`                                  |
-| Bundle budgets                     | `pnpm size` (after `pnpm build`)              |
-| Package contents                   | `pnpm pack:check`                             |
-| Benchmarks                         | `pnpm bench`                                  |
-| Everything CI runs                 | `pnpm check`                                  |
+| Task                              | Command                                      |
+| --------------------------------- | -------------------------------------------- |
+| Install                           | `pnpm install`                               |
+| Site: docs + playground (one app) | `pnpm dev` → http://localhost:5180           |
+| Unit + component + SSR tests      | `pnpm test` (`pnpm test:watch`)              |
+| Coverage                          | `pnpm test:coverage`                         |
+| E2E / visual / a11y               | `pnpm test:e2e`                              |
+| Docs site E2E / a11y              | `pnpm test:e2e:docs`                         |
+| Docs site visual baselines        | `pnpm test:visual:docs` (`…:update`, Docker) |
+| Type check                        | `pnpm typecheck`                             |
+| Lint / format                     | `pnpm lint`, `pnpm format`                   |
+| Build packages                    | `pnpm build`                                 |
+| Bundle budgets                    | `pnpm size` (after `pnpm build`)             |
+| Package contents                  | `pnpm pack:check`                            |
+| Benchmarks                        | `pnpm bench`                                 |
+| Everything CI runs                | `pnpm check`                                 |
 
 Tests and dev servers resolve workspace packages to their TypeScript sources
 (`@startupjafari/source` export condition), so no build is needed while developing.
@@ -40,8 +39,8 @@ packages/canvas   Canvas 2D renderer
 packages/react    React components (ChartView shell, primitives, charts)
 packages/export   SVG/PNG/WebP/CSV export
 packages/charts   @startupjafari/charts umbrella
-apps/playground   dev sandbox + deterministic fixtures for e2e/visual/bench
-apps/docs         documentation site
+apps/docs         the site: documentation, chart builder and the playground scenes
+                  (src/lab, `#/playground/<scene>`: fixtures for e2e/visual/bench)
 benchmarks        size and performance scripts, committed results
 tests/e2e         Playwright tests
 scripts           build helpers (vite-lib, size, pack-check, screenshots)

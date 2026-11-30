@@ -3,7 +3,8 @@ import { useT, useText, type L } from '../i18n';
 import { Link } from '../lib/router';
 import { REPO_URL } from '../lib/repo';
 import { Button } from '../ui/button';
-import { Callout, PageHeader } from '../ui/Callout';
+import { Callout } from '../ui/Callout';
+import { PageHeader } from '../ui/page-header';
 
 interface GitHubText {
   lead: string;
