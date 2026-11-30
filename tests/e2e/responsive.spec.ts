@@ -13,7 +13,7 @@ for (const width of [320, 375, 768, 1024, 1440]) {
       // Every chart surface fits inside its card.
       const misfits = await page.evaluate(
         () =>
-          Array.from(document.querySelectorAll('.card')).filter((card) => {
+          Array.from(document.querySelectorAll('.chart-panel')).filter((card) => {
             const c = card.getBoundingClientRect();
             return Array.from(card.querySelectorAll('svg.jc-surface')).some(
               (s) => s.getBoundingClientRect().right > c.right + 1,

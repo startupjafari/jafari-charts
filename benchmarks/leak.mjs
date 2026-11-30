@@ -1,6 +1,6 @@
 // Leak check: JS heap after forced GC across hundreds of mount/unmount cycles of
 // 10 charts. A leak grows linearly; one-time caches (JIT, Intl formatters) plateau.
-// Usage: pnpm bench:leak (after `pnpm bench`, which builds the playground)
+// Usage: pnpm bench:leak (after `pnpm bench`, which builds the site)
 /* global window */
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
@@ -11,7 +11,7 @@ const server = spawn(
   'pnpm',
   [
     '--filter',
-    '@startupjafari/charts-playground',
+    '@startupjafari/charts-docs',
     'exec',
     'vite',
     'preview',
@@ -36,7 +36,7 @@ const browser = await chromium.launch({
   args: ['--enable-precise-memory-info', '--js-flags=--expose-gc'],
 });
 const page = await browser.newPage();
-await page.goto(`${URL}/?scene=bench&chart=line&points=365&charts=10`);
+await page.goto(`${URL}/?chart=line&points=365&charts=10#/playground/bench`);
 await page.waitForFunction(() => Boolean(window.__bench));
 const heapMB = () =>
   page.evaluate(async () => {

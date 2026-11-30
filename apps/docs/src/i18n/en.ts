@@ -20,17 +20,22 @@ export const en = {
     openNavigation: 'Open navigation',
     closeNavigation: 'Close navigation',
     home: 'Jafari Charts home',
-    primaryNav: 'Primary',
     docsNav: 'Documentation',
     sidebar: 'Sidebar',
     prevNext: 'Previous and next page',
     onThisPage: 'On this page',
     language: 'Language',
-    breadcrumb: 'Breadcrumb',
     backToTop: 'Back to top',
     sectionLink: (title: string) => `Link to “${title}”`,
+    toggleSection: (title: string) => `Show or hide “${title}”`,
+    settings: 'Site settings',
   },
-  /** Colour theme switch in the top bar. */
+  /** The site header: page controls that do not fit open in a side panel. */
+  header: {
+    options: 'Options',
+    close: 'Close options',
+  },
+  /** Colour theme select in the site header. */
   theme: {
     label: 'Colour theme',
     light: 'Light',
@@ -43,18 +48,18 @@ export const en = {
   },
   /** Sidebar filter. */
   search: {
-    label: 'Filter pages',
-    placeholder: 'Filter pages…',
-    clear: 'Clear filter',
+    title: 'Search the docs',
+    open: 'Search',
+    label: 'Search pages',
+    placeholder: 'Search pages…',
+    clear: 'Clear search',
+    close: 'Close search',
+    cancel: 'Cancel',
+    hintMove: 'to navigate',
+    hintOpen: 'to open',
+    hintClose: 'to close',
     empty: (query: string) => `No pages match “${query}”.`,
     results: (count: number) => (count === 1 ? '1 page' : `${count} pages`),
-  },
-  top: {
-    docs: 'Docs',
-    charts: 'Charts',
-    playground: 'Playground',
-    examples: 'Examples',
-    performance: 'Performance',
   },
   nav: {
     gettingStarted: 'Getting started',
@@ -77,6 +82,8 @@ export const en = {
     themes: 'Themes',
     performance: 'Performance',
     playground: 'Playground',
+    builder: 'Chart builder',
+    scenes: 'Scenes',
     examples: 'Examples',
     api: 'API reference',
     changelog: 'Changelog',

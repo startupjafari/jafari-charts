@@ -8,8 +8,9 @@ import type { ReactNode } from 'react';
 import bench from '../../../../benchmarks/results/latest.json';
 import sizes from '../../../../benchmarks/size.json';
 import { kkPlural, ruPlural, useLang, useT, useText, type L, type Lang } from '../i18n';
-import { Link, useLocation } from '../lib/router';
-import { Callout, PageHeader, Section } from '../ui/Callout';
+import { Link } from '../lib/router';
+import { Callout, Section } from '../ui/Callout';
+import { PageHeader } from '../ui/page-header';
 import { CodeBlock } from '../ui/CodeBlock';
 
 /**
@@ -22,7 +23,6 @@ type ScalingRow = (typeof bench.scaling)[number];
 
 interface PerformanceText {
   lead: string;
-  toc: readonly (readonly [id: string, title: string])[];
   run: string;
   date: string;
   cpu: string;
@@ -161,15 +161,6 @@ const KK_CHARTS: Record<string, string> = {
 const TEXT: L<PerformanceText> = {
   en: {
     lead: 'Results of the repository’s benchmark suite and bundle-size check, drawn with Jafari Charts. Every number on this page comes from files committed to the repository.',
-    toc: [
-      ['run', 'This run'],
-      ['single', 'Single chart'],
-      ['many', 'Many charts'],
-      ['scenarios', 'Scenarios'],
-      ['bundle', 'Bundle size'],
-      ['methodology', 'Methodology'],
-      ['renderer', 'SVG or Canvas'],
-    ],
     run: 'This run',
     date: 'Date',
     cpu: 'CPU',
@@ -261,8 +252,9 @@ const TEXT: L<PerformanceText> = {
     methodology: 'Methodology',
     methodItems: [
       <>
-        <strong>Production build.</strong> <code>pnpm bench</code> builds the playground app with
-        Vite and serves it with <code>vite preview</code>; nothing runs in development mode.
+        <strong>Production build.</strong> <code>pnpm bench</code> builds this site with Vite,
+        serves it with <code>vite preview</code> and opens the playground’s benchmark scene; nothing
+        runs in development mode.
       </>,
       <>
         <strong>Chromium.</strong> Pages are driven by Playwright’s Chromium (version above) in a
@@ -328,15 +320,6 @@ pnpm size           # bundle sizes → benchmarks/size.json`,
   },
   ru: {
     lead: 'Результаты бенчмарков и проверки размера бандла из репозитория, построенные с помощью Jafari Charts. Каждое число на этой странице взято из файлов, закоммиченных в репозиторий.',
-    toc: [
-      ['run', 'Этот прогон'],
-      ['single', 'Одна диаграмма'],
-      ['many', 'Много диаграмм'],
-      ['scenarios', 'Сценарии'],
-      ['bundle', 'Размер бандла'],
-      ['methodology', 'Методика'],
-      ['renderer', 'SVG или Canvas'],
-    ],
     run: 'Этот прогон',
     date: 'Дата',
     cpu: 'Процессор',
@@ -436,9 +419,9 @@ pnpm size           # bundle sizes → benchmarks/size.json`,
     methodology: 'Методика',
     methodItems: [
       <>
-        <strong>Продакшен-сборка.</strong> <code>pnpm bench</code> собирает приложение playground
-        через Vite и раздаёт его через <code>vite preview</code>; в режиме разработки ничего не
-        запускается.
+        <strong>Продакшен-сборка.</strong> <code>pnpm bench</code> собирает этот сайт через Vite,
+        раздаёт его через <code>vite preview</code> и открывает сцену замеров в песочнице; в режиме
+        разработки ничего не запускается.
       </>,
       <>
         <strong>Chromium.</strong> Страницами управляет Chromium из Playwright (версия указана выше)
@@ -507,15 +490,6 @@ pnpm size           # размеры бандла → benchmarks/size.json`,
   },
   kk: {
     lead: 'Репозиторийдегі бенчмарктер мен бандл өлшемін тексерудің нәтижелері, Jafari Charts арқылы салынған. Осы беттегі әр сан репозиторийге енгізілген файлдардан алынған.',
-    toc: [
-      ['run', 'Осы өлшеу'],
-      ['single', 'Бір диаграмма'],
-      ['many', 'Көп диаграмма'],
-      ['scenarios', 'Сценарийлер'],
-      ['bundle', 'Бандл өлшемі'],
-      ['methodology', 'Әдістеме'],
-      ['renderer', 'SVG әлде Canvas'],
-    ],
     run: 'Осы өлшеу',
     date: 'Күні',
     cpu: 'Процессор',
@@ -616,9 +590,9 @@ pnpm size           # размеры бандла → benchmarks/size.json`,
     methodology: 'Әдістеме',
     methodItems: [
       <>
-        <strong>Продакшен жинағы.</strong> <code>pnpm bench</code> тәжірибе алаңы қолданбасын Vite
-        арқылы жинап, <code>vite preview</code> арқылы іске қосады; әзірлеу режимінде ештеңе іске
-        қосылмайды.
+        <strong>Продакшен жинағы.</strong> <code>pnpm bench</code> осы сайтты Vite арқылы жинап,
+        <code>vite preview</code> арқылы іске қосады және тәжірибе алаңындағы өлшеу көрінісін ашады;
+        әзірлеу режимінде ештеңе іске қосылмайды.
       </>,
       <>
         <strong>Chromium.</strong> Беттер Playwright басқаратын Chromium-да (нұсқасы жоғарыда
@@ -885,7 +859,6 @@ const sizeRows = sizes.map((s) => ({
 }));
 
 export function Performance() {
-  const { path } = useLocation();
   const ui = useT();
   const f = useFormat();
   const { t, lang } = f;
@@ -909,19 +882,7 @@ export function Performance() {
   const bundleRows = sizeRows.map((r) => ({ ...r, scenario: t.sizeScenario(r.scenario) }));
   return (
     <article>
-      <PageHeader eyebrow={ui.nav.guides} title={ui.pages.performance} lead={t.lead}>
-        <nav aria-label={ui.a11y.onThisPage}>
-          <ul className="page-toc">
-            {t.toc.map(([id, title]) => (
-              <li key={id}>
-                <Link to={path} section={id}>
-                  {title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </PageHeader>
+      <PageHeader eyebrow={ui.nav.guides} title={ui.pages.performance} lead={t.lead} />
 
       <Section id="run" title={t.run}>
         <dl className="meta-grid">

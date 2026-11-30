@@ -3,8 +3,9 @@ import { useId, useState, type ReactNode } from 'react';
 import type { ChartDoc, ChartSectionId, PropGroup } from '../docs/types';
 import { useLang, useT, useText, type L } from '../i18n';
 import { cn } from '../lib/cn';
-import { Link, useLocation } from '../lib/router';
-import { Callout, Kbd, PageHeader, Section } from '../ui/Callout';
+import { Link } from '../lib/router';
+import { Callout, Kbd, Section } from '../ui/Callout';
+import { PageHeader } from '../ui/page-header';
 import { CodeBlock } from '../ui/CodeBlock';
 import { Example } from '../ui/Example';
 import { inlineCode, PropsTable, richText } from '../ui/PropsTable';
@@ -17,7 +18,6 @@ const INSTALL = 'pnpm add @startupjafari/charts';
 interface SectionText {
   id: ChartSectionId;
   title: string;
-  short: string;
   lead: string;
 }
 
@@ -36,29 +36,25 @@ interface ChartPageText {
 const TEXT: L<ChartPageText> = {
   en: {
     sections: [
-      { id: 'usage', title: 'Usage', short: 'Usage', lead: '' },
+      { id: 'usage', title: 'Usage', lead: '' },
       {
         id: 'styling',
         title: 'Styling variants',
-        short: 'Styling',
         lead: 'Every visual parameter has a sensible default; these examples show the props that change them. Use the Light/Dark switch above each preview to check both themes.',
       },
       {
         id: 'interaction',
         title: 'Interaction',
-        short: 'Interaction',
         lead: 'Tooltips, legend toggling and keyboard navigation work without configuration. Controlled props let your app read and drive the state.',
       },
       {
         id: 'responsive',
         title: 'Responsive',
-        short: 'Responsive',
         lead: 'Charts fill their container and follow resizes through one shared ResizeObserver. Tick labels are thinned so they never overlap. Try the 480 and 320 width switches on any example.',
       },
       {
         id: 'empty',
         title: 'Empty, loading and error states',
-        short: 'States',
         lead: 'States keep the chart’s footprint, so the layout never jumps while data loads.',
       },
     ],
@@ -81,29 +77,25 @@ const TEXT: L<ChartPageText> = {
   },
   ru: {
     sections: [
-      { id: 'usage', title: 'Использование', short: 'Использование', lead: '' },
+      { id: 'usage', title: 'Использование', lead: '' },
       {
         id: 'styling',
         title: 'Варианты оформления',
-        short: 'Оформление',
         lead: 'У каждого визуального параметра есть продуманное значение по умолчанию; эти примеры показывают пропсы, которые его меняют. Переключатель «Светлая / Тёмная» над каждым превью позволяет проверить обе темы.',
       },
       {
         id: 'interaction',
         title: 'Взаимодействие',
-        short: 'Взаимодействие',
         lead: 'Подсказки, переключение рядов в легенде и навигация с клавиатуры работают без настройки. Контролируемые пропсы позволяют приложению читать это состояние и управлять им.',
       },
       {
         id: 'responsive',
         title: 'Адаптивность',
-        short: 'Адаптивность',
         lead: 'Диаграммы заполняют контейнер и следят за изменением его размеров через один общий ResizeObserver. Подписи делений прореживаются, чтобы никогда не перекрываться. Попробуйте переключатели ширины 480 и 320 в любом примере.',
       },
       {
         id: 'empty',
         title: 'Состояния: нет данных, загрузка, ошибка',
-        short: 'Состояния',
         lead: 'В любом состоянии диаграмма сохраняет свои размеры, поэтому макет не прыгает, пока загружаются данные.',
       },
     ],
@@ -126,29 +118,25 @@ const TEXT: L<ChartPageText> = {
   },
   kk: {
     sections: [
-      { id: 'usage', title: 'Қолдану', short: 'Қолдану', lead: '' },
+      { id: 'usage', title: 'Қолдану', lead: '' },
       {
         id: 'styling',
         title: 'Безендіру нұсқалары',
-        short: 'Безендіру',
         lead: 'Әр визуалды параметрдің ойластырылған әдепкі мәні бар; бұл мысалдар оны өзгертетін пропстарды көрсетеді. Екі тақырыпты тексеру үшін әр алдын ала көру аймағының үстіндегі «Ашық / Күңгірт» ауыстырғышын пайдаланыңыз.',
       },
       {
         id: 'interaction',
         title: 'Өзара әрекеттесу',
-        short: 'Өзара әрекеттесу',
         lead: 'Қалқымалы кеңестер, шартты белгілерде қатарларды жасыру мен көрсету және пернетақтамен навигация баптаусыз жұмыс істейді. Басқарылатын пропстар арқылы қолданба бұл күйді оқып, оны басқара алады.',
       },
       {
         id: 'responsive',
         title: 'Бейімделгіштік',
-        short: 'Бейімделгіштік',
         lead: 'Диаграммалар контейнерді толтырады және оның өлшемінің өзгеруін бір ортақ ResizeObserver арқылы бақылайды. Бөлік жазулары бір-бірін ешқашан жаппауы үшін сиретіледі. Кез келген мысалда 480 және 320 ен ауыстырғыштарын қолданып көріңіз.',
       },
       {
         id: 'empty',
         title: 'Күйлер: деректер жоқ, жүктелу, қате',
-        short: 'Күйлер',
         lead: 'Кез келген күйде диаграмма өз өлшемін сақтайды, сондықтан деректер жүктеліп жатқанда бет орналасуы ығыспайды.',
       },
     ],
@@ -280,36 +268,17 @@ function KeyboardTable({ keys }: { keys: ChartDoc['keyboard'] }) {
 }
 
 export function ChartPage({ doc }: { doc: ChartDoc }) {
-  const { path } = useLocation();
   const lang = useLang();
   const ui = useT();
   const t = useText(TEXT);
   const importLine = `import { ${doc.component} } from '@startupjafari/charts';`;
-  const toc = [
-    ...t.sections
-      .filter((s) => doc.sections[s.id].length > 0)
-      .map((s) => ({ id: s.id, title: s.short })),
-    { id: 'props', title: t.props },
-  ];
   return (
     <article>
       <PageHeader
         eyebrow={ui.chartEyebrow(doc.group, doc.title[lang])}
         title={doc.component}
         lead={doc.summary[lang]}
-      >
-        <nav aria-label={ui.a11y.onThisPage}>
-          <ul className="page-toc">
-            {toc.map((s) => (
-              <li key={s.id}>
-                <Link to={path} section={s.id}>
-                  {s.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </PageHeader>
+      />
       <div className="prose">{doc.description[lang]}</div>
       <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         <WhenToUse slug={doc.slug} />

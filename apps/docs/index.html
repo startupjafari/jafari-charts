@@ -14,13 +14,16 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233B82F6'/%3E%3Cpath d='M8 22l5-6 4 3 7-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
     <script>
-      // Apply the saved (or OS) colour scheme before first paint to avoid a flash.
+      // Apply the colour scheme before first paint to avoid a flash. Mirrors
+      // src/lib/theme.ts: ?theme= wins, then the saved choice, then the OS.
       (function () {
-        var stored = null;
-        try {
-          stored = localStorage.getItem('jc-docs-theme');
-        } catch (e) {
-          stored = null;
+        var stored = new URLSearchParams(location.search).get('theme');
+        if (stored !== 'light' && stored !== 'dark') {
+          try {
+            stored = localStorage.getItem('jc-docs-theme');
+          } catch (e) {
+            stored = null;
+          }
         }
         var dark =
           stored === 'dark' ||

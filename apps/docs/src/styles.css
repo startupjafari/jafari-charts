@@ -227,7 +227,7 @@
     @apply font-sans;
     font-optical-sizing: auto;
     -webkit-text-size-adjust: 100%;
-    /* Sticky top bar (3.5rem) + breathing room for section jumps. */
+    /* The sticky site header (4rem) + breathing room for section jumps. */
     scroll-padding-top: 5rem;
   }
 
@@ -400,6 +400,12 @@
     margin-top: 3rem;
   }
 
+  /* The page header is a band above the content: the first section starts at the top. */
+  .doc-content > article > .doc-section:first-child,
+  .doc-content > article > .page-lead + .doc-section {
+    margin-top: 0;
+  }
+
   .doc-section > h2 {
     @apply mb-4 flex items-center gap-3 border-b border-border pb-3;
   }
@@ -408,23 +414,14 @@
     margin: 1.75rem 0 0.5rem;
   }
 
-  /* In-page section chips (pages without the right-hand "On this page" rail). */
-  .page-toc {
-    @apply mt-5 flex flex-wrap gap-2;
+  /* The page's lead: the first paragraph under the header. */
+  .page-lead {
+    @apply mt-0 mb-8 max-w-[68ch] text-[1.0625rem] leading-relaxed text-muted-foreground;
   }
 
-  .page-toc li {
-    margin: 0;
-  }
-
-  .page-toc a {
-    @apply no-underline inline-flex h-8 items-center rounded-full border border-border bg-background px-3 text-[0.8125rem] font-medium text-muted-foreground hover:border-ring/50 hover:bg-muted hover:text-foreground;
-  }
-
-  @media (min-width: 1280px) {
-    [data-toc-rail] .page-toc {
-      display: none;
-    }
+  /* In a flex or grid page the gap spaces the lead. */
+  :where(.flex, .grid) > .page-lead {
+    margin-bottom: 0;
   }
 
   /* Buttons in example sources (shown verbatim, so they use class names, not the React
@@ -519,6 +516,11 @@
     font-weight: 500;
   }
 
+  /* Names in the first column (packages, props, keys) never break mid-word. */
+  .table-wrap td:first-child > code {
+    white-space: nowrap;
+  }
+
   .table-wrap td.num,
   .table-wrap th.num {
     text-align: right;
@@ -527,11 +529,18 @@
   }
 
   /* Cards and grids. */
+  /* Link cards in reading pages: two equal columns, so pairs and fours fill their rows. */
   .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     margin: 1.25rem 0;
+  }
+
+  @media (min-width: 40rem) {
+    .card-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .card {
@@ -651,10 +660,9 @@
   }
 
   /* Performance page. */
+  /* Four facts: four columns, two by two, or one column — never a lone card. */
   .meta-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-    gap: 0.75rem;
+    @apply grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4;
     margin: 0 0 1rem;
   }
 
@@ -675,17 +683,6 @@
   }
 
   /* Playground page. */
-  .pg-layout {
-    display: grid;
-    grid-template-columns: 288px minmax(0, 1fr);
-    gap: 1.5rem;
-    align-items: start;
-  }
-
-  .pg-controls {
-    @apply sticky top-[4.5rem] grid max-h-[calc(100vh-5.5rem)] gap-4 overflow-y-auto rounded-xl bg-card p-4 ring-1 ring-foreground/10;
-  }
-
   .field {
     @apply grid min-w-0 gap-1.5;
   }
@@ -706,7 +703,7 @@
     @apply grid gap-1 text-[0.8125rem] text-muted-foreground;
   }
 
-  .pg-controls input[type='range'] {
+  .playground input[type='range'] {
     width: 100%;
   }
 
@@ -733,34 +730,17 @@
     border-radius: 0.375rem;
   }
 
-  .pg-main {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
-    min-width: 0;
-  }
-
-  .pg-main > * {
-    min-width: 0;
-  }
-
-  .pg-preview-frame {
-    @apply overflow-hidden rounded-xl ring-1 ring-foreground/10;
-  }
-
   .pg-preview {
     @apply min-h-40 overflow-x-auto bg-preview p-5;
   }
 
   .pg-subtitle {
-    @apply mt-0 mb-2.5 text-base font-semibold;
+    @apply m-0 text-base font-semibold;
   }
 
+  /* Four tiles: four columns, two by two, or one column — never a lone tile. */
   .metric-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
+    @apply grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4;
   }
 
   .metric {
@@ -779,18 +759,6 @@
     @apply text-xs text-muted-foreground;
   }
 
-  @media (max-width: 1100px) {
-    .pg-layout {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .pg-controls {
-      position: static;
-      max-height: none;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-    }
-  }
-
   /* Dashboard example. */
   .dash {
     display: grid;
@@ -803,10 +771,18 @@
     gap: 1rem;
   }
 
+  /* Four columns on a wide stage, two on a medium one, one on a phone: the cards' spans
+     (1, 2, full) add up to whole rows at every step. */
   .dash-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1rem;
+  }
+
+  @container (max-width: 900px) {
+    .dash-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .dash-card {
@@ -850,12 +826,20 @@
   }
 
   @container (max-width: 560px) {
+    .dash-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .dash-wide {
       grid-column: auto;
     }
   }
 
   @media (max-width: 760px) {
+    .dash-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .dash-wide {
       grid-column: auto;
     }
@@ -984,6 +968,25 @@
   }
 }
 
+/* The header's side panel (page controls that do not fit the header) slides in from the right. */
+@keyframes sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes sheet-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -1018,10 +1021,69 @@
   animation: fade-out var(--motion-exit) var(--motion-ease);
 }
 
+.sheet-panel[data-state='open'] {
+  animation: sheet-in var(--motion-panel) var(--motion-ease);
+}
+
+.sheet-panel[data-state='closed'] {
+  animation: sheet-out var(--motion-exit) var(--motion-ease);
+}
+
+.sheet-overlay[data-state='open'] {
+  animation: fade-in var(--motion-panel) var(--motion-ease);
+}
+
+.sheet-overlay[data-state='closed'] {
+  animation: fade-out var(--motion-exit) var(--motion-ease);
+}
+
+/* The search dialog drops in from just above its place. */
+@keyframes search-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes search-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-0.5rem) scale(0.98);
+  }
+}
+
+.search-panel[data-state='open'] {
+  animation: search-in var(--motion-modal) var(--motion-ease);
+}
+
+.search-panel[data-state='closed'] {
+  animation: search-out var(--motion-exit) var(--motion-ease);
+}
+
+.search-overlay[data-state='open'] {
+  animation: fade-in var(--motion-modal) var(--motion-ease);
+}
+
+.search-overlay[data-state='closed'] {
+  animation: fade-out var(--motion-exit) var(--motion-ease);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .soft-up,
+  .search-panel[data-state],
+  .search-overlay[data-state],
   .drawer-panel[data-state],
-  .drawer-overlay[data-state] {
+  .drawer-overlay[data-state],
+  .sheet-panel[data-state],
+  .sheet-overlay[data-state] {
     animation: none;
   }
 

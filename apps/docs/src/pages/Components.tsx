@@ -1,6 +1,7 @@
 import { useT, useText, type L } from '../i18n';
-import { Link, useLocation } from '../lib/router';
-import { Callout, PageHeader, Section } from '../ui/Callout';
+import { Link } from '../lib/router';
+import { Callout, Section } from '../ui/Callout';
+import { PageHeader } from '../ui/page-header';
 import { CodeBlock } from '../ui/CodeBlock';
 import { Example } from '../ui/Example';
 import { PropsTable, type PropDef } from '../ui/PropsTable';
@@ -709,31 +710,8 @@ const STATES: PropDef[] = [
   },
 ];
 
-const TOC = [
-  'reference',
-  'annotations',
-  'gradient',
-  'axes',
-  'tooltip',
-  'legend',
-  'crosshair',
-  'states',
-  'chart-provider',
-] as const;
-
 const en = {
   lead: 'Charts are composed of primitives. Most are rendered for you; the ones below can also be placed inside any cartesian chart, configured through chart props, or used on their own.',
-  toc: {
-    reference: 'Reference lines, areas, dots',
-    annotations: 'Annotations, labels, markers',
-    gradient: 'Gradients',
-    axes: 'Axes and grid',
-    tooltip: 'Tooltip',
-    legend: 'Legend',
-    crosshair: 'Crosshair and cursor',
-    states: 'States',
-    'chart-provider': 'ChartProvider',
-  } satisfies Record<(typeof TOC)[number], string>,
   reference: {
     title: 'Reference lines, areas and dots',
     body: (
@@ -851,17 +829,6 @@ const TEXT: L<typeof en> = {
   en,
   ru: {
     lead: 'Диаграммы собираются из примитивов. Большинство из них отрисовываются автоматически, а те, что описаны ниже, можно также разместить внутри любой декартовой диаграммы, настроить через пропсы диаграммы или использовать отдельно.',
-    toc: {
-      reference: 'Опорные линии, области, точки',
-      annotations: 'Аннотации, подписи, маркеры',
-      gradient: 'Градиенты',
-      axes: 'Оси и сетка',
-      tooltip: 'Подсказка',
-      legend: 'Легенда',
-      crosshair: 'Перекрестие и курсор',
-      states: 'Состояния',
-      'chart-provider': 'ChartProvider',
-    },
     reference: {
       title: 'Опорные линии, области и точки',
       body: (
@@ -981,17 +948,6 @@ const TEXT: L<typeof en> = {
   },
   kk: {
     lead: 'Диаграммалар примитивтерден құралады. Олардың көбі автоматты түрде салынады, ал төменде сипатталғандарын кез келген декарттық диаграмманың ішіне орналастыруға, диаграмма пропстары арқылы баптауға немесе бөлек пайдалануға болады.',
-    toc: {
-      reference: 'Тірек сызықтар, аймақтар, нүктелер',
-      annotations: 'Аннотациялар, жазулар, маркерлер',
-      gradient: 'Градиенттер',
-      axes: 'Осьтер мен тор',
-      tooltip: 'Қалқымалы кеңес',
-      legend: 'Шартты белгілер',
-      crosshair: 'Айқас сызық және курсор',
-      states: 'Күйлер',
-      'chart-provider': 'ChartProvider',
-    },
     reference: {
       title: 'Тірек сызықтар, аймақтар және нүктелер',
       body: (
@@ -1113,24 +1069,11 @@ const TEXT: L<typeof en> = {
 };
 
 export function Components() {
-  const { path } = useLocation();
   const t = useText(TEXT);
   const ui = useT();
   return (
     <article>
-      <PageHeader eyebrow={ui.nav.guides} title={ui.pages.components} lead={t.lead}>
-        <nav aria-label={ui.a11y.onThisPage}>
-          <ul className="page-toc">
-            {TOC.map((id) => (
-              <li key={id}>
-                <Link to={path} section={id}>
-                  {t.toc[id]}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </PageHeader>
+      <PageHeader eyebrow={ui.nav.guides} title={ui.pages.components} lead={t.lead} />
 
       <Section id="reference" title={t.reference.title}>
         {t.reference.body}

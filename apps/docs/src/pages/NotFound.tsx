@@ -2,7 +2,7 @@ import { SearchX } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useT, useText, type L } from '../i18n';
 import { Link, useLocation } from '../lib/router';
-import { PageHeader } from '../ui/Callout';
+import { PageHeader } from '../ui/page-header';
 
 interface NotFoundText {
   lead: (path: string) => string;

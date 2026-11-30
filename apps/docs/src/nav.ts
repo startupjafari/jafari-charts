@@ -30,6 +30,7 @@ import {
   Package,
   Palette,
   Rocket,
+  SlidersHorizontal,
   SquareSplitHorizontal,
   Zap,
   type LucideIcon,
@@ -37,7 +38,10 @@ import {
 import { createElement, type ReactElement } from 'react';
 import { CHARTS } from './docs/charts';
 import type { ChartGroup } from './docs/types';
-import type { Messages } from './i18n';
+import type { Lang, Messages } from './i18n';
+import { SCENES } from './lab/catalog';
+import { scenePath } from './lab/context';
+import { messagesFor as labMessages } from './lab/i18n';
 
 export interface NavItem {
   /** Language-neutral path. */
@@ -48,6 +52,8 @@ export interface NavItem {
   keywords?: string;
   /** Small badge (e.g. chart group). */
   badge?: string;
+  /** Sub-pages, listed under the entry (StudentHub's collapsible section). */
+  children?: NavItem[];
 }
 
 export interface NavGroup {
@@ -97,8 +103,19 @@ const chartGroup = (group: ChartGroup): NavItem[] =>
     keywords: `${c.title.en} ${c.title.ru} ${c.slug}`,
   }));
 
+/** Playground scenes (all but the overview, which is their index page). */
+function sceneItems(lang: Lang): NavItem[] {
+  const lab = labMessages(lang);
+  return SCENES.filter((s) => s.id !== 'overview').map((s) => ({
+    to: scenePath(s.id),
+    label: lab.scenes[s.id].title,
+    icon: s.icon,
+    keywords: `${labMessages('en').scenes[s.id].title} ${labMessages('ru').scenes[s.id].title} ${s.id}`,
+  }));
+}
+
 /** Sidebar navigation in a language. Chart entries come from the chart registry. */
-export function navigation(t: Messages): NavGroup[] {
+export function navigation(t: Messages, lang: Lang): NavGroup[] {
   return [
     {
       title: t.nav.gettingStarted,
@@ -121,13 +138,19 @@ export function navigation(t: Messages): NavGroup[] {
         { to: '/components', label: t.pages.components, icon: Component },
         { to: '/themes', label: t.pages.themes, icon: Palette },
         { to: '/performance', label: t.pages.performance, icon: Zap },
+        { to: '/examples', label: t.pages.examples, icon: LayoutDashboard },
       ],
     },
     {
-      title: t.nav.tools,
+      title: t.pages.playground,
       items: [
-        { to: '/playground', label: t.pages.playground, icon: FlaskConical },
-        { to: '/examples', label: t.pages.examples, icon: LayoutDashboard },
+        { to: '/playground', label: t.pages.builder, icon: SlidersHorizontal },
+        {
+          to: scenePath('overview'),
+          label: t.pages.scenes,
+          icon: FlaskConical,
+          children: sceneItems(lang),
+        },
       ],
     },
     {
@@ -141,7 +164,23 @@ export function navigation(t: Messages): NavGroup[] {
   ].filter((g) => g.items.length > 0);
 }
 
-/** Flat, ordered list of pages (for previous/next links). */
-export function pageOrder(t: Messages): NavItem[] {
-  return navigation(t).flatMap((g) => g.items);
+/** Flat, ordered list of pages, sub-pages after their parent (for previous/next links). */
+export function pageOrder(t: Messages, lang: Lang): NavItem[] {
+  return navigation(t, lang).flatMap((g) => g.items.flatMap((i) => [i, ...(i.children ?? [])]));
+}
+
+/** The entry of a path and the sidebar group it sits in (sub-pages included). */
+export function findPage(
+  t: Messages,
+  lang: Lang,
+  path: string,
+): { group: NavGroup; item: NavItem; parent: NavItem | null } | null {
+  for (const group of navigation(t, lang)) {
+    for (const item of group.items) {
+      if (item.to === path) return { group, item, parent: null };
+      const child = item.children?.find((c) => c.to === path);
+      if (child) return { group, item: child, parent: item };
+    }
+  }
+  return null;
 }

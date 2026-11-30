@@ -89,6 +89,7 @@ export default function Dashboard() {
         />
       </div>
 
+      {/* Four columns, every row full: 2 + 1 + 1, then pairs, then the calendar. */}
       <div className="dash-grid">
         <Card title="User growth" span={2}>
           <AreaChart
@@ -111,6 +112,16 @@ export default function Dashboard() {
           />
         </Card>
 
+        <Card title="Users by role">
+          <DonutChart
+            data={roles}
+            labelKey="role"
+            valueKey="count"
+            centerValue={formatCompact(total)}
+            centerLabel="users"
+            height={200}
+          />
+        </Card>
         <Card title="Activity by role" span={2}>
           <LineChart
             data={activity}
@@ -123,18 +134,8 @@ export default function Dashboard() {
             height={240}
           />
         </Card>
-        <Card title="Users by role">
-          <DonutChart
-            data={roles}
-            labelKey="role"
-            valueKey="count"
-            centerValue={formatCompact(total)}
-            centerLabel="users"
-            height={200}
-          />
-        </Card>
 
-        <Card title="Registrations per month">
+        <Card title="Registrations per month" span={2}>
           <BarChart
             data={registrations}
             xKey="month"
@@ -143,7 +144,7 @@ export default function Dashboard() {
             height={220}
           />
         </Card>
-        <Card title="Complaints by category">
+        <Card title="Complaints by category" span={2}>
           <GroupedBarChart
             data={complaints}
             xKey="category"
@@ -155,7 +156,7 @@ export default function Dashboard() {
             height={220}
           />
         </Card>
-        <Card title="University ratings">
+        <Card title="University ratings" span={2}>
           <HorizontalBarChart data={universities} xKey="name" yKey="score" label="Rating" />
         </Card>
 

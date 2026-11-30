@@ -24,11 +24,15 @@ import { kkPlural, ruPlural, useLang, useT, useText, type L, type Lang } from '.
 import { cn } from '../lib/cn';
 import { Link } from '../lib/router';
 import { Button } from '../ui/button';
+import { BalancedGrid } from '../ui/balanced-grid';
 import { SectionPanel } from '../ui/card';
+import { PageHeader } from '../ui/page-header';
 import { CodeBlock } from '../ui/CodeBlock';
 import { CopyButton } from '../ui/CopyButton';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { ChartCard } from './ChartsIndex';
+import { SITE_COLUMN } from '../shell/layout';
+import { VERSION } from '../lib/version';
 
 interface HomeText {
   eyebrow: string;
@@ -83,7 +87,7 @@ const FEATURE_ICONS: readonly LucideIcon[] = [
 
 const TEXT: L<HomeText> = {
   en: {
-    eyebrow: 'React charting library · v0.1.0',
+    eyebrow: `React charting library · v${VERSION}`,
     titleLines: ['Beautiful charts for React,', 'engineered for performance.'],
     lead: 'A self-contained data visualisation library for React with its own math core, SVG and Canvas renderers and one consistent visual language.',
     getStarted: 'Get started',
@@ -196,7 +200,7 @@ const TEXT: L<HomeText> = {
     dashboard: 'Dashboard example',
   },
   ru: {
-    eyebrow: 'Библиотека диаграмм для React · v0.1.0',
+    eyebrow: `Библиотека диаграмм для React · v${VERSION}`,
     titleLines: ['Красивые диаграммы для React,', 'спроектированные для скорости.'],
     lead: 'Самодостаточная библиотека визуализации данных для React — с собственным математическим ядром, SVG- и Canvas-рендерерами и единым визуальным языком.',
     getStarted: 'Начать',
@@ -309,7 +313,7 @@ const TEXT: L<HomeText> = {
     dashboard: 'Пример дашборда',
   },
   kk: {
-    eyebrow: 'React үшін диаграммалар кітапханасы · v0.1.0',
+    eyebrow: `React үшін диаграммалар кітапханасы · v${VERSION}`,
     titleLines: ['React үшін әдемі диаграммалар,', 'өнімділікке арнап жобаланған.'],
     lead: 'React үшін деректерді визуализациялаудың дербес кітапханасы: өз математикалық ядросы, SVG және Canvas рендерерлері және бірыңғай визуалды тілі бар.',
     getStarted: 'Бастау',
@@ -447,9 +451,8 @@ function OneLineCode() {
 /** Page width container shared by every home section. */
 function Container({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('mx-auto w-full max-w-[1180px] px-4 sm:px-6 lg:px-8', className)}>
-      {children}
-    </div>
+    // The site column (App.tsx `SITE_COLUMN`): lines up with the wide pages and the pager.
+    <div className={cn(SITE_COLUMN, 'px-4 md:px-6', className)}>{children}</div>
   );
 }
 
@@ -572,6 +575,8 @@ export function Home() {
 
   return (
     <article className="home">
+      {/* The site header's title on the home page; the hero below holds the <h1>. */}
+      <PageHeader title={ui.pages.home} titleAs="p" />
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="relative isolate overflow-hidden" aria-labelledby="hero-title">
         <div aria-hidden className="hero-glow pointer-events-none absolute inset-0 -z-10" />
@@ -728,12 +733,12 @@ export function Home() {
         {/* ── Gallery ──────────────────────────────────────────────────────── */}
         <section className="mt-16" aria-labelledby="gallery">
           <SectionHeading id="gallery" title={t.gallery} lead={t.galleryLead} />
-          <div className="card-grid">
+          <BalancedGrid count={featured.length}>
             {featured.map((d) => (
               <ChartCard key={d.slug} doc={d} />
             ))}
-          </div>
-          <div className="flex flex-wrap gap-3">
+          </BalancedGrid>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button asChild variant="outline" size="md">
               <Link to="/charts">
                 {t.allCharts}

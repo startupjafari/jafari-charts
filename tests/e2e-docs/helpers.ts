@@ -16,7 +16,7 @@ export async function openDocs(
   page.on('pageerror', (e) => errors.push(e.message));
   await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
   await page.goto(`/#${path}`);
-  await page.locator('main h1').first().waitFor();
+  await page.locator('h1').first().waitFor();
   await page.evaluate(() => document.fonts.ready);
   return errors;
 }

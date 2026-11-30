@@ -13,15 +13,19 @@ export const ru: Messages = {
     openNavigation: 'Открыть навигацию',
     closeNavigation: 'Закрыть навигацию',
     home: 'Jafari Charts — на главную',
-    primaryNav: 'Основная навигация',
     docsNav: 'Документация',
     sidebar: 'Боковая панель',
     prevNext: 'Предыдущая и следующая страницы',
     onThisPage: 'На этой странице',
     language: 'Язык',
-    breadcrumb: 'Навигационная цепочка',
     backToTop: 'Наверх',
     sectionLink: (title) => `Ссылка на раздел «${title}»`,
+    toggleSection: (title) => `Показать или скрыть «${title}»`,
+    settings: 'Настройки сайта',
+  },
+  header: {
+    options: 'Параметры',
+    close: 'Закрыть параметры',
   },
   theme: {
     label: 'Цветовая тема',
@@ -33,9 +37,16 @@ export const ru: Messages = {
     empty: 'Пусто',
   },
   search: {
-    label: 'Фильтр страниц',
+    title: 'Поиск по документации',
+    open: 'Поиск',
+    label: 'Поиск страниц',
     placeholder: 'Найти страницу…',
-    clear: 'Очистить фильтр',
+    clear: 'Очистить поиск',
+    close: 'Закрыть поиск',
+    cancel: 'Отмена',
+    hintMove: 'выбрать',
+    hintOpen: 'открыть',
+    hintClose: 'закрыть',
     empty: (query) => `Нет страниц по запросу «${query}».`,
     results: (count) => {
       const n = count % 100;
@@ -50,13 +61,6 @@ export const ru: Messages = {
               : 'страниц';
       return `${count} ${word}`;
     },
-  },
-  top: {
-    docs: 'Документация',
-    charts: 'Диаграммы',
-    playground: 'Песочница',
-    examples: 'Примеры',
-    performance: 'Производительность',
   },
   nav: {
     gettingStarted: 'Начало работы',
@@ -78,6 +82,8 @@ export const ru: Messages = {
     themes: 'Темы',
     performance: 'Производительность',
     playground: 'Песочница',
+    builder: 'Конструктор',
+    scenes: 'Сцены',
     examples: 'Примеры',
     api: 'Справочник API',
     changelog: 'Журнал изменений',

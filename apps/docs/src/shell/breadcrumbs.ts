@@ -1,6 +1,6 @@
-import { useT } from '../i18n';
+import { useLang, useT } from '../i18n';
 import { useLocation } from '../lib/router';
-import { navigation } from '../nav';
+import { findPage } from '../nav';
 
 export interface Crumb {
   /** Sidebar group the page belongs to (e.g. “Getting started”). */
@@ -12,10 +12,13 @@ export interface Crumb {
 /** Where the current page sits in the sidebar: its group and label. */
 export function useBreadcrumb(): Crumb {
   const t = useT();
+  const lang = useLang();
   const { path } = useLocation();
-  for (const g of navigation(t)) {
-    const item = g.items.find((i) => i.to === path);
-    if (item) return { group: g.title, page: item.label };
-  }
-  return { group: null, page: null };
+  const found = findPage(t, lang, path);
+  return found
+    ? {
+        group: found.parent ? `${found.group.title} · ${found.parent.label}` : found.group.title,
+        page: found.item.label,
+      }
+    : { group: null, page: null };
 }

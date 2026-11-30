@@ -1,10 +1,8 @@
-import { ChevronRight, CircleCheck, House, Info, Link2, TriangleAlert } from 'lucide-react';
+import { CircleCheck, Info, Link2, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useT } from '../i18n';
 import { cn } from '../lib/cn';
 import { Link, useLocation } from '../lib/router';
-import { useBreadcrumb } from '../shell/breadcrumbs';
-import { Badge } from './badge';
 
 const TONES = {
   info: { icon: Info, box: 'border-info/25 bg-info/[0.06]', mark: 'text-info' },
@@ -43,82 +41,6 @@ export function Callout({
 /** Inline keyboard key. */
 export function Kbd({ children }: { children: ReactNode }) {
   return <kbd className="kbd">{children}</kbd>;
-}
-
-/** “Home › Group › Page” trail above the page title. */
-function Breadcrumbs({ page }: { page: string }) {
-  const t = useT();
-  const crumb = useBreadcrumb();
-  return (
-    <nav aria-label={t.a11y.breadcrumb} className="mb-3">
-      <ol className="flex min-w-0 flex-wrap items-center gap-1 text-[0.8125rem] text-muted-foreground">
-        <li className="flex items-center">
-          <Link
-            to="/"
-            className="flex size-6 items-center justify-center rounded-md hover:bg-muted hover:text-foreground"
-            aria-label={t.pages.home}
-          >
-            <House className="size-3.5" aria-hidden />
-          </Link>
-        </li>
-        {crumb.group ? (
-          <li className="flex items-center gap-1">
-            <ChevronRight className="size-3.5 opacity-60" aria-hidden />
-            <span>{crumb.group}</span>
-          </li>
-        ) : null}
-        <li className="flex min-w-0 items-center gap-1">
-          <ChevronRight className="size-3.5 opacity-60" aria-hidden />
-          <span aria-current="page" className="truncate font-medium text-foreground">
-            {crumb.page ?? page}
-          </span>
-        </li>
-      </ol>
-    </nav>
-  );
-}
-
-/**
- * Page header: breadcrumb trail, the title with the StudentHub accent bar, an
- * optional tag (e.g. “Core chart”) and the lead paragraph.
- */
-export function PageHeader({
-  eyebrow,
-  title,
-  lead,
-  children,
-}: {
-  eyebrow?: string;
-  title: string;
-  lead?: ReactNode;
-  children?: ReactNode;
-}) {
-  const crumb = useBreadcrumb();
-  // The eyebrow repeats the sidebar group on most pages; show it only when it adds something.
-  const tag = eyebrow && eyebrow !== crumb.group ? eyebrow : null;
-  return (
-    <header className="mb-8">
-      <Breadcrumbs page={title} />
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="h-8 w-1 shrink-0 rounded-full bg-primary" aria-hidden />
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="m-0 text-[1.75rem] leading-tight font-bold tracking-[-0.025em] [overflow-wrap:anywhere] sm:text-[2rem]">
-            {title}
-          </h1>
-          {tag ? (
-            // Long localised tags (“Негізгі диаграммалар · Топтастырылған бағаналы диаграмма”) wrap on phones.
-            <Badge className="max-w-full whitespace-normal">{tag}</Badge>
-          ) : null}
-        </div>
-      </div>
-      {lead ? (
-        <p className="mt-3 mb-0 max-w-[68ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
-          {lead}
-        </p>
-      ) : null}
-      {children}
-    </header>
-  );
 }
 
 /** Section with a stable anchor, a self-link and an optional lead. */

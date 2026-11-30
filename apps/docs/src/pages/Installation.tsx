@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { useT, useText, type L } from '../i18n';
 import { Link } from '../lib/router';
-import { Callout, PageHeader, Section } from '../ui/Callout';
+import { VERSION } from '../lib/version';
+import { Callout, Section } from '../ui/Callout';
+import { PageHeader } from '../ui/page-header';
 import { CodeBlock } from '../ui/CodeBlock';
 
 const ENTRY_POINTS = [
@@ -16,8 +18,8 @@ type EntryPoint = (typeof ENTRY_POINTS)[number];
 
 interface InstallationText {
   lead: string;
-  notOnNpmTitle: string;
-  notOnNpm: string;
+  onNpmTitle: string;
+  onNpm: string;
   install: string;
   peers: ReactNode;
   entryPoints: string;
@@ -40,9 +42,9 @@ interface InstallationText {
 const TEXT: L<InstallationText> = {
   en: {
     lead: 'One package, two peer dependencies, no CSS import required.',
-    notOnNpmTitle: 'Not on npm yet',
-    notOnNpm:
-      'Jafari Charts 0.1.0 has not been published. The commands below are what installation will look like once it is; until then the packages are consumed from the monorepo workspace.',
+    onNpmTitle: `On npm: ${VERSION}`,
+    onNpm:
+      'Every package is published under the @startupjafari scope. Until 1.0 a minor version may change the API; the changelog lists every change.',
     install: 'Install',
     peers: (
       <>
@@ -107,9 +109,9 @@ const TEXT: L<InstallationText> = {
   },
   ru: {
     lead: 'Один пакет, две peer-зависимости, импортировать CSS не нужно.',
-    notOnNpmTitle: 'Пока не в npm',
-    notOnNpm:
-      'Jafari Charts 0.1.0 ещё не опубликована. Ниже показано, как будет выглядеть установка после публикации; до тех пор пакеты подключаются из workspace монорепозитория.',
+    onNpmTitle: `В npm: ${VERSION}`,
+    onNpm:
+      'Все пакеты опубликованы в npm в области @startupjafari. До версии 1.0 минорная версия может менять API; все изменения перечислены в журнале изменений.',
     install: 'Установка',
     peers: (
       <>
@@ -176,9 +178,9 @@ const TEXT: L<InstallationText> = {
   },
   kk: {
     lead: 'Бір пакет, екі peer тәуелділік, CSS импорттау қажет емес.',
-    notOnNpmTitle: 'Әзірге npm-де жоқ',
-    notOnNpm:
-      'Jafari Charts 0.1.0 әлі жарияланған жоқ. Төменде кітапхана жарияланғаннан кейінгі орнату командалары көрсетілген; оған дейін пакеттер монорепозиторийдің workspace-інен алынады.',
+    onNpmTitle: `npm-де: ${VERSION}`,
+    onNpm:
+      'Барлық пакет npm-де @startupjafari аясында жарияланған. 1.0 нұсқасына дейін кіші нұсқа API-ді өзгертуі мүмкін; барлық өзгеріс өзгерістер журналында көрсетілген.',
     install: 'Орнату',
     peers: (
       <>
@@ -250,8 +252,8 @@ export function Installation() {
   return (
     <article>
       <PageHeader eyebrow={ui.nav.gettingStarted} title={ui.pages.installation} lead={t.lead} />
-      <Callout tone="warning" title={t.notOnNpmTitle}>
-        {t.notOnNpm}
+      <Callout tone="success" title={t.onNpmTitle}>
+        {t.onNpm}
       </Callout>
 
       <Section id="install" title={t.install}>

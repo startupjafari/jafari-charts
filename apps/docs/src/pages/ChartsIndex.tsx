@@ -1,10 +1,12 @@
+import type { ReactNode } from 'react';
 import { CHARTS } from '../docs/charts';
 import type { ChartDoc, ChartGroup } from '../docs/types';
 import { kkPlural, ruPlural, useLang, useT, useText, type L } from '../i18n';
 import { Link } from '../lib/router';
-import { PageHeader } from '../ui/Callout';
+import { PageHeader } from '../ui/page-header';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { Badge } from '../ui/badge';
+import { BalancedGrid } from '../ui/balanced-grid';
 import { ChartIcon } from '../nav';
 import { ArrowRight } from 'lucide-react';
 
@@ -45,6 +47,11 @@ const TEXT: L<ChartsIndexText> = {
 
 const GROUPS: readonly ChartGroup[] = ['Core', 'Advanced', 'Professional'];
 
+/** `HorizontalBarChart` → `Horizontal<wbr>Bar<wbr>Chart`: line breaks only between words. */
+function camelBreaks(name: string): ReactNode {
+  return name.split(/(?=[A-Z])/).map((part, i) => (i === 0 ? part : [<wbr key={i} />, part]));
+}
+
 export function ChartCard({ doc }: { doc: ChartDoc }) {
   const lang = useLang();
   const Thumb = doc.thumbnail;
@@ -52,7 +59,9 @@ export function ChartCard({ doc }: { doc: ChartDoc }) {
     <div className="card chart-card gap-0 overflow-hidden p-0">
       {/* Decorative preview: not focusable, hidden from assistive technology. */}
       <div
-        className="pointer-events-none border-b border-border bg-preview px-3 pt-3 pb-1"
+        // A fixed-height well: every thumbnail sits at the same height whatever it draws
+        // (a calendar is shorter than a bar chart), so the cards' titles line up.
+        className="pointer-events-none flex h-[8.5rem] flex-col justify-center border-b border-border bg-preview px-3 pt-3 pb-1"
         aria-hidden="true"
         inert
       >
@@ -65,8 +74,9 @@ export function ChartCard({ doc }: { doc: ChartDoc }) {
           <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-ink">
             <ChartIcon slug={doc.slug} className="size-4" />
           </span>
-          <Link to={`/charts/${doc.slug}`} className="card-link min-w-0 truncate">
-            {doc.component}
+          {/* Long names (HorizontalBarChart) wrap between their words, never mid-word. */}
+          <Link to={`/charts/${doc.slug}`} className="card-link min-w-0">
+            {camelBreaks(doc.component)}
           </Link>
           <ArrowRight className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden />
         </h3>
@@ -95,11 +105,11 @@ export function ChartsIndex() {
               </Badge>
             </h2>
             <p className="section-lead">{t.groupLeads[group]}</p>
-            <div className="card-grid">
+            <BalancedGrid count={docs.length} className="mt-5">
               {docs.map((d) => (
                 <ChartCard key={d.slug} doc={d} />
               ))}
-            </div>
+            </BalancedGrid>
           </section>
         );
       })}

@@ -45,7 +45,7 @@ for (const theme of ['light', 'dark'] as const) {
     test(`@visual ${scene} cards render consistently (${theme})`, async ({ page }) => {
       await openScene(page, scene, theme === 'dark' ? '&theme=dark' : '');
       await page.evaluate(() => document.fonts.ready);
-      const cards = page.locator('section.card, .card');
+      const cards = page.locator('.chart-panel');
       const count = await cards.count();
       expect(count).toBeGreaterThan(0);
       for (let i = 0; i < count; i++) {

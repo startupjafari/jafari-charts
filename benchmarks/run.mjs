@@ -43,13 +43,14 @@ if (process.argv.includes('--report-only')) {
   process.exit(0);
 }
 
-console.log('Building playground (production)…');
-execSync('pnpm --filter @startupjafari/charts-playground build', { cwd: root, stdio: 'ignore' });
+// The benchmark scene lives in the documentation site: `#/playground/bench`.
+console.log('Building the site (production)…');
+execSync('pnpm --filter @startupjafari/charts-docs build', { cwd: root, stdio: 'ignore' });
 const server = spawn(
   'pnpm',
   [
     '--filter',
-    '@startupjafari/charts-playground',
+    '@startupjafari/charts-docs',
     'exec',
     'vite',
     'preview',
@@ -101,7 +102,7 @@ async function open(query) {
       for (const e of list.getEntries()) window.__longTasks.push(e.duration);
     }).observe({ type: 'longtask', buffered: true });
   });
-  await page.goto(`${URL}/?scene=bench&${query}`);
+  await page.goto(`${URL}/?${query}#/playground/bench`);
   await page.waitForFunction(() => Boolean(window.__bench));
   return page;
 }

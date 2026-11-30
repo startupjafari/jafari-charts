@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
 import { useT, useText, type L } from '../i18n';
-import { Link, useLocation } from '../lib/router';
-import { PageHeader, Section } from '../ui/Callout';
+import { Section } from '../ui/Callout';
+import { PageHeader } from '../ui/page-header';
 import { Example } from '../ui/Example';
 
 interface ExampleSectionText {
-  toc: string;
   title: string;
   lead: ReactNode;
   example: string;
@@ -22,19 +21,16 @@ const TEXT: L<ExamplesText> = {
   en: {
     lead: 'Complete, realistic compositions you can copy: a university analytics dashboard, synchronised charts and localised charts.',
     dashboard: {
-      toc: 'University dashboard',
       title: 'University analytics dashboard',
       lead: 'KPI cards with sparklines, user growth, activity by role, registrations, ratings, roles, complaints, a login calendar and plan completion — nine chart types, one consistent look, in both themes. Switch the preview to 480 or 320 px to see it reflow.',
       example: 'Dashboard',
     },
     sync: {
-      toc: 'Synchronised charts',
       title: 'Synchronised charts',
       lead: 'Charts that share a syncId show the crosshair and tooltip at the same x value. Each chart resolves the value in its own data with a binary search; a chart whose range does not contain it shows nothing.',
       example: 'Shared crosshair',
     },
     localized: {
-      toc: 'Russian and Kazakh',
       title: 'Russian and Kazakh',
       lead: 'Dates, numbers, week starts (Monday for ru and kk) and built-in texts such as “Total” follow the locale. Kazakh uses built-in CLDR data when the browser’s Intl lacks it.',
       example: 'ru / kk',
@@ -43,7 +39,6 @@ const TEXT: L<ExamplesText> = {
   ru: {
     lead: 'Законченные реалистичные композиции, которые можно скопировать: аналитический дашборд университета, синхронизированные диаграммы и локализованные диаграммы.',
     dashboard: {
-      toc: 'Дашборд университета',
       title: 'Аналитический дашборд университета',
       lead: (
         <>
@@ -57,13 +52,11 @@ const TEXT: L<ExamplesText> = {
       example: 'Дашборд',
     },
     sync: {
-      toc: 'Синхронизированные диаграммы',
       title: 'Синхронизированные диаграммы',
       lead: 'Диаграммы с общим syncId показывают перекрестие и подсказку в одном и том же значении X. Каждая диаграмма находит это значение в своих данных бинарным поиском; если оно вне её диапазона, диаграмма ничего не показывает.',
       example: 'Общее перекрестие',
     },
     localized: {
-      toc: 'Русский и казахский',
       title: 'Русский и казахский',
       lead: 'Даты, числа, первый день недели (понедельник для ru и kk) и встроенные тексты вроде «Итого» следуют локали. Для казахского используются встроенные данные CLDR, если в Intl браузера их нет.',
       example: 'ru / kk',
@@ -72,7 +65,6 @@ const TEXT: L<ExamplesText> = {
   kk: {
     lead: 'Көшіріп алуға болатын толық, шынайы композициялар: университеттің аналитикалық бақылау тақтасы, синхрондалған диаграммалар және локализацияланған диаграммалар.',
     dashboard: {
-      toc: 'Университет бақылау тақтасы',
       title: 'Университеттің аналитикалық бақылау тақтасы',
       lead: (
         <>
@@ -87,13 +79,11 @@ const TEXT: L<ExamplesText> = {
       example: 'Бақылау тақтасы',
     },
     sync: {
-      toc: 'Синхрондалған диаграммалар',
       title: 'Синхрондалған диаграммалар',
       lead: 'Ортақ syncId бар диаграммалар айқас сызық пен қалқымалы кеңесті X-тің бір мәнінде көрсетеді. Әр диаграмма бұл мәнді өз деректерінен екілік іздеу арқылы табады; мән диаграмманың аралығынан тыс болса, ол ештеңе көрсетпейді.',
       example: 'Ортақ айқас сызық',
     },
     localized: {
-      toc: 'Орыс және қазақ тілдері',
       title: 'Орыс және қазақ тілдері',
       lead: 'Күндер, сандар, аптаның бірінші күні (ru мен kk үшін — дүйсенбі) және «Барлығы» сияқты кірістірілген мәтіндер локальға бағынады. Браузердің Intl ішінде қазақ тілінің деректері болмаса, кірістірілген CLDR деректері қолданылады.',
       example: 'ru / kk',
@@ -108,24 +98,11 @@ const SECTIONS = [
 ] as const;
 
 export function Examples() {
-  const { path } = useLocation();
   const ui = useT();
   const t = useText(TEXT);
   return (
     <article>
-      <PageHeader eyebrow={ui.nav.tools} title={ui.pages.examples} lead={t.lead}>
-        <nav aria-label={ui.a11y.onThisPage}>
-          <ul className="page-toc">
-            {SECTIONS.map((s) => (
-              <li key={s.id}>
-                <Link to={path} section={s.id}>
-                  {t[s.key].toc}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </PageHeader>
+      <PageHeader eyebrow={ui.nav.guides} title={ui.pages.examples} lead={t.lead} />
 
       {SECTIONS.map((s) => (
         <Section key={s.id} id={s.id} title={t[s.key].title} lead={t[s.key].lead}>

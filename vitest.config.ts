@@ -39,9 +39,9 @@ export default defineConfig({
       {
         ...resolveSource,
         test: {
-          name: 'playground',
+          name: 'docs',
           environment: 'jsdom',
-          include: ['apps/playground/src/**/*.test.{ts,tsx}'],
+          include: ['apps/docs/src/**/*.test.{ts,tsx}'],
           setupFiles: ['packages/react/src/test/setup.ts'],
         },
       },
