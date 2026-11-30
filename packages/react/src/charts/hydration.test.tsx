@@ -1,5 +1,5 @@
 import { act } from '@testing-library/react';
-import { hydrateRoot } from 'react-dom/client';
+import { hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { BarChart, LineChart } from './cartesian/charts';
@@ -24,13 +24,18 @@ describe('hydration', () => {
     document.body.appendChild(container);
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
     const recoverable: unknown[] = [];
+    let root: Root | undefined;
     await act(async () => {
-      hydrateRoot(container, app, { onRecoverableError: (e) => recoverable.push(e) });
+      root = hydrateRoot(container, app, { onRecoverableError: (e) => recoverable.push(e) });
     });
     expect(recoverable).toEqual([]);
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
     // After hydration the chart re-lays out at the measured width (600 in tests).
     expect(container.querySelector('svg.jc-surface')?.getAttribute('width')).toBe('600');
+    // Unmount before the test environment goes: React work still scheduled for this root
+    // would otherwise run after jsdom is torn down ("window is not defined").
+    act(() => root?.unmount());
+    container.remove();
   });
 });
