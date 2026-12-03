@@ -96,9 +96,7 @@ describe('DrillDown', () => {
     expect(onPathChange).toHaveBeenLastCalledWith([]);
     expect(screen.getByTestId('level-0')).toBeTruthy();
     // The top level is announced too once the user has moved (not on the first render).
-    expect(document.querySelector('.jc-drilldown > [aria-live]')?.textContent).toBe(
-      'All: 2 items',
-    );
+    expect(document.querySelector('.jc-drilldown > [aria-live]')?.textContent).toBe('All: 2 items');
   });
 
   it('goes back with the back button and Backspace', () => {
@@ -367,6 +365,30 @@ describe('DrillDown morph', () => {
       expect(overlayPaths()).toBe(0);
     } finally {
       motion.restore();
+    }
+  });
+});
+
+describe('DrillDown animation options', () => {
+  it('treats duration 0 as no transition', () => {
+    const animate = vi.fn(() => ({ cancel: () => {}, onfinish: null }) as unknown as Animation);
+    Element.prototype.animate = animate as unknown as Element['animate'];
+    try {
+      render(
+        <DrillDown
+          data={university}
+          animation={{ duration: 0 }}
+          render={(l) => <Buttons level={l} />}
+        />,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Engineering' }));
+      expect(crumbs()).toEqual(['All', 'Engineering']);
+      expect(animate).not.toHaveBeenCalled();
+      expect(document.querySelector('.jc-drilldown [aria-hidden="true"]')?.childElementCount).toBe(
+        0,
+      );
+    } finally {
+      delete (Element.prototype as Partial<Element>).animate;
     }
   });
 });

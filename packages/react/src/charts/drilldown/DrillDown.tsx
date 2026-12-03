@@ -192,9 +192,10 @@ export function DrillDown<T extends object>(props: DrillDownProps<T>) {
   const themeInput = props.theme ?? config.theme ?? 'auto';
   const reducedMotion = useReducedMotion();
   const anim = props.animation ?? config.animation ?? true;
-  const animate = anim !== false && !reducedMotion;
-  const morphing = animate && (props.transition ?? 'morph') === 'morph';
   const custom = typeof anim === 'object' ? anim.duration : undefined;
+  // `duration: 0` turns the transition off, as it does for the charts.
+  const animate = anim !== false && !reducedMotion && (custom === undefined || custom > 0);
+  const morphing = animate && (props.transition ?? 'morph') === 'morph';
   const duration = custom ?? DEFAULT_DURATION;
   const morphDuration = custom ?? MORPH_DURATION;
 
@@ -381,6 +382,8 @@ export function DrillDown<T extends object>(props: DrillDownProps<T>) {
       }
     }
     planned.current = { from: levelKey, dir, origin, focus, morph };
+    // A press counts for the navigation it started only (not for a later `drillInto`).
+    pointer.current = null;
     if (animate) snapshot();
     bump((n) => n + 1);
     setIds(next.slice());
