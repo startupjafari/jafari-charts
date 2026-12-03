@@ -1,9 +1,5 @@
-import {
-  computeWaterfall,
-  numericColumn,
-  type StackOffset,
-  type WaterfallKind,
-} from '@startupjafari/charts-core';
+import { numericColumn, type StackOffset } from '@startupjafari/charts-core';
+import { computeWaterfall, type WaterfallKind } from '@startupjafari/charts-core/internal';
 import { cssVar } from '@startupjafari/charts-themes';
 import { useMemo, type ReactElement } from 'react';
 import { CartesianChart, connectorMarks, type CartesianPreset } from './CartesianChart';

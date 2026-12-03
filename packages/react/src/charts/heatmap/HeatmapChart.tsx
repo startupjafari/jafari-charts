@@ -1,6 +1,5 @@
 import {
   access,
-  buildHeatmapModel,
   detectDimensionType,
   formatAuto,
   formatDate,
@@ -13,6 +12,7 @@ import {
   type DimensionType,
   type NumericKey,
 } from '@startupjafari/charts-core';
+import { buildHeatmapModel } from '@startupjafari/charts-core/internal';
 import { useMemo, type ReactElement, type ReactNode } from 'react';
 import type { DataTable } from '../../components/ChartA11y';
 import { ChartAxis } from '../../components/ChartAxis';

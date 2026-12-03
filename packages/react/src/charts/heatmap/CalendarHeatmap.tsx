@@ -1,20 +1,22 @@
 import {
-  aggregateCalendarDays,
-  buildCalendarModel,
-  calendarDate,
   createStore,
   formatAuto,
   formatDate,
-  fromCalendarDay,
   timeColumn,
   numericColumn,
   toTime,
-  type CalendarModel,
   type DimensionKey,
   type Mark,
   type NumericKey,
   type Store,
 } from '@startupjafari/charts-core';
+import {
+  aggregateCalendarDays,
+  buildCalendarModel,
+  calendarDate,
+  fromCalendarDay,
+  type CalendarModel,
+} from '@startupjafari/charts-core/internal';
 import {
   useMemo,
   useRef,

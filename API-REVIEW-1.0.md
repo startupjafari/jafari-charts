@@ -53,7 +53,7 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
 - **keep**: freeze it as it is;
 - **defer**: leave it for 2.0, or do it in 1.x if it can be made additive.
 
-### 1. Core: decide what `@startupjafari/charts-core` promises (do now)
+### 1. Core: decide what `@startupjafari/charts-core` promises (done)
 
 - **What.** `packages/core/src/index.ts` is `export *` of 47 modules: 305 names, and
   the umbrella `/core` re-exports all of them. Of these, 130 are engine glue, now tagged
@@ -93,6 +93,22 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
   `CartesianSeriesSpec.presence`, `FrameOptions.labelWidths` and
   `CartesianFrame.labelWidths` as public additions. If the tags stand, that entry should
   say they are internal engine APIs. I did not edit `CHANGELOG.md` (the lead does).
+- **Done (option A).** `packages/core/src/index.ts` lists the public API explicitly: 174
+  names (scales and ticks, geometry, curves, easing, tween, formatting with messages,
+  data utilities, algorithms, colour, `scene/marks`, `drawMark`/`markPath`/`isStrokeMark`,
+  the store, and the types the React API uses: `AxisTick`, `AnyScale`, `CartesianFrame`,
+  `GaugeBand`, `FunnelVariant`, `FunnelPercentBase`, `Formatter`, `Mark`…). The 130
+  `@internal` names are exported from `packages/core/src/internal.ts`, the new subpath
+  `@startupjafari/charts-core/internal` (`exports`, `publishConfig.exports`, a separate
+  Vite entry, type-checked and smoke-tested by `pack:check`, which also asserts that
+  neither `charts-core` nor `@startupjafari/charts/core` exports `buildPieModel`).
+  `charts-react` and `charts-canvas` (and `benchmarks/core.mjs`) import the internal
+  names from the subpath. The checker walk from every public entry of all six packages
+  (exports, then their declared and inferred types) reaches no `@internal` declaration,
+  so nothing had to be made public. CHANGELOG 1.0.0 lists the move under "Changed" →
+  "Packages" with the migration, and the motion APIs as internal; the README,
+  the core package README and the docs (API reference, "Upgrading from 0.1", en/ru/kk)
+  say `/internal` is outside semver.
 
 ### 2. React building blocks: exclude them from semver for now (done)
 

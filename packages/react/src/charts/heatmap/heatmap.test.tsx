@@ -1,9 +1,5 @@
-import {
-  aggregateCalendarDays,
-  buildCalendarModel,
-  numericColumn,
-  timeColumn,
-} from '@startupjafari/charts-core';
+import { numericColumn, timeColumn } from '@startupjafari/charts-core';
+import { aggregateCalendarDays, buildCalendarModel } from '@startupjafari/charts-core/internal';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';

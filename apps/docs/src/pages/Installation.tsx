@@ -58,11 +58,24 @@ const TEXT: L<InstallationText> = {
     upgrading: 'Upgrading from 0.1',
     upgradingLead: (
       <>
-        1.0 has <strong>no breaking changes</strong>: update the package and your code keeps
-        compiling and working. What you may notice:
+        Code that uses the charts, components and documented helpers keeps compiling and working
+        after the update. A few rarely used things changed, each listed in the changelog with its
+        migration. What you may notice:
       </>
     ),
     upgradingItems: [
+      <>
+        <code>@startupjafari/charts/core</code> exports only the public math API. Engine internals
+        such as the chart models (<code>buildPieModel</code>, <code>buildCartesianModel</code>…) and
+        layout helpers moved to <code>@startupjafari/charts-core/internal</code>, which has no
+        stability promise and may change in any release.
+      </>,
+      <>
+        <code>DURATION</code>, <code>lightTheme</code> and <code>darkTheme</code> are read-only, and
+        the unused type <code>Orientation</code> is gone. <code>lightTheme</code> /{' '}
+        <code>darkTheme</code> (now <code>lightTokens</code> / <code>darkTokens</code>) and the{' '}
+        <code>texts</code> prop of the funnel and treemap are deprecated and keep working in 1.x.
+      </>,
       <>
         Cartesian charts (line, area, bar and their stacked, grouped and combo forms) animate the
         view: drag and pinch follow the pointer, the value axis glides to the visible data, ticks
@@ -92,7 +105,7 @@ const TEXT: L<InstallationText> = {
         </>
       ),
       '@startupjafari/charts/core':
-        'The framework-independent math core (scales, ticks, curves, models…).',
+        'The framework-independent math core (scales, ticks, curves, formatting, data utilities…).',
       '@startupjafari/charts/themes': 'Tokens, themes and the stylesheet generator.',
       '@startupjafari/charts/export':
         'SVG/PNG/WebP/CSV export — never in your main bundle unless imported.',
@@ -151,11 +164,25 @@ const TEXT: L<InstallationText> = {
     upgrading: 'Переход с 0.1',
     upgradingLead: (
       <>
-        В 1.0 <strong>нет несовместимых изменений</strong>: обновите пакет — код продолжит
-        компилироваться и работать. Что вы можете заметить:
+        Код, который использует диаграммы, компоненты и документированные функции, после обновления
+        продолжит компилироваться и работать. Изменилось несколько редко используемых вещей; каждая
+        описана в журнале изменений вместе с переходом. Что вы можете заметить:
       </>
     ),
     upgradingItems: [
+      <>
+        <code>@startupjafari/charts/core</code> экспортирует только публичный математический API.
+        Внутренности движка — модели диаграмм (<code>buildPieModel</code>,{' '}
+        <code>buildCartesianModel</code>…) и функции компоновки — переехали в{' '}
+        <code>@startupjafari/charts-core/internal</code>: у него нет гарантий стабильности, он может
+        измениться в любом выпуске.
+      </>,
+      <>
+        <code>DURATION</code>, <code>lightTheme</code> и <code>darkTheme</code> доступны только для
+        чтения, неиспользуемый тип <code>Orientation</code> удалён. <code>lightTheme</code> /{' '}
+        <code>darkTheme</code> (теперь <code>lightTokens</code> / <code>darkTokens</code>) и проп{' '}
+        <code>texts</code> воронки и древовидной карты устарели и работают во всех версиях 1.x.
+      </>,
       <>
         Декартовы диаграммы (линейные, с областями, столбчатые и их накопительные, сгруппированные и
         комбинированные варианты) анимируют область просмотра: перетаскивание и щипок следуют за
@@ -190,7 +217,7 @@ const TEXT: L<InstallationText> = {
         </>
       ),
       '@startupjafari/charts/core':
-        'Математическое ядро, не зависящее от фреймворка (шкалы, деления, кривые, модели…).',
+        'Математическое ядро, не зависящее от фреймворка (шкалы, деления, кривые, форматирование, работа с данными…).',
       '@startupjafari/charts/themes': 'Токены, темы и генератор таблицы стилей.',
       '@startupjafari/charts/export':
         'Экспорт в SVG/PNG/WebP/CSV — попадает в основной бандл, только если вы его импортируете.',
@@ -251,11 +278,27 @@ const TEXT: L<InstallationText> = {
     upgrading: '0.1 нұсқасынан көшу',
     upgradingLead: (
       <>
-        1.0 нұсқасында <strong>үйлесімсіз өзгерістер жоқ</strong>: пакетті жаңартыңыз — кодыңыз
-        бұрынғыдай компиляцияланып, жұмыс істей береді. Байқауыңыз мүмкін өзгерістер:
+        Диаграммаларды, компоненттерді және құжатталған функцияларды қолданатын код жаңартудан кейін
+        бұрынғыдай компиляцияланып, жұмыс істей береді. Сирек қолданылатын бірнеше нәрсе өзгерді;
+        әрқайсысы көшу жолымен бірге өзгерістер журналында сипатталған. Байқауыңыз мүмкін
+        өзгерістер:
       </>
     ),
     upgradingItems: [
+      <>
+        <code>@startupjafari/charts/core</code> тек жария математикалық API-ді экспорттайды.
+        Қозғалтқыштың ішкі бөліктері — диаграмма модельдері (<code>buildPieModel</code>,{' '}
+        <code>buildCartesianModel</code>…) мен орналасу функциялары —{' '}
+        <code>@startupjafari/charts-core/internal</code> ішіне көшті: оның тұрақтылық кепілдігі жоқ,
+        ол кез келген шығарылымда өзгеруі мүмкін.
+      </>,
+      <>
+        <code>DURATION</code>, <code>lightTheme</code> және <code>darkTheme</code> енді тек оқуға
+        арналған, қолданылмайтын <code>Orientation</code> түрі жойылды. <code>lightTheme</code> /{' '}
+        <code>darkTheme</code> (енді <code>lightTokens</code> / <code>darkTokens</code>) және
+        воронка мен ағаш картасының <code>texts</code> пропы ескірді, бірақ 1.x нұсқаларында жұмыс
+        істей береді.
+      </>,
       <>
         Декарттық диаграммалар (сызықтық, аймақтық, бағаналы және олардың жинақталған,
         топтастырылған және аралас түрлері) көріністі анимациялайды: сүйреу мен екі саусақпен
@@ -290,7 +333,7 @@ const TEXT: L<InstallationText> = {
         </>
       ),
       '@startupjafari/charts/core':
-        'Фреймворкке тәуелсіз математикалық ядро (шкалалар, бөліктер, қисықтар, модельдер…).',
+        'Фреймворкке тәуелсіз математикалық ядро (шкалалар, бөліктер, қисықтар, пішімдеу, деректермен жұмыс…).',
       '@startupjafari/charts/themes': 'Токендер, тақырыптар және стильдер кестесінің генераторы.',
       '@startupjafari/charts/export':
         'SVG/PNG/WebP/CSV экспорты — импорттамасаңыз, негізгі бандлға түспейді.',

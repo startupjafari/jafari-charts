@@ -110,8 +110,13 @@ The six packages in `packages/*` share one version. Apps and benchmarks are priv
 - Branch `release/v1.0.0`: smooth motion steps 1–3 (cartesian charts animate the view,
   ticks flow, hidden series fade, values carried over by x or label) and `DrillDown`
   with the morph between levels (any chart into any chart, to any depth).
-- No breaking changes since 0.1.0 (checked against `git diff v0.1.0`: only additions to
-  exports, props and types). Type-level note: `ChartMessages` gained the required
+- One documented breaking change since 0.1.0 (API-REVIEW-1.0.md item 1): the core lists
+  its public API explicitly and the 130 `@internal` engine names (chart models, layout,
+  motion, transitions, zoom glue) moved to `@startupjafari/charts-core/internal`, outside
+  semver and not re-exported by `@startupjafari/charts/core`. Otherwise additions,
+  read-only constants, the removed `Orientation` type and deprecations (all in
+  `CHANGELOG.md` 1.0.0, checked against `git diff v0.1.0`). StudentHub imports nothing
+  from the core. Type-level note: `ChartMessages` gained the required
   `drilldown` and `drillLevel`; `messages` overrides are `Partial`, so only a complete
   custom `ChartMessages` object needs them. Recorded in `CHANGELOG.md` 1.0.0 and on the
   docs Installation page ("Upgrading from 0.1").

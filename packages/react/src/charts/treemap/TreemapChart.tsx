@@ -1,11 +1,10 @@
 import {
-  buildTreemapModel,
   formatAuto,
   formatPercent,
   type KeysMatching,
   type NumericKey,
-  type TreemapModel,
 } from '@startupjafari/charts-core';
+import { buildTreemapModel, type TreemapModel } from '@startupjafari/charts-core/internal';
 import { seriesColor } from '@startupjafari/charts-themes';
 import { useCallback, useMemo, type KeyboardEvent, type ReactElement } from 'react';
 import type { DataTable } from '../../components/ChartA11y';

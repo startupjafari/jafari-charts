@@ -1,4 +1,5 @@
-import { LABEL_LINE_HEIGHT, type AxisTick, type Rect } from '@startupjafari/charts-core';
+import { type AxisTick, type Rect } from '@startupjafari/charts-core';
+import { LABEL_LINE_HEIGHT } from '@startupjafari/charts-core/internal';
 import { memo } from 'react';
 import { useOptionalChart } from '../providers/ChartContext';
 

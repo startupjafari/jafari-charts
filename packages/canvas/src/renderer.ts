@@ -3,13 +3,13 @@ import {
   drawSymbol,
   isStrokeMark,
   parseColor,
-  styleKey,
   type LinearGradientPaint,
   type Mark,
   type MarkStyle,
   type Paint,
   type Rect,
 } from '@startupjafari/charts-core';
+import { styleKey } from '@startupjafari/charts-core/internal';
 
 type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Canvas = HTMLCanvasElement | OffscreenCanvas;

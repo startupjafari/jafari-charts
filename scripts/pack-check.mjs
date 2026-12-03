@@ -11,7 +11,7 @@ const root = resolve(import.meta.dirname, '..');
 const packages = ['core', 'themes', 'canvas', 'export', 'react', 'charts'];
 const work = mkdtempSync(join(tmpdir(), 'jc-pack-'));
 const tarballs = {};
-const subpaths = []; // every JS subpath of every package, for the type check
+const subpaths = []; // every JS subpath of every package (incl. charts-core/internal), for the type check
 const problems = [];
 const run = (cmd, cwd) => {
   try {
@@ -122,6 +122,9 @@ writeFileSync(
 writeFileSync(
   join(app, 'smoke.mjs'),
   `import { createLinearScale, lttb } from '@startupjafari/charts-core';
+import * as core from '@startupjafari/charts-core';
+import * as umbrellaCore from '@startupjafari/charts/core';
+import { buildPieModel } from '@startupjafari/charts-core/internal';
 import { LineChart, DonutChart, BarChart, DrillDown } from '@startupjafari/charts';
 import { DrillDown as DrillDownEntry } from '@startupjafari/charts-react/drilldown';
 import { toCsv } from '@startupjafari/charts/export';
@@ -131,6 +134,10 @@ import { readFileSync } from 'node:fs';
 const s = createLinearScale({ domain: [0, 10], range: [0, 100] });
 if (s.map(5) !== 50) throw new Error('core');
 if (lttb([0, 1, 2, 3], [0, 1, 0, 1], 3).length !== 3) throw new Error('lttb');
+// Engine internals come only from the /internal subpath, never from the public entries.
+if (typeof buildPieModel !== 'function') throw new Error('core/internal');
+if ('buildPieModel' in core || 'buildPieModel' in umbrellaCore) throw new Error('internals in public core');
+if (umbrellaCore.createLinearScale !== createLinearScale) throw new Error('charts/core: two copies');
 const html = renderToString(h(LineChart, { data: [{ d: '2025-01-01', v: 1 }, { d: '2025-01-02', v: 2 }], xKey: 'd', yKey: 'v' }));
 if (!html.includes('<svg')) throw new Error('ssr');
 const donut = renderToString(h(DonutChart, { data: [{ k: 'a', v: 1 }], labelKey: 'k', valueKey: 'v' }));
@@ -156,6 +163,8 @@ writeFileSync(
   join(app, 'types.ts'),
   `${subpaths.map((s, i) => `import * as m${i} from '${s}';`).join('\n')}
 import { createLinearScale } from '@startupjafari/charts-core';
+import * as umbrellaCore from '@startupjafari/charts/core';
+import { buildPieModel } from '@startupjafari/charts-core/internal';
 import { LineChart, DrillDown, type CartesianChartProps } from '@startupjafari/charts';
 import { DrillDown as DrillDownEntry } from '@startupjafari/charts-react/drilldown';
 import { createElement } from 'react';
@@ -167,6 +176,9 @@ export const modules = [${subpaths.map((_, i) => `m${i}`).join(', ')}];
 export const typed: [IsAny<typeof LineChart>, IsAny<typeof DrillDown>, IsAny<typeof DrillDownEntry>] =
   [false, false, false];
 export const mapped: number = createLinearScale({ domain: [0, 10], range: [0, 100] }).map(5);
+// The umbrella /core is the public API only; internals are typed under charts-core/internal.
+export const noInternals: 'buildPieModel' extends keyof typeof umbrellaCore ? never : true = true;
+export const internalTyped: IsAny<typeof buildPieModel> = false;
 const props: CartesianChartProps<Row> = { data: [{ d: 'x', v: 1 }], xKey: 'd', yKey: 'v' };
 export const element = createElement(LineChart<Row>, props);
 `,

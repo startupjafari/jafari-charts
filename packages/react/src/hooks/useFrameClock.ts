@@ -1,4 +1,4 @@
-import { cancelFrame, requestFrame } from '@startupjafari/charts-core';
+import { cancelFrame, requestFrame } from '@startupjafari/charts-core/internal';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface FrameClock {

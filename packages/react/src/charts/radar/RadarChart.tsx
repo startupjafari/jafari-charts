@@ -1,5 +1,4 @@
 import {
-  buildRadarModel,
   formatAuto,
   labelColumn,
   numericColumn,
@@ -8,11 +7,14 @@ import {
   type LineMark,
   type Mark,
   type NumericKey,
-  type RadarModel,
-  type RadarSeriesSpec,
   type SymbolShape,
   type TextMark,
 } from '@startupjafari/charts-core';
+import {
+  buildRadarModel,
+  type RadarModel,
+  type RadarSeriesSpec,
+} from '@startupjafari/charts-core/internal';
 import { seriesColor } from '@startupjafari/charts-themes';
 import { memo, useCallback, useMemo, type ReactElement, type ReactNode } from 'react';
 import type { DataTable } from '../../components/ChartA11y';

@@ -1,13 +1,12 @@
+import { type CartesianFrame, type Extent } from '@startupjafari/charts-core';
 import {
   buildCartesianModel,
   cartesianDomains,
   markComplexity,
-  type CartesianFrame,
   type CartesianModel,
   type CartesianSpec,
-  type Extent,
   type MotionTiming,
-} from '@startupjafari/charts-core';
+} from '@startupjafari/charts-core/internal';
 import { useMemo, useRef, useState } from 'react';
 import { useFrameClock } from '../../hooks/useFrameClock';
 import { useIsomorphicLayoutEffect } from '../../internal/env';

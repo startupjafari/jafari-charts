@@ -1,11 +1,10 @@
 import {
-  frameThrottle,
-  markComplexity,
   type CartesianFrame,
   type Mark,
   type Rect,
   type TextMark,
 } from '@startupjafari/charts-core';
+import { frameThrottle, markComplexity } from '@startupjafari/charts-core/internal';
 import {
   useCallback,
   useEffect,

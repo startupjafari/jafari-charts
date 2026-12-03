@@ -1,4 +1,5 @@
-import { batchMarks, markPath, isStrokeMark, type Mark } from '@startupjafari/charts-core';
+import { markPath, isStrokeMark, type Mark } from '@startupjafari/charts-core';
+import { batchMarks } from '@startupjafari/charts-core/internal';
 import { memo, useMemo } from 'react';
 import { GradientDef } from './Gradient';
 import { isGradient, markStyle, safeId } from './paint';

@@ -12,7 +12,11 @@ libraries — every scale, curve, layout and interaction is implemented here.
 > — comes only with a new major version, with a migration note in
 > [CHANGELOG.md](CHANGELOG.md). Minor versions add features, patch versions fix bugs.
 > Rendering details (exact pixels, animation curves, the generated DOM and internal class
-> names) may be refined in any release. Upgrading from 0.1 needs no code changes.
+> names) may be refined in any release. Excluded from these guarantees: the
+> `@startupjafari/charts-core/internal` subpath (engine internals shared by the packages,
+> such as the chart models; it may change in any release) and exports tagged `@internal`.
+> Upgrading from 0.1 needs no code changes unless you imported such internals from the
+> core (see [CHANGELOG.md](CHANGELOG.md), 1.0.0).
 >
 > **Experimental:** the building blocks for writing new chart types (`ChartView`,
 > `useChartRoot`, `ChartAdapter`, `InteractionState`, `ActiveItem`, `SurfaceHandlers`,

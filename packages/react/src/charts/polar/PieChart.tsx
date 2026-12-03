@@ -1,5 +1,4 @@
 import {
-  buildPieModel,
   formatAuto,
   formatPercent,
   labelColumn,
@@ -7,6 +6,7 @@ import {
   type KeysMatching,
   type NumericKey,
 } from '@startupjafari/charts-core';
+import { buildPieModel } from '@startupjafari/charts-core/internal';
 import { seriesColor } from '@startupjafari/charts-themes';
 import { useCallback, useMemo, type ReactElement, type ReactNode } from 'react';
 import type { DataTable } from '../../components/ChartA11y';

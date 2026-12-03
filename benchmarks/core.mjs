@@ -1,12 +1,7 @@
 // Core (framework-free) micro-benchmarks against the built @startupjafari/charts-core.
 // Usage: node benchmarks/core.mjs  → prints a table and writes results/core.json
-import {
-  buildCartesianModel,
-  buildScatterModel,
-  lttb,
-  minMaxDownsample,
-  nearestIndex,
-} from '@startupjafari/charts-core';
+import { lttb, minMaxDownsample, nearestIndex } from '@startupjafari/charts-core';
+import { buildCartesianModel, buildScatterModel } from '@startupjafari/charts-core/internal';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 

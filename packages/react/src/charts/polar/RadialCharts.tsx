@@ -1,10 +1,5 @@
-import {
-  buildGaugeModel,
-  buildRadialProgressModel,
-  formatAuto,
-  formatPercent,
-  type GaugeBand,
-} from '@startupjafari/charts-core';
+import { formatAuto, formatPercent, type GaugeBand } from '@startupjafari/charts-core';
+import { buildGaugeModel, buildRadialProgressModel } from '@startupjafari/charts-core/internal';
 import { seriesColor } from '@startupjafari/charts-themes';
 import { useMemo, type ReactElement, type ReactNode } from 'react';
 import type { TooltipOptions } from '../../components/ChartTooltip';

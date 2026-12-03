@@ -33,6 +33,15 @@ path generation, mark batching, transitions — is already in the core. A separa
 package would only make sense for a framework-free SVG string renderer
 (server-side images, Vue/Svelte adapters); see ROADMAP "After 1.0".
 
+The core has two entries. `@startupjafari/charts-core` is the public API, an explicit
+list of names (scales, ticks, geometry, curves, easing, formatting, data utilities,
+algorithms, colour, marks, the store and the types the React API exposes); the umbrella
+`@startupjafari/charts/core` re-exports exactly that. The engine internals that
+`charts-react` and `charts-canvas` share (chart models, layout, motion, tick flow,
+transitions, zoom and scheduling glue) come from `@startupjafari/charts-core/internal`,
+which is outside semver. New core code that only the engine uses goes into
+`internal.ts` with an `@internal` tag; a public declaration must never reference it.
+
 Workspace packages resolve each other's **TypeScript sources** in development
 through the custom export condition `@startupjafari/source` (see `tsconfig.base.json`
 `customConditions`, `vitest.config.ts`, the site's `vite.config.ts`). No build is

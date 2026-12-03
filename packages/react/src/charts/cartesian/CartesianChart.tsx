@@ -1,5 +1,4 @@
 import {
-  clampDomain,
   detectDimensionType,
   formatAuto,
   formatDate,
@@ -14,9 +13,6 @@ import {
   SYMBOL_SHAPES,
   timeColumn,
   type AxisValue,
-  type CartesianModel,
-  type CartesianSeriesSpec,
-  type CartesianSpec,
   type DimensionType,
   type LinearScale,
   type Mark,
@@ -24,6 +20,12 @@ import {
   type StackOffset,
   type SymbolShape,
 } from '@startupjafari/charts-core';
+import {
+  clampDomain,
+  type CartesianModel,
+  type CartesianSeriesSpec,
+  type CartesianSpec,
+} from '@startupjafari/charts-core/internal';
 import { seriesColor } from '@startupjafari/charts-themes';
 import { useCallback, useMemo, useRef } from 'react';
 import type { DataTable } from '../../components/ChartA11y';

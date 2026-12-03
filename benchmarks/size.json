@@ -16,13 +16,13 @@
   {
     "scenario": "core: everything (incl. chart models)",
     "min KB": "107.1",
-    "gzip KB": "40.7",
+    "gzip KB": "40.8",
     "budget KB": 41,
     "status": "ok"
   },
   {
     "scenario": "react layer: LineChart (core external)",
-    "min KB": "47.7",
+    "min KB": "47.8",
     "gzip KB": "17.9",
     "budget KB": 25,
     "status": "ok"

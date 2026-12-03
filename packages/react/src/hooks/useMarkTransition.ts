@@ -1,11 +1,5 @@
-import {
-  enterState,
-  markComplexity,
-  transitionMarks,
-  tween,
-  type EasingFunction,
-  type Mark,
-} from '@startupjafari/charts-core';
+import { tween, type EasingFunction, type Mark } from '@startupjafari/charts-core';
+import { enterState, markComplexity, transitionMarks } from '@startupjafari/charts-core/internal';
 import { useRef, useState } from 'react';
 import { useIsomorphicLayoutEffect } from '../internal/env';
 

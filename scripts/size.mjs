@@ -14,6 +14,7 @@ const all = (from) => `import * as m from '${from}';\nglobalThis.__jc = m;`;
 
 const CORE_EXTERNAL = [
   '@startupjafari/charts-core',
+  '@startupjafari/charts-core/internal',
   '@startupjafari/charts-themes',
   '@startupjafari/charts-canvas',
 ];
@@ -33,15 +34,22 @@ const scenarios = {
   ],
   'core: base (scales, ticks, geometry, curves, data, formatting)': [
     use(
-      'createLinearScale, createLogScale, createTimeScale, createBandScale, createPointScale, createOrdinalScale, linearTicks, niceDomain, PathBuilder, drawLine, drawArea, drawArc, drawRoundedRect, drawSymbol, drawCurve, stack, lttb, minMaxDownsample, numericColumn, timeColumn, toNumber, toTime, formatNumber, formatCompact, formatDate, getMessages, bisectLeft, nearestIndex, extent, createStore, frameThrottle, zoomDomain, tween, resolveEasing',
+      'createLinearScale, createLogScale, createTimeScale, createBandScale, createPointScale, createOrdinalScale, linearTicks, niceDomain, PathBuilder, drawLine, drawArea, drawArc, drawRoundedRect, drawSymbol, drawCurve, stack, lttb, minMaxDownsample, numericColumn, timeColumn, toNumber, toTime, formatNumber, formatCompact, formatDate, getMessages, bisectLeft, nearestIndex, extent, createStore, tween, resolveEasing',
       '@startupjafari/charts-core',
-    ),
+    ) +
+      // Engine glue every chart pulls in (internal since 1.0; kept so the row stays comparable).
+      `\nimport { frameThrottle, zoomDomain } from '@startupjafari/charts-core/internal';\nglobalThis.__jci = [frameThrottle, zoomDomain];`,
     15,
   ],
   // 20 chart models; apps only pay for the models they import (see the app rows).
   // 39 → 41 KB (Dec 2026, measured +1.6 KB): parametric motion — redirectable `Motion`,
   // `TickFlow`, value carrying across data changes, animated cartesian views and presence.
-  'core: everything (incl. chart models)': [all('@startupjafari/charts-core'), 41],
+  // Since 1.0 the chart models, layout and motion live in `@startupjafari/charts-core/internal`;
+  // the row covers both entries, as before.
+  'core: everything (incl. chart models)': [
+    `${all('@startupjafari/charts-core')}\nimport * as i from '@startupjafari/charts-core/internal';\nglobalThis.__jci = i;`,
+    41,
+  ],
   'react layer: LineChart (core external)': [
     use('LineChart', '@startupjafari/charts-react'),
     25,
@@ -91,7 +99,7 @@ const scenarios = {
   'canvas renderer (lazy chunk, core external)': [
     all('@startupjafari/charts-canvas'),
     3,
-    ['@startupjafari/charts-core'],
+    ['@startupjafari/charts-core', '@startupjafari/charts-core/internal'],
   ],
   'export module': [all('@startupjafari/charts/export'), 4],
   'themes: tokens only': [

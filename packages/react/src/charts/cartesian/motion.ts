@@ -1,22 +1,24 @@
 import {
-  carryCategories,
-  carryValues,
-  createDomainMotion,
-  createMotion,
-  createTickFlow,
   interpolateArray,
   isBandScale,
   type AnyScale,
   type AxisTick,
   type CartesianFrame,
+  type Extent,
+} from '@startupjafari/charts-core';
+import {
+  carryCategories,
+  carryValues,
+  createDomainMotion,
+  createMotion,
+  createTickFlow,
   type CartesianSeriesSpec,
   type CartesianView,
   type DomainMotion,
-  type Extent,
   type Motion,
   type MotionTiming,
   type TickFlow,
-} from '@startupjafari/charts-core';
+} from '@startupjafari/charts-core/internal';
 
 /** Where the values of a series sit along x: sorted x values, or category labels. */
 export type ValuePositions =

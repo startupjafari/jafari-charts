@@ -1,16 +1,18 @@
 import {
-  buildFunnelModel,
   formatAuto,
-  funnelPercent,
   labelColumn,
   numericColumn,
-  type FunnelModel,
   type FunnelPercentBase,
-  type FunnelStage,
   type FunnelVariant,
   type KeysMatching,
   type NumericKey,
 } from '@startupjafari/charts-core';
+import {
+  buildFunnelModel,
+  funnelPercent,
+  type FunnelModel,
+  type FunnelStage,
+} from '@startupjafari/charts-core/internal';
 import { seriesColor } from '@startupjafari/charts-themes';
 import { useCallback, useMemo, type ReactElement } from 'react';
 import { useStoreSelector } from '../../hooks/useStoreSelector';

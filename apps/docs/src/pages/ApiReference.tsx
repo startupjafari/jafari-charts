@@ -523,6 +523,8 @@ const en = {
   importsCode: `import { LineChart, ChartProvider, createTheme, formatNumber } from '@startupjafari/charts';
 import { createLinearScale } from '@startupjafari/charts/core';      // framework-independent math
 const { exportChart } = await import('@startupjafari/charts/export'); // lazy`,
+  coreNote:
+    '`@startupjafari/charts/core` is the public math API (scales, ticks, geometry, curves, formatting, data utilities, colour, marks), covered by semver. Engine internals such as the chart models (`buildPieModel`…) live in `@startupjafari/charts-core/internal`: no stability promise, they may change in any release.',
   groups: {
     charts: 'Charts',
     chartsLead: 'Every chart accepts BaseChartProps (below) plus its own props.',
@@ -561,6 +563,8 @@ const TEXT: L<typeof en> = {
     importsCode: `import { LineChart, ChartProvider, createTheme, formatNumber } from '@startupjafari/charts';
 import { createLinearScale } from '@startupjafari/charts/core';      // математика, не зависящая от фреймворка
 const { exportChart } = await import('@startupjafari/charts/export'); // ленивая загрузка`,
+    coreNote:
+      '`@startupjafari/charts/core` — публичный математический API (шкалы, деления, геометрия, кривые, форматирование, работа с данными, цвет, метки), на него распространяется semver. Внутренности движка, например модели диаграмм (`buildPieModel`…), находятся в `@startupjafari/charts-core/internal`: гарантий стабильности нет, они могут измениться в любом выпуске.',
     groups: {
       charts: 'Диаграммы',
       chartsLead: 'Каждая диаграмма принимает BaseChartProps (см. ниже) и собственные пропсы.',
@@ -596,6 +600,8 @@ const { exportChart } = await import('@startupjafari/charts/export'); // лен�
     importsCode: `import { LineChart, ChartProvider, createTheme, formatNumber } from '@startupjafari/charts';
 import { createLinearScale } from '@startupjafari/charts/core';      // фреймворкке тәуелсіз математика
 const { exportChart } = await import('@startupjafari/charts/export'); // кешіктірілген жүктеу`,
+    coreNote:
+      '`@startupjafari/charts/core` — жария математикалық API (шкалалар, бөліктер, геометрия, қисықтар, пішімдеу, деректермен жұмыс, түс, белгілер), оған semver кепілдігі қолданылады. Қозғалтқыштың ішкі бөліктері, мысалы диаграмма модельдері (`buildPieModel`…), `@startupjafari/charts-core/internal` ішінде: тұрақтылық кепілдігі жоқ, олар кез келген шығарылымда өзгеруі мүмкін.',
     groups: {
       charts: 'Диаграммалар',
       chartsLead: 'Әр диаграмма BaseChartProps (төменде) және өз пропстарын қабылдайды.',
@@ -713,6 +719,7 @@ export function ApiReference() {
     <article>
       <PageHeader eyebrow={ui.nav.reference} title={ui.pages.api} lead={t.lead} />
       <CodeBlock code={t.importsCode} />
+      <p>{inlineCode(t.coreNote)}</p>
       {groups.map((g) => (
         <Section
           key={g.id}

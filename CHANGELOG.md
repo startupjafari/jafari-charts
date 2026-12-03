@@ -17,8 +17,22 @@ migration note.
 ## [1.0.0] - 2026-12-03
 
 The first stable release. From this version on the public API follows Semantic
-Versioning (see the README). There are **no breaking changes since 0.1.0**: existing code
-keeps compiling and working after the upgrade. What to expect:
+Versioning (see the README). Code that uses the charts, the components and the
+documented core utilities keeps working after the upgrade from 0.1.0. A few documented
+changes can affect other code, each with a migration note:
+
+- **Engine internals moved** (see "Changed" → "Packages"): `@startupjafari/charts-core`
+  (and `@startupjafari/charts/core`) now export an explicit public API. Chart models
+  such as `buildPieModel`, layout helpers and the other `@internal` names come from
+  `@startupjafari/charts-core/internal`, which has no stability promise.
+- **Small type-level changes** (see "Changed" → "Types"): `DURATION`, `lightTheme` and
+  `darkTheme` are read-only, and the unused type `Orientation` is removed. Only code
+  that wrote into these constants or imported `Orientation` needs a change.
+- **Deprecations** (see "Deprecated"): `texts` on `FunnelChart` / `TreemapChart`,
+  `lightTheme` / `darkTheme` and `TreemapChart onDrilldown` keep working in 1.x and are
+  removed in 2.0.
+
+What else to expect:
 
 - Cartesian charts now animate zoom, pan, new data and hidden series differently (see
   "Changed"); the `animation` prop and its options are unchanged, and
@@ -52,14 +66,16 @@ keeps compiling and working after the upgrade. What to expect:
 
 #### Core (`@startupjafari/charts-core`)
 
-- `createMotion` / `createDomainMotion`: redirectable, additive animation that keeps its
-  momentum when the target changes mid-way (log domains move in log space).
-- `createTickFlow`: axis ticks that ride a moving scale and fade in and out
-  (`AxisTick.opacity`).
-- `carryValues` / `carryCategories`: match previous values to new data by x or by label.
-- `cartesianDomains(spec)`, `CartesianSpec.view` (drawn domains and label column widths
-  of an animating view), `AxisSpec.tickDomain`, `CartesianSeriesSpec.presence`,
-  `FrameOptions.labelWidths` and `CartesianFrame.labelWidths`.
+- `AxisTick.opacity` and `CartesianFrame.labelWidths` (public types the React layer
+  exposes): the opacity of a flowing tick and the measured label column widths.
+- `@startupjafari/charts-core/internal`: the engine internals the sibling packages share,
+  **with no stability promise** (outside Semantic Versioning, may change in any release).
+  The motion engine of this release lives there and is not public API: `createMotion` /
+  `createDomainMotion` (redirectable, additive animation that keeps its momentum when the
+  target changes mid-way), `createTickFlow` (axis ticks that ride a moving scale and fade
+  in and out), `carryValues` / `carryCategories` (match previous values to new data by x
+  or by label), `cartesianDomains(spec)`, `CartesianSpec.view`, `AxisSpec.tickDomain`,
+  `CartesianSeriesSpec.presence` and `FrameOptions.labelWidths`.
 
 #### Themes (`@startupjafari/charts-themes`)
 
@@ -104,6 +120,28 @@ keeps compiling and working after the upgrade. What to expect:
   71.0 KB); `DrillDown` alone is 8.0 KB with the core external.
 
 #### Packages
+
+- **Breaking (engine internals only):** `@startupjafari/charts-core` (and
+  `@startupjafari/charts/core`, which re-exports it) now lists its public API explicitly
+  instead of re-exporting every module. The 130 engine internals tagged `@internal` moved
+  to the new subpath `@startupjafari/charts-core/internal`, which has **no stability
+  promise** and is not re-exported by the umbrella package: the chart models
+  (`buildCartesianModel`, `buildPieModel`, `buildHeatmapModel`… with their `*Spec` and
+  `*Model` types, `computeWaterfall`), the layout helpers (`computeCartesianFrame`,
+  `continuousTicks`, `bandTicks`, `pieLayout`, `computePolarFrame`…), mark transitions
+  (`transitionMarks`, `interpolateMark`…), scene batching (`batchMarks`, `styleKey`…),
+  zoom and scheduling glue (`zoomDomain`, `panDomain`, `frameThrottle`…), the calendar
+  and heatmap helpers and the Kazakh ICU fallback (`resolveFormatLocale`…). Scales,
+  ticks, geometry, curves, easing, tween, formatting and messages, data utilities,
+  algorithms, colour, marks, `drawMark`, the store and the types used by the React API
+  (`CartesianFrame`, `AnyScale`, `AxisTick`, `GaugeBand`, `FunnelVariant`,
+  `FunnelPercentBase`, `Formatter`, `Mark`…) stay public.
+
+  Migration: import such names from the new subpath, for example
+  `import { buildPieModel } from '@startupjafari/charts-core/internal'` instead of
+  `from '@startupjafari/charts/core'` (add `@startupjafari/charts-core` as a dependency
+  if you used the umbrella). Pin the exact version if you rely on them. Nothing shown in
+  the documentation is affected.
 
 - The React peer range is `^18.2.0 || ^19.0.0` (was `>=18.2.0`, which also
   accepted untested future majors); every package declares `engines.node >=18`.

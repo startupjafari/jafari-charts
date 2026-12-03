@@ -1,12 +1,12 @@
+import { type Rect } from '@startupjafari/charts-core';
 import {
   clampDomain,
   isFullDomain,
   panDomain,
   wheelZoomFactor,
   zoomDomain,
-  type Rect,
   type ZoomLimits,
-} from '@startupjafari/charts-core';
+} from '@startupjafari/charts-core/internal';
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import type { SurfaceHandlers } from '../components/ChartView';
 import { useStoreSelector } from '../hooks/useStoreSelector';

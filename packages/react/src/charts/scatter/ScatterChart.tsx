@@ -1,5 +1,4 @@
 import {
-  buildScatterModel,
   formatAuto,
   labelColumn,
   numericColumn,
@@ -11,10 +10,13 @@ import {
   type LogScale,
   type Mark,
   type NumericKey,
-  type ScatterGroupSpec,
-  type ScatterModel,
   type SymbolShape,
 } from '@startupjafari/charts-core';
+import {
+  buildScatterModel,
+  type ScatterGroupSpec,
+  type ScatterModel,
+} from '@startupjafari/charts-core/internal';
 import { seriesColor } from '@startupjafari/charts-themes';
 import { useCallback, useMemo, type ReactElement, type ReactNode } from 'react';
 import type { DataTable } from '../../components/ChartA11y';
