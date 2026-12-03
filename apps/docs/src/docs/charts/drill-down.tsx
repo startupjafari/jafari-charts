@@ -25,10 +25,11 @@ export const drillDown: ChartDoc = {
           the next level.
         </p>
         <p>
-          Breadcrumbs and a back button (also Backspace) lead back up. The new level grows out of
-          the clicked item while the old one fades through it. Children can be nested in the data or
-          loaded on demand with <code>loadChildren</code>, and the path can be controlled to keep it
-          in the URL.
+          Breadcrumbs and a back button (also Backspace) lead back up. The clicked shape is cut into
+          pieces that flow into the marks of the next chart — a slice becomes the bars of its
+          breakdown — and gather back on the way up, whatever the two charts are. Children can be
+          nested in the data or loaded on demand with <code>loadChildren</code>, and the path can be
+          controlled to keep it in the URL.
         </p>
       </>
     ),
@@ -42,10 +43,11 @@ export const drillDown: ChartDoc = {
           уровень.
         </p>
         <p>
-          «Хлебные крошки» и кнопка «Назад» (а также Backspace) возвращают наверх. Новый уровень
-          вырастает из нажатого элемента, а старый растворяется сквозь него. Потомки могут лежать в
-          данных или загружаться по требованию через <code>loadChildren</code>; путь можно сделать
-          контролируемым и хранить в URL.
+          «Хлебные крошки» и кнопка «Назад» (а также Backspace) возвращают наверх. Нажатая фигура
+          разрезается на части, которые перетекают в фигуры следующей диаграммы — сектор становится
+          столбцами своей разбивки, — а при возврате собираются обратно, какими бы ни были обе
+          диаграммы. Потомки могут лежать в данных или загружаться по требованию через{' '}
+          <code>loadChildren</code>; путь можно сделать контролируемым и хранить в URL.
         </p>
       </>
     ),
@@ -59,10 +61,11 @@ export const drillDown: ChartDoc = {
           басқанда (немесе Enter) келесі деңгей ашылады.
         </p>
         <p>
-          Навигация тізбегі мен «Артқа» батырмасы (сондай-ақ Backspace) жоғары қайтарады. Жаңа
-          деңгей басылған элементтен өсіп шығады, ал ескісі сол арқылы еріп кетеді. Ұрпақтар
-          деректерде болуы немесе <code>loadChildren</code> арқылы қажет кезде жүктелуі мүмкін;
-          жолды басқарылатын етіп, URL-де сақтауға болады.
+          Навигация тізбегі мен «Артқа» батырмасы (сондай-ақ Backspace) жоғары қайтарады. Басылған
+          пішін бөліктерге бөлініп, келесі диаграмманың пішіндеріне ағып өтеді — сектор өз құрамының
+          бағаналарына айналады, — ал қайтқанда қайта жиналады, екі диаграмма қандай болса да.
+          Ұрпақтар деректерде болуы немесе <code>loadChildren</code> арқылы қажет кезде жүктелуі
+          мүмкін; жолды басқарылатын етіп, URL-де сақтауға болады.
         </p>
       </>
     ),
@@ -102,6 +105,14 @@ export const drillDown: ChartDoc = {
           en: 'Donut → bars → bars',
           ru: 'Кольцо → столбцы → столбцы',
           kk: 'Сақина → бағаналар → бағаналар',
+        },
+      },
+      {
+        id: 'drill-down/AnyChart',
+        title: {
+          en: 'Any chart at any level',
+          ru: 'Любая диаграмма на любом уровне',
+          kk: 'Кез келген деңгейде кез келген диаграмма',
         },
       },
       {
@@ -252,9 +263,19 @@ export const drillDown: ChartDoc = {
           },
         },
         {
+          name: 'transition',
+          type: "'morph' | 'zoom'",
+          default: "'morph'",
+          description: {
+            en: '`morph`: the clicked shape is cut into pieces that flow into the marks of the next level (with any chart) and gather back on the way up. `zoom`: the level grows out of the clicked point. Levels without a chart, or still loading, zoom.',
+            ru: '`morph`: нажатая фигура разрезается на части, которые перетекают в фигуры следующего уровня (с любой диаграммой) и собираются обратно при возврате. `zoom`: уровень вырастает из точки нажатия. Уровни без диаграммы или ещё загружающиеся — всегда `zoom`.',
+            kk: '`morph`: басылған пішін бөліктерге бөлініп, келесі деңгейдің пішіндеріне ағып өтеді (кез келген диаграммамен) және қайтқанда қайта жиналады. `zoom`: деңгей басылған нүктеден өседі. Диаграммасыз немесе әлі жүктелетін деңгейлер — әрқашан `zoom`.',
+          },
+        },
+        {
           name: 'animation',
           type: 'boolean | AnimationOptions',
-          default: '320 ms',
+          default: '760 ms (morph) / 320 ms (zoom)',
           description: {
             en: 'Transition between levels; off with reduced motion.',
             ru: 'Переход между уровнями; отключается при «уменьшении движения».',

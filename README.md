@@ -56,6 +56,8 @@ All 20 chart types are implemented. See [ROADMAP.md](ROADMAP.md) for project sta
 children as the next level, drawn with whatever chart fits it, to any depth.
 Breadcrumbs, a back button and Backspace lead back up; children can be nested or loaded
 on demand (`loadChildren`), and the path can be controlled (`path` / `onPathChange`).
+The clicked shape is cut into pieces that flow into the marks of the next chart and
+gather back on the way up — with any pair of charts, none of which knows about drilling.
 
 ```tsx
 <DrillDown

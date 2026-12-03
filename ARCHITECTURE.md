@@ -157,6 +157,20 @@ groups, so zoom and pan draw at once). Transitions are skipped for size changes,
 scenes above 4 000 points, when the user prefers reduced motion, and during hydration.
 A finished tween schedules no further frames; pending frames are cancelled on unmount.
 
+**Drill-down morph.** `DrillDown` provides a `DrillSceneContext` around each level;
+`ChartView` (so every chart) publishes its settled scene marks, the element they are
+drawn in and its active item's marks. Nothing chart-specific is involved: before a level
+change the drill-down flattens the scene into outlines through `drawMark` (curves, arcs,
+symbols; strokes become ribbons), finds the clicked shape by the pointer (or the active
+item, or the datum index), and remembers a point inside it. When the next chart has
+published its scene, the shape is cut into one piece per mark (arcs by angle, rects by
+side, anything else in bands), each outline is resampled evenly in its own unit box (a
+thin bar's corners meet a wide bar's corners) and rotated to the best start, and an
+overlay `<svg>` tweens the pieces frame by frame while `[data-jc-morph]` hides the real
+data layers; at the end the overlay is cleared and the chart shows. Going up gathers the
+marks into the shape under the remembered point. A level that does not publish a scene
+in 450 ms (no chart, loading) zooms instead.
+
 ## 5. Theming
 
 Tokens (`themes/src/tokens.ts`) are the single source of truth for both the CSS
@@ -233,3 +247,4 @@ unused chart code; without it, 74 KB (documented in the README).
 | No dual axis by default                              | Secondary axis only when a series opts in (`axis: 'right'`, Combo chart).                                                |
 | Tooltips enhance, never gate                         | Every value is also in the data table / keyboard announcements.                                                          |
 | Cartesian motion animates parameters, not marks      | A drag follows the pointer; axes and stacks stay consistent every frame; redirects keep momentum (Telegram-like feel).   |
+| Drill-down morph on the scene model, not per chart   | One implementation for all 20 charts; charts only publish their marks, so new charts morph for free.                     |

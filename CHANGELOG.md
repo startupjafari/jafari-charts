@@ -23,7 +23,16 @@ the public API; such changes are listed under "Changed" with a migration note.
   with retry); controlled or uncontrolled `path`; `onLeafClick`; the new level grows out
   of the clicked point; focus and a live region follow the level. Also as the
   `@startupjafari/charts-react/drilldown` subpath. New messages `drilldown` and
-  `drillLevel` (en/ru/kk). Docs page with five examples.
+  `drillLevel` (en/ru/kk). Docs page with six examples.
+- `DrillDown` morph (`transition`, default `"morph"`): the clicked shape is cut into one
+  piece per mark of the next level (sized like those marks: slices into thinner slices,
+  bars into thinner bars) and each piece flows into its mark, changing colour on the way;
+  going up the marks gather back into the shape they came from. Works with every chart:
+  charts publish their scene to the drill-down around them (`ChartView`), and the morph
+  runs on the scene marks flattened to outlines. The other marks drift away and fade;
+  levels without a chart, still loading, or over 400 marks fall back to `"zoom"` (the
+  previous transition). A level morphing in skips its own entry animation. Docs example
+  “Any chart at any level”.
 - Playground: the “Motion” scene — zoom presets and drag, live data, new data, hiding
   stacked and grouped series, a category window.
 
