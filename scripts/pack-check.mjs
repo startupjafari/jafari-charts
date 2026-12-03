@@ -168,7 +168,7 @@ if (!drill.includes('jc-drilldown') || !drill.includes('<svg')) throw new Error(
 if (!toCsv([{ a: 1 }]).includes('a')) throw new Error('csv');
 const marked = renderToString(h(LineChart, { data: [{ d: 'a', v: 1 }], xKey: 'd', yKey: 'v', plugins: [watermarkPlugin({ text: 'Draft' })] }));
 if (!marked.includes('jc-watermark')) throw new Error('plugins ssr');
-if (typeof createChart !== 'function' || CHART_TYPES.length !== 20) throw new Error('vanilla');
+if (typeof createChart !== 'function' || CHART_TYPES.length !== 31) throw new Error('vanilla');
 if (JafariChart.name !== 'JafariChart' || typeof chart !== 'function') throw new Error('vue/svelte adapters');
 const css = (spec) => readFileSync(new URL(import.meta.resolve(spec)), 'utf8');
 const styles = css('@startupjafari/charts/styles.css');

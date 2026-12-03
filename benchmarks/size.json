@@ -134,8 +134,8 @@
   },
   {
     "scenario": "vanilla: createChart (chart families lazy)",
-    "min KB": "3.6",
-    "gzip KB": "1.6",
+    "min KB": "4.2",
+    "gzip KB": "1.7",
     "budget KB": 2,
     "status": "ok"
   },
