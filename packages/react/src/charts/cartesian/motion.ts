@@ -108,7 +108,8 @@ export function createCartesianMotion(): CartesianMotion {
   let data: { columns: Map<string, Columns>; positions: ValuePositions } | null = null;
   let widths: { left: Motion; right: Motion } | null = null;
   const flows = new Map<AxisKey, { flow: TickFlow; kind: AnyScale['kind'] }>();
-  let ticked: { frame: CartesianFrame; result: CartesianFrame } | null = null;
+  /** Ticks of the last frame; `settled`: no tick was fading (the result holds at any time). */
+  let ticked: { frame: CartesianFrame; result: CartesianFrame; settled: boolean } | null = null;
 
   /** Values of a series as drawn at `now` (the last settled ones unless a morph runs). */
   const drawn = (id: string, settled: Columns, now: number): Columns => {
@@ -253,7 +254,8 @@ export function createCartesianMotion(): CartesianMotion {
     },
 
     ticks(frame, timing, now) {
-      if (ticked?.frame === frame && !flowing(now)) return ticked.result;
+      // A result drawn mid-fade is stale once the fade ends, even if the frame is the same.
+      if (ticked?.frame === frame && ticked.settled && !flowing(now)) return ticked.result;
       const { plot } = frame;
       const across: [number, number] = [plot.x, plot.x + plot.width];
       const along: [number, number] = [plot.y, plot.y + plot.height];
@@ -281,7 +283,7 @@ export function createCartesianMotion(): CartesianMotion {
         yTicks: flow('y', frame.y, frame.yTicks, along),
         y2Ticks: flow('y2', frame.y2, frame.y2Ticks, along),
       };
-      ticked = { frame, result };
+      ticked = { frame, result, settled: !flowing(now) };
       return result;
     },
 
