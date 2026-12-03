@@ -1,4 +1,4 @@
-import { darkTheme, lightTheme, tokensToVars, type ThemeTokens } from './tokens';
+import { darkTokens, lightTokens, tokensToVars, type ThemeTokens } from './tokens';
 
 function block(selector: string, vars: Record<string, string>, extra = ''): string {
   const body = Object.entries(vars)
@@ -53,6 +53,7 @@ const COMPONENT_CSS = `
 .jc-canvas{position:absolute;left:0;top:0;pointer-events:none}
 .jc-static{position:absolute;left:0;top:0;display:block;overflow:visible;pointer-events:none;transition:opacity var(--jc-duration) var(--jc-easing)}
 .jc-static[data-jc-dim]{opacity:.32}
+[data-jc-morph] .jc-static,[data-jc-morph] .jc-canvas,[data-jc-morph] .jc-labels,[data-jc-morph] .jc-active,[data-jc-morph] .jc-tooltip{visibility:hidden}
 .jc-surface{position:relative}
 .jc-axis text,.jc-tick{fill:var(--jc-text-secondary);font-size:var(--jc-font-size);font-variant-numeric:tabular-nums}
 .jc-axis-line{stroke:var(--jc-axis);shape-rendering:crispEdges}
@@ -120,10 +121,11 @@ const COMPONENT_CSS = `
  * the React components (once per document).
  */
 export function createStylesheet(
-  light: ThemeTokens = lightTheme,
-  dark: ThemeTokens = darkTheme,
+  light: ThemeTokens = lightTokens,
+  dark: ThemeTokens = darkTokens,
 ): string {
   return `${themeRules(light, dark)}\n${COMPONENT_CSS.trim()}`;
 }
 
+/** The default stylesheet (`createStylesheet()` with the built-in light and dark tokens). */
 export const stylesheet = createStylesheet();

@@ -2,8 +2,11 @@ import type { ReactNode } from 'react';
 import { useChart, type SeriesInfo } from '../providers/ChartContext';
 import { SeriesKey } from './SeriesKey';
 
+/** Legend options (`legend` prop of charts). */
 export interface LegendOptions {
+  /** Above or below the chart (default bottom). */
   position?: 'top' | 'bottom';
+  /** Horizontal alignment of the items (default start). */
   align?: 'start' | 'center' | 'end';
   /** Clicking an item toggles the series (default true). */
   interactive?: boolean;

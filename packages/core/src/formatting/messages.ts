@@ -47,12 +47,52 @@ export interface ChartMessages {
   share: string;
   /** Treemap: tooltip footer, share of the parent category. */
   ofParent: (share: string, parent: string) => string;
+  /** Drill-down: accessible name of the breadcrumb navigation. */
+  drilldown: string;
+  /** Drill-down: announced after moving to a level — its name and number of items. */
+  drillLevel: (name: string, count: number) => string;
   /** Heatmaps: text before the colour scale. */
   less: string;
   /** Heatmaps: text after the colour scale. */
   more: string;
   /** Calendar heatmap: data table header for months. */
   month: string;
+  /** Histogram: number of values in a bin. */
+  count: string;
+  /** Histogram: data table header for the bin ranges. */
+  range: string;
+  /** Candlestick: opening price. */
+  open: string;
+  /** Candlestick: highest price. */
+  high: string;
+  /** Candlestick: lowest price. */
+  low: string;
+  /** Candlestick: closing price. */
+  close: string;
+  /** Candlestick: traded volume. */
+  volume: string;
+  /** Timeline: data table header for task names. */
+  task: string;
+  /** Timeline: length of a task. */
+  duration: string;
+  /** Timeline: completed share of a task. */
+  progress: string;
+  /** Timeline: tasks a task waits for. */
+  dependsOn: string;
+  /** Sankey: data table header for the node a flow leaves. Optional: defaults to English. */
+  from?: string;
+  /** Sankey: data table header for the node a flow enters. */
+  to?: string;
+  /** Sankey: tooltip row for the total flowing into a node. */
+  incoming?: string;
+  /** Sankey: tooltip row for the total flowing out of a node. */
+  outgoing?: string;
+  /** Network: data table header and tooltip row for the number of links of a node. */
+  connections?: string;
+  /** Tree: announced after expanding a node (its name follows). */
+  expanded?: string;
+  /** Tree: announced after collapsing a node. */
+  collapsed?: string;
   /** Localised chart type names for accessible descriptions, keyed by the English name. */
   chartNames: Readonly<Record<string, string>>;
 }
@@ -92,9 +132,29 @@ const en: ChartMessages = {
   breadcrumb: 'Treemap level',
   share: 'Share',
   ofParent: (share, parent) => `${share} of ${parent}`,
+  drilldown: 'Drill-down path',
+  drillLevel: (name, count) => `${name}: ${count} ${count === 1 ? 'item' : 'items'}`,
   less: 'Less',
   more: 'More',
   month: 'Month',
+  count: 'Count',
+  range: 'Range',
+  open: 'Open',
+  high: 'High',
+  low: 'Low',
+  close: 'Close',
+  volume: 'Volume',
+  task: 'Task',
+  duration: 'Duration',
+  progress: 'Progress',
+  dependsOn: 'Depends on',
+  from: 'From',
+  to: 'To',
+  incoming: 'Incoming',
+  outgoing: 'Outgoing',
+  connections: 'Connections',
+  expanded: 'expanded',
+  collapsed: 'collapsed',
   chartNames: {},
 };
 
@@ -141,9 +201,30 @@ const ru: ChartMessages = {
   breadcrumb: 'Уровень диаграммы',
   share: 'Доля',
   ofParent: (share, parent) => `${share} от «${parent}»`,
+  drilldown: 'Путь детализации',
+  drillLevel: (name, count) =>
+    `${name}: ${count} ${ruPlural(count, 'элемент', 'элемента', 'элементов')}`,
   less: 'Меньше',
   more: 'Больше',
   month: 'Месяц',
+  count: 'Количество',
+  range: 'Интервал',
+  open: 'Открытие',
+  high: 'Максимум',
+  low: 'Минимум',
+  close: 'Закрытие',
+  volume: 'Объём',
+  task: 'Задача',
+  duration: 'Длительность',
+  progress: 'Выполнено',
+  dependsOn: 'Зависит от',
+  from: 'Откуда',
+  to: 'Куда',
+  incoming: 'Входящий поток',
+  outgoing: 'Исходящий поток',
+  connections: 'Связи',
+  expanded: 'развёрнут',
+  collapsed: 'свёрнут',
   chartNames: {
     'Line chart': 'Линейный график',
     'Area chart': 'Диаграмма с областями',
@@ -167,6 +248,16 @@ const ru: ChartMessages = {
     'Calendar heatmap': 'Календарь активности',
     'Funnel chart': 'Воронка',
     Treemap: 'Древовидная карта',
+    Histogram: 'Гистограмма',
+    'Candlestick chart': 'Свечной график',
+    'Timeline chart': 'Временная шкала',
+    'Gantt chart': 'Диаграмма Ганта',
+    'Bubble chart': 'Пузырьковая диаграмма',
+    'Sunburst chart': 'Диаграмма «солнечные лучи»',
+    'Sankey chart': 'Диаграмма Санкея',
+    'Tree chart': 'Древовидная диаграмма',
+    'Network chart': 'Сетевой граф',
+    'Geo chart': 'Географическая карта',
   },
 };
 
@@ -204,9 +295,29 @@ const kk: ChartMessages = {
   breadcrumb: 'Диаграмма деңгейі',
   share: 'Үлесі',
   ofParent: (share, parent) => `«${parent}» ішінен ${share}`,
+  drilldown: 'Нақтылау жолы',
+  drillLevel: (name, count) => `${name}: ${count} элемент`,
   less: 'Аз',
   more: 'Көп',
   month: 'Ай',
+  count: 'Саны',
+  range: 'Аралық',
+  open: 'Ашылу',
+  high: 'Ең жоғары',
+  low: 'Ең төмен',
+  close: 'Жабылу',
+  volume: 'Көлем',
+  task: 'Тапсырма',
+  duration: 'Ұзақтығы',
+  progress: 'Орындалды',
+  dependsOn: 'Тәуелді',
+  from: 'Қайдан',
+  to: 'Қайда',
+  incoming: 'Кіріс ағын',
+  outgoing: 'Шығыс ағын',
+  connections: 'Байланыстар',
+  expanded: 'ашылды',
+  collapsed: 'жабылды',
   chartNames: {
     'Line chart': 'Сызықтық график',
     'Area chart': 'Аймақтық диаграмма',
@@ -230,9 +341,20 @@ const kk: ChartMessages = {
     'Calendar heatmap': 'Белсенділік күнтізбесі',
     'Funnel chart': 'Воронка',
     Treemap: 'Ағаштық карта',
+    Histogram: 'Гистограмма',
+    'Candlestick chart': 'Шам графигі',
+    'Timeline chart': 'Уақыт шкаласы',
+    'Gantt chart': 'Гант диаграммасы',
+    'Bubble chart': 'Көпіршікті диаграмма',
+    'Sunburst chart': 'Күн шуағы диаграммасы',
+    'Sankey chart': 'Санкей диаграммасы',
+    'Tree chart': 'Ағаш диаграммасы',
+    'Network chart': 'Желілік граф',
+    'Geo chart': 'Географиялық карта',
   },
 };
 
+/** Built-in strings by locale. Override them with `messages` on a chart or `ChartProvider`. */
 export const MESSAGES: Readonly<Record<'en' | 'ru' | 'kk', ChartMessages>> = { en, ru, kk };
 
 /** Resolves messages for a BCP 47 locale ("ru-RU" → ru), falling back to English. */

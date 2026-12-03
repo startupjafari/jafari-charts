@@ -1,6 +1,6 @@
 {
   "name": "jafari-charts",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Jafari Charts — engineered for performance. Beautiful charts. Zero compromise.",
   "author": "Mehman Jafari",
@@ -38,6 +38,8 @@
     "storybook": "pnpm --filter @startupjafari/charts-storybook storybook",
     "bench:core": "node benchmarks/core.mjs",
     "bench:leak": "node benchmarks/leak.mjs",
+    "bench:compare": "node benchmarks/compare/run.mjs",
+    "bench:targets": "node benchmarks/compare/targets.mjs",
     "test:e2e:all": "scripts/e2e-docker.sh"
   },
   "devDependencies": {

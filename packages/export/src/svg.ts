@@ -24,8 +24,10 @@ const STYLE_PROPS = [
   'stop-opacity',
 ] as const;
 
+/** Background of an export: none, the light or dark surface, the chart's own, or any CSS colour. */
 export type ExportBackground = 'transparent' | 'light' | 'dark' | 'auto' | (string & {});
 
+/** Options of SVG export (also accepted by the raster exports). */
 export interface SvgExportOptions {
   /** Background fill. `auto` uses the chart's own `--jc-bg`. Default `auto`. */
   background?: ExportBackground;

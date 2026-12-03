@@ -1,4 +1,5 @@
 import {
+  Activity,
   ChartArea,
   ChartPie,
   ChartScatter,
@@ -41,6 +42,7 @@ export type SceneId =
   | 'universities'
   | 'interactions'
   | 'zoom'
+  | 'motion'
   | 'export'
   | 'bench';
 
@@ -126,6 +128,12 @@ export const SCENES: readonly SceneInfo[] = [
     icon: ZoomIn,
     group: 'behaviour',
     usedBy: ['zoom', 'a11y'],
+  },
+  {
+    id: 'motion',
+    icon: Activity,
+    group: 'behaviour',
+    usedBy: [],
   },
   {
     id: 'export',

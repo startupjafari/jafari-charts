@@ -92,19 +92,19 @@ export const BASE_PROPS: readonly PropDef[] = [
     type: 'boolean | AnimationOptions',
     default: 'true',
     description: {
-      en: '`false` disables all animation; `{ duration, easing, initial, maxComplexity }` tunes it. Reduced-motion preferences are always respected.',
-      ru: '`false` отключает всю анимацию; `{ duration, easing, initial, maxComplexity }` настраивает её. Системная настройка «уменьшить движение» (reduced motion) соблюдается всегда.',
-      kk: '`false` барлық анимацияны өшіреді; `{ duration, easing, initial, maxComplexity }` оны баптайды. Жүйедегі «қозғалысты азайту» (reduced motion) баптауы әрқашан ескеріледі.',
+      en: '`false` disables all animation; `{ duration, easing, initial, maxComplexity }` tunes it. Cartesian charts animate the view — zoom, pan, new data and hidden series move the axes, stacks and values, while drag and pinch follow the pointer; other charts morph their shapes. Reduced-motion preferences are always respected.',
+      ru: '`false` отключает всю анимацию; `{ duration, easing, initial, maxComplexity }` настраивает её. Декартовы диаграммы анимируют область просмотра — при масштабировании, панорамировании, новых данных и скрытии рядов плавно движутся оси, стопки и значения, а перетаскивание и щипок следуют за указателем; остальные диаграммы плавно перетекают из фигуры в фигуру. Системная настройка «уменьшить движение» (reduced motion) соблюдается всегда.',
+      kk: '`false` барлық анимацияны өшіреді; `{ duration, easing, initial, maxComplexity }` оны баптайды. Декарттық диаграммалар көріністі анимациялайды — масштабтау, жылжыту, жаңа деректер және қатарларды жасыру кезінде осьтер, жинақтар мен мәндер біркелкі қозғалады, ал сүйреу мен екі саусақпен масштабтау меңзердің соңынан жүреді; басқа диаграммалардың пішіндері біркелкі ауысады. Жүйедегі «қозғалысты азайту» (reduced motion) баптауы әрқашан ескеріледі.',
     },
   },
   {
     name: 'renderer',
-    type: "'svg' | 'canvas' | 'auto'",
+    type: "'svg' | 'canvas' | 'webgl' | 'auto' | RendererModule",
     default: "'svg'",
     description: {
-      en: 'Rendering backend for data marks. Canvas is loaded lazily. `auto` switches to canvas only above a per-chart threshold measured in benchmarks.',
-      ru: 'Рендерер для меток данных. Canvas загружается лениво. `auto` переходит на canvas только выше порога, измеренного в бенчмарках для каждого типа диаграммы.',
-      kk: 'Деректер белгілерінің рендерері. Canvas кешіктіріліп жүктеледі. `auto` canvas-қа әр диаграмма түрі үшін бенчмаркта өлшенген шектен асқанда ғана ауысады.',
+      en: 'Rendering backend for data marks. Canvas and WebGL are loaded lazily; without WebGL2 (or after a lost GPU context) `webgl` falls back to canvas, so the chart is always complete. `auto` switches to canvas above a per-chart threshold measured in benchmarks, and to WebGL above `WEBGL_THRESHOLD` points when the GPU is hardware-accelerated. A custom renderer module (`{ name, isSupported, create }`, see `RendererModule`) draws the marks with your own code. The choice is visible in `data-jc-renderer` and `data-jc-renderer-reason` on the chart root.',
+      ru: 'Рендерер для меток данных. Canvas и WebGL загружаются лениво; без WebGL2 (или после потери контекста GPU) `webgl` переходит на canvas, поэтому диаграмма всегда отрисована полностью. `auto` переходит на canvas выше порога, измеренного в бенчмарках для каждого типа диаграммы, и на WebGL — выше `WEBGL_THRESHOLD` точек, если видеокарта аппаратная. Собственный модуль рендерера (`{ name, isSupported, create }`, см. `RendererModule`) рисует метки вашим кодом. Выбор виден в атрибутах `data-jc-renderer` и `data-jc-renderer-reason` корня диаграммы.',
+      kk: 'Деректер белгілерінің рендерері. Canvas пен WebGL кешіктіріліп жүктеледі; WebGL2 болмаса (немесе GPU контексі жоғалса) `webgl` canvas-қа ауысады, сондықтан диаграмма әрқашан толық салынады. `auto` әр диаграмма түрі үшін бенчмаркта өлшенген шектен асқанда canvas-қа, ал видеокарта аппараттық болса, `WEBGL_THRESHOLD` нүктеден асқанда WebGL-ге ауысады. Өз рендерер модуліңіз (`{ name, isSupported, create }`, `RendererModule` қараңыз) белгілерді сіздің кодыңызбен салады. Таңдау диаграмма түбіріндегі `data-jc-renderer` және `data-jc-renderer-reason` атрибуттарында көрінеді.',
     },
   },
   {
@@ -493,9 +493,19 @@ export const CARTESIAN_PROPS: readonly PropDef[] = [
       kk: 'LTTB, 2 × салу аймағының ені',
     },
     description: {
-      en: 'Line/area downsampling for large inputs. `false` draws every point.',
-      ru: 'Прореживание (downsampling) линий и областей на больших объёмах данных. `false` рисует каждую точку.',
-      kk: 'Деректер көп болғанда сызықтар мен аймақтарды сирету (downsampling). `false` әр нүктені салады.',
+      en: 'Line/area downsampling for large inputs: only the visible x range is reduced, again on every zoom and pan. `lttb` keeps the shape (above 8 points per pixel it runs on a min-max preselection, so no spike is lost); `minmax` keeps every extreme. Gaps stay gaps. `false` draws every point.',
+      ru: 'Прореживание (downsampling) линий и областей на больших объёмах данных: прореживается только видимый диапазон X, заново при каждом масштабировании и сдвиге. `lttb` сохраняет форму (больше 8 точек на пиксель — поверх предварительного отбора минимумов и максимумов, так что ни один выброс не теряется); `minmax` сохраняет все экстремумы. Пропуски остаются пропусками. `false` рисует каждую точку.',
+      kk: 'Деректер көп болғанда сызықтар мен аймақтарды сирету (downsampling): тек көрінетін X аралығы сиретіледі, әр масштабтау мен жылжытуда қайта. `lttb` пішінді сақтайды (пиксельге 8 нүктеден көп болса, алдымен минимумдар мен максимумдар іріктеледі, сондықтан бірде-бір шығыңқы мән жоғалмайды); `minmax` барлық экстремумдарды сақтайды. Бос орындар бос күйінде қалады. `false` әр нүктені салады.',
+    },
+  },
+  {
+    name: 'incremental',
+    type: 'boolean',
+    default: 'false',
+    description: {
+      en: 'Live data: `data` only grows at the end (rows may also leave its start) and rows already passed never change. Each update then reads only the new rows — appending N rows to M costs O(N), not O(M). Pass a new array with the same row objects (`[...rows, ...more]`); anything else is read in full.',
+      ru: 'Живые данные: `data` только растёт в конце (строки могут и уходить из начала), а уже переданные строки не меняются. Тогда каждое обновление читает только новые строки — добавление N строк к M стоит O(N), а не O(M). Передавайте новый массив с теми же объектами строк (`[...rows, ...more]`); всё остальное читается целиком.',
+      kk: 'Тірі деректер: `data` тек соңында өседі (жолдар басынан да кете алады), ал берілген жолдар өзгермейді. Сонда әр жаңарту тек жаңа жолдарды оқиды — M жолға N жол қосу O(M) емес, O(N) тұрады. Сол жол объектілері бар жаңа массив беріңіз (`[...rows, ...more]`); басқасының бәрі толық оқылады.',
     },
   },
   {

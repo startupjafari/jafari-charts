@@ -1,17 +1,17 @@
 import {
-  buildTreemapModel,
   formatAuto,
   formatPercent,
   type KeysMatching,
   type NumericKey,
-  type TreemapModel,
 } from '@startupjafari/charts-core';
+import { buildTreemapModel, type TreemapModel } from '@startupjafari/charts-core/internal';
 import { seriesColor } from '@startupjafari/charts-themes';
 import { useCallback, useMemo, type KeyboardEvent, type ReactElement } from 'react';
 import type { DataTable } from '../../components/ChartA11y';
 import type { LegendOptions } from '../../components/ChartLegend';
 import type { TooltipOptions } from '../../components/ChartTooltip';
 import { ChartView, type SurfaceHandlers } from '../../components/ChartView';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { useControllableState } from '../../hooks/useControllableState';
 import { useStoreSelector } from '../../hooks/useStoreSelector';
 import { useChartRoot, type BaseChartProps } from '../../internal/useChartRoot';
@@ -29,26 +29,33 @@ import { treemapTexts, type TreemapTexts } from './texts';
 
 export type { TreemapDatum } from './hierarchy';
 
+/** Payload of hover and click callbacks of a treemap. */
 export interface TreemapItemEvent<D> {
   /** The source row (flat data with `labelKey`) or hierarchy node; null for derived groups. */
   datum: D | null;
   /** Stable key of the tile (names joined by `/`). */
   key: string;
+  /** Name of the tile. */
   name: string;
   /** Names from the top-level category down to this tile. */
   path: string[];
+  /** Value of the tile (the sum of its leaves for a parent). */
   value: number;
   /** Share of the visible total (0–1). */
   share: number;
   /** 1 = top-level category. */
   depth: number;
+  /** True for a tile without children. */
   leaf: boolean;
 }
 
+/** Props shared by both data shapes of `TreemapChart`. */
 interface TreemapCommonProps<D> extends BaseChartProps {
   /** Colours of the top-level categories, by position (default: the theme palette). */
   colors?: readonly string[];
+  /** Formats values in labels, tooltips and the data table. */
   valueFormatter?: (value: number) => string;
+  /** Tooltip of the active tile: `false` hides it. */
   tooltip?: boolean | TooltipOptions;
   /** Top-level categories; clicking one hides its branch. Default: shown for 2–12 categories. */
   legend?: boolean | LegendOptions;
@@ -58,6 +65,7 @@ interface TreemapCommonProps<D> extends BaseChartProps {
   headers?: boolean;
   /** Gap between tiles, px (default 2). */
   gap?: number;
+  /** Corner radius of the tiles, px (default 3). */
   cornerRadius?: number;
   /** Slightly lighter tiles at deeper levels. */
   depthShading?: boolean;
@@ -71,29 +79,52 @@ interface TreemapCommonProps<D> extends BaseChartProps {
    * (`[]` = the whole tree). Siblings with equal names are addressed as `name#1`, `name#2`…
    */
   drilldownPath?: readonly string[];
+  /** Called with the new path (as in `drilldownPath`) when the user drills in or out. */
   onDrilldownPathChange?: (path: string[]) => void;
-  /** Overrides for treemap-specific strings. */
+  /**
+   * Overrides for treemap-specific strings. Wins over `messages` for the same keys.
+   *
+   * @deprecated Use `messages` with the same keys (`all`, `back`, `breadcrumb`, `share`,
+   * `ofParent`); it also works in `ChartProvider`. Removed in 2.0.
+   */
   texts?: Partial<TreemapTexts>;
+  /** Controlled hidden top-level categories (names); the legend toggles them. */
   hiddenSeries?: readonly string[];
+  /** Initially hidden categories when `hiddenSeries` is not controlled. */
   defaultHiddenSeries?: readonly string[];
+  /** Called when the legend shows or hides a category. */
   onHiddenSeriesChange?: (hidden: string[]) => void;
+  /** Called when the active tile changes; `null` when the pointer leaves. */
   onHover?: (event: TreemapItemEvent<D> | null) => void;
+  /** Called on a click, tap or Enter on a tile (also when it drills in). */
   onClick?: (event: TreemapItemEvent<D>) => void;
-  /** Called with the zoomed path (names) after a drill-down navigation. */
+  /**
+   * Called with the zoomed path (display names) after a drill-down navigation.
+   *
+   * @deprecated Use `onDrilldownPathChange` (the ids `drilldownPath` takes; `name#1` for
+   * siblings with equal names). For display names, read `path` of the `onClick` event.
+   * Removed in 2.0.
+   */
   onDrilldown?: (path: string[]) => void;
 }
 
 /** Hierarchical data: a root node, or a list of top-level nodes. */
 export interface TreemapHierarchyProps extends TreemapCommonProps<TreemapDatum> {
+  /** A root node, or the top-level nodes. */
   data: TreemapDatum | readonly TreemapDatum[];
+  /** Flat rows only (`TreemapRowsProps`). */
   groupKey?: undefined;
+  /** Flat rows only (`TreemapRowsProps`). */
   subgroupKey?: undefined;
+  /** Flat rows only (`TreemapRowsProps`). */
   labelKey?: undefined;
+  /** Flat rows only (`TreemapRowsProps`). */
   valueKey?: undefined;
 }
 
 /** Flat rows grouped into categories (and optional subcategories). */
 export interface TreemapRowsProps<T extends object> extends TreemapCommonProps<T> {
+  /** One row per leaf (or per value to sum). */
   data: readonly T[];
   /** Top-level category of each row. */
   groupKey: KeysMatching<T, string | number>;
@@ -101,9 +132,11 @@ export interface TreemapRowsProps<T extends object> extends TreemapCommonProps<T
   subgroupKey?: KeysMatching<T, string | number>;
   /** Name of each row's tile; without it rows of a (sub)group are summed into one tile. */
   labelKey?: KeysMatching<T, string | number>;
+  /** Field holding each row's value. */
   valueKey: NumericKey<T>;
 }
 
+/** Props of `TreemapChart`: hierarchical data or flat rows. */
 export type TreemapChartProps<T extends object = TreemapDatum> =
   TreemapHierarchyProps | TreemapRowsProps<T>;
 
@@ -392,80 +425,14 @@ export function TreemapChart<T extends object>(props: TreemapChartProps<T>): Rea
 
   const controls =
     drillable && model.focus.key ? (
-      <nav
-        aria-label={texts.breadcrumb}
-        style={{
-          // Explicit resets: host pages often style <nav>, <ol> and <button> globally.
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          right: 0,
-          height: BREADCRUMB - 6,
-          margin: 0,
-          padding: 0,
-          border: 0,
-          background: 'none',
-          boxSizing: 'border-box',
-          flexWrap: 'nowrap',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          fontSize: 12,
-          color: 'var(--jc-text-secondary)',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-        }}
-      >
-        <button type="button" className="jc-button" onClick={zoomOut}>
-          <span aria-hidden="true">←</span> {texts.back}
-        </button>
-        <ol
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            minWidth: 0,
-            margin: 0,
-            padding: 0,
-            listStyle: 'none',
-            overflow: 'hidden',
-          }}
-        >
-          {[tree.name || texts.all, ...model.focus.path].map((name, i, all) => {
-            const last = i === all.length - 1;
-            return (
-              <li
-                key={`${i}:${name}`}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}
-              >
-                {i > 0 ? <span aria-hidden="true">›</span> : null}
-                {last ? (
-                  <span
-                    aria-current="location"
-                    style={{
-                      color: 'var(--jc-text)',
-                      fontWeight: 600,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
-                    {name}
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    className="jc-legend-item"
-                    style={{ margin: 0 }}
-                    onClick={() => drillTo(current.slice(0, i))}
-                  >
-                    {name}
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+      <Breadcrumbs
+        label={texts.breadcrumb}
+        names={[tree.name || texts.all, ...model.focus.path]}
+        backLabel={texts.back}
+        onBack={zoomOut}
+        onSelect={(i) => drillTo(current.slice(0, i))}
+        style={{ position: 'absolute', left: 0, top: 0, right: 0, height: BREADCRUMB - 6 }}
+      />
     ) : null;
 
   const tooltipOpts =

@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { createStylesheet, stylesheet } from './css';
 import { createTheme, resolveTokens, themeInlineVars, themeScopedCss } from './theme';
-import { cssVar, darkTheme, lightTheme, seriesColor, tokensToVars } from './tokens';
+import {
+  cssVar,
+  darkTheme,
+  darkTokens,
+  lightTheme,
+  lightTokens,
+  seriesColor,
+  tokensToVars,
+} from './tokens';
 
 describe('tokens', () => {
   it('maps tokens to CSS custom properties', () => {
@@ -13,9 +21,14 @@ describe('tokens', () => {
   });
 
   it('ships eight series colours in both modes, starting with the brand primary', () => {
-    expect(lightTheme.series).toHaveLength(8);
-    expect(darkTheme.series).toHaveLength(8);
-    expect(lightTheme.series[0]).toBe('#3B82F6');
+    expect(lightTokens.series).toHaveLength(8);
+    expect(darkTokens.series).toHaveLength(8);
+    expect(lightTokens.series[0]).toBe('#3B82F6');
+  });
+
+  it('keeps the deprecated lightTheme / darkTheme names as aliases of the tokens', () => {
+    expect(lightTheme).toBe(lightTokens);
+    expect(darkTheme).toBe(darkTokens);
   });
 });
 
@@ -40,7 +53,7 @@ describe('stylesheet', () => {
   });
 
   it('can be generated from custom tokens', () => {
-    expect(createStylesheet({ ...lightTheme, grid: '#123456' })).toContain('--jc-grid:#123456');
+    expect(createStylesheet({ ...lightTokens, grid: '#123456' })).toContain('--jc-grid:#123456');
   });
 });
 
@@ -49,8 +62,8 @@ describe('themes', () => {
     const t = createTheme({ series: ['#000000'], dark: { grid: '#222222' } });
     expect(t.mode).toBe('auto');
     expect(resolveTokens(t, 'dark').grid).toBe('#222222');
-    expect(resolveTokens(t, 'light').grid).toBe(lightTheme.grid);
-    expect(resolveTokens('dark', 'dark').background).toBe(darkTheme.background);
+    expect(resolveTokens(t, 'light').grid).toBe(lightTokens.grid);
+    expect(resolveTokens('dark', 'dark').background).toBe(darkTokens.background);
   });
 
   it('produces inline vars and scoped CSS only when needed', () => {

@@ -1,0 +1,244 @@
+{
+ "meta": {
+  "date": "2026-12-03T15:17:45.996Z",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12400",
+  "cores": 4,
+  "memoryGB": 13,
+  "node": "v26.13.0",
+  "runs": 3,
+  "phaseMs": 3000,
+  "viewport": "1280×1000, DPR 1",
+  "profile": "targets",
+  "versions": {
+   "jafari": "1.0.0",
+   "chartjs": "4.6.2",
+   "echarts": "6.1.0",
+   "uplot": "1.6.32",
+   "react": "19.3.1"
+  },
+  "variants": [
+   "jafari-canvas"
+  ],
+  "durationS": 186
+ },
+ "condition": "normal",
+ "renderer": "canvas",
+ "rows": [
+  {
+   "target": "10k: easy",
+   "chart": "line",
+   "metric": "mountMs",
+   "limit": "<= 100",
+   "median": 17.9,
+   "spread": "17.8–18.1",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "line",
+   "metric": "updateMs",
+   "limit": "<= 100",
+   "median": 17.6,
+   "spread": "17.2–17.7",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "line",
+   "metric": "pan.fps",
+   "limit": ">= 55",
+   "median": 60,
+   "spread": "60–60",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "area",
+   "metric": "mountMs",
+   "limit": "<= 100",
+   "median": 17.9,
+   "spread": "17.9–18",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "area",
+   "metric": "updateMs",
+   "limit": "<= 100",
+   "median": 17.4,
+   "spread": "17.3–17.9",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "area",
+   "metric": "pan.fps",
+   "limit": ">= 55",
+   "median": 60,
+   "spread": "60–60",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "bar",
+   "metric": "mountMs",
+   "limit": "<= 100",
+   "median": 51.6,
+   "spread": "51.2–51.7",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "bar",
+   "metric": "updateMs",
+   "limit": "<= 100",
+   "median": 45.2,
+   "spread": "41.1–45.3",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "bar",
+   "metric": "pan.fps",
+   "limit": ">= 55",
+   "median": 51.7,
+   "spread": "51.4–51.7",
+   "status": "FAIL"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "scatter",
+   "metric": "mountMs",
+   "limit": "<= 100",
+   "median": 57.9,
+   "spread": "57.8–58",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "scatter",
+   "metric": "updateMs",
+   "limit": "<= 100",
+   "median": 48,
+   "spread": "47.7–48.2",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "scatter",
+   "metric": "pan.fps",
+   "limit": ">= 55",
+   "median": 56.7,
+   "spread": "56.7–56.7",
+   "status": "ok"
+  },
+  {
+   "target": "100k: smooth",
+   "chart": "line",
+   "metric": "pan.fps",
+   "limit": ">= 50",
+   "median": 60,
+   "spread": "60–60",
+   "status": "ok"
+  },
+  {
+   "target": "100k: smooth",
+   "chart": "line",
+   "metric": "mountMs",
+   "limit": "<= 500",
+   "median": 18,
+   "spread": "17.8–18.1",
+   "status": "ok"
+  },
+  {
+   "target": "100k: smooth",
+   "chart": "area",
+   "metric": "pan.fps",
+   "limit": ">= 50",
+   "median": 60,
+   "spread": "60–60",
+   "status": "ok"
+  },
+  {
+   "target": "100k: smooth",
+   "chart": "area",
+   "metric": "mountMs",
+   "limit": "<= 500",
+   "median": 20.8,
+   "spread": "20–21.5",
+   "status": "ok"
+  },
+  {
+   "target": "100k: smooth",
+   "chart": "scatter",
+   "metric": "pan.fps",
+   "limit": ">= 50",
+   "median": 28.2,
+   "spread": "28.2–28.2",
+   "status": "FAIL"
+  },
+  {
+   "target": "100k: smooth",
+   "chart": "scatter",
+   "metric": "mountMs",
+   "limit": "<= 500",
+   "median": 432.5,
+   "spread": "432.1–434.4",
+   "status": "ok"
+  },
+  {
+   "target": "1M: usable (aggregation)",
+   "chart": "line",
+   "metric": "mountMs",
+   "limit": "<= 1000",
+   "median": 37.1,
+   "spread": "36.1–38.1",
+   "status": "ok"
+  },
+  {
+   "target": "1M: usable (aggregation)",
+   "chart": "line",
+   "metric": "updateMs",
+   "limit": "<= 500",
+   "median": 28.8,
+   "spread": "28–38",
+   "status": "ok"
+  },
+  {
+   "target": "1M: usable (aggregation)",
+   "chart": "line",
+   "metric": "pan.fps",
+   "limit": ">= 20",
+   "median": 60,
+   "spread": "60–60",
+   "status": "ok"
+  },
+  {
+   "target": "1M: usable (aggregation)",
+   "chart": "area",
+   "metric": "mountMs",
+   "limit": "<= 1000",
+   "median": 39,
+   "spread": "37.8–39.4",
+   "status": "ok"
+  },
+  {
+   "target": "1M: usable (aggregation)",
+   "chart": "area",
+   "metric": "updateMs",
+   "limit": "<= 500",
+   "median": 31.3,
+   "spread": "30.3–38.8",
+   "status": "ok"
+  },
+  {
+   "target": "1M: usable (aggregation)",
+   "chart": "area",
+   "metric": "pan.fps",
+   "limit": ">= 20",
+   "median": 60,
+   "spread": "60–60",
+   "status": "ok"
+  }
+ ]
+}

@@ -297,7 +297,7 @@ pnpm size           # bundle sizes → benchmarks/size.json`,
         render time, DOM size and FPS live in your browser.
       </>
     ),
-    renderer: 'SVG or Canvas?',
+    renderer: 'SVG, Canvas or WebGL?',
     rendererText: [
       <>
         With mark batching, SVG is as fast as or faster than Canvas for bar charts up to 10 000 bars
@@ -315,6 +315,14 @@ pnpm size           # bundle sizes → benchmarks/size.json`,
         One finding from the benchmarks: Chromium’s <code>closePath()</code> slows down
         quadratically on paths with thousands of closed subpaths, so the Canvas renderer flushes its
         batches every 256 subpaths (about 1 s → 70 ms for 10 000 bars, per ARCHITECTURE.md).
+      </>,
+      <>
+        <code>renderer="webgl"</code> draws the same marks on the GPU. Its main-thread cost is far
+        lower for point clouds (100 000 scatter points: 5.5 ms instead of 84 ms for Canvas), but a
+        software rasteriser makes each frame much slower. So <code>renderer="auto"</code> picks
+        WebGL only above <code>WEBGL_THRESHOLD</code> (50 000) points on a hardware GPU; without
+        WebGL2 or after a lost GPU context the chart falls back to Canvas. The chart root shows the
+        choice in <code>data-jc-renderer</code> and <code>data-jc-renderer-reason</code>.
       </>,
     ],
   },
@@ -464,7 +472,7 @@ pnpm size           # размеры бандла → benchmarks/size.json`,
         отрисовки, размер DOM и FPS прямо в вашем браузере.
       </>
     ),
-    renderer: 'SVG или Canvas?',
+    renderer: 'SVG, Canvas или WebGL?',
     rendererText: [
       <>
         Благодаря пакетной отрисовке меток SVG не уступает Canvas или обгоняет его на столбчатых
@@ -485,6 +493,15 @@ pnpm size           # размеры бандла → benchmarks/size.json`,
         Одна из находок бенчмарков: <code>closePath()</code> в Chromium замедляется квадратично на
         путях с тысячами замкнутых подпутей, поэтому Canvas-рендерер сбрасывает пакеты каждые 256
         подпутей (примерно 1 с → 70 мс для 10 000 столбцов, согласно ARCHITECTURE.md).
+      </>,
+      <>
+        <code>renderer="webgl"</code> рисует те же метки на видеокарте. Основной поток он занимает
+        намного меньше на облаках точек (100 000 точек: 5,5 мс вместо 84 мс у Canvas), но с
+        программным растеризатором каждый кадр заметно медленнее. Поэтому{' '}
+        <code>renderer="auto"</code> выбирает WebGL только выше <code>WEBGL_THRESHOLD</code> (50
+        000) точек на аппаратной видеокарте; без WebGL2 или после потери контекста GPU диаграмма
+        переходит на Canvas. Выбор виден в атрибутах <code>data-jc-renderer</code> и{' '}
+        <code>data-jc-renderer-reason</code> корня диаграммы.
       </>,
     ],
   },
@@ -636,7 +653,7 @@ pnpm size           # бандл өлшемдері → benchmarks/size.json`,
         рендеринг уақытын, DOM өлшемін және FPS-ті тікелей браузеріңізде өлшейді.
       </>
     ),
-    renderer: 'SVG әлде Canvas?',
+    renderer: 'SVG, Canvas әлде WebGL?',
     rendererText: [
       <>
         Белгілерді топтап салудың арқасында SVG 10 000 бағанаға дейінгі бағаналы диаграммаларда, ал
@@ -658,6 +675,15 @@ pnpm size           # бандл өлшемдері → benchmarks/size.json`,
         контуры бар path-тарда квадраттық баяулайды, сондықтан Canvas рендерері пакеттерді әр 256
         ішкі контур сайын шығарады (ARCHITECTURE.md бойынша, 10 000 бағана үшін шамамен 1 с → 70
         мс).
+      </>,
+      <>
+        <code>renderer="webgl"</code> сол белгілерді видеокартада салады. Нүктелер бұлтында ол
+        негізгі ағынды әлдеқайда аз алады (100 000 нүкте: Canvas-тағы 84 мс орнына 5,5 мс), бірақ
+        бағдарламалық растрлағышта әр кадр едәуір баяу. Сондықтан <code>renderer="auto"</code>{' '}
+        WebGL-ді тек аппараттық видеокартада және <code>WEBGL_THRESHOLD</code> (50 000) нүктеден
+        асқанда таңдайды; WebGL2 болмаса немесе GPU контексі жоғалса, диаграмма Canvas-қа ауысады.
+        Таңдау диаграмма түбіріндегі <code>data-jc-renderer</code> және{' '}
+        <code>data-jc-renderer-reason</code> атрибуттарында көрінеді.
       </>,
     ],
   },

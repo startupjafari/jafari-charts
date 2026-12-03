@@ -1,7 +1,8 @@
 import { bisectLeft, bisectRight, extent, nearestIndex } from '../algorithms/search';
 import type { DimensionType } from '../data/columns';
-import { downsample, type DownsampleMethod } from '../data/downsample';
+import { decimate, decimationWidth, type DownsampleMethod } from '../data/downsample';
 import { stack, type StackOffset } from '../data/stack';
+import { extendExtent, markAppendOnly } from '../data/summary';
 import { formatDate, inferDateFormat } from '../formatting/date';
 import { createTickFormat } from '../formatting/number';
 import { onFillColor } from '../color/color';
@@ -22,8 +23,10 @@ import type { LogScale } from '../scales/log';
 import { areaGradient, type Mark, type RectMark, type TextMark } from '../scene/marks';
 import type { Extent, Margins, Rect } from '../types';
 
+/** @internal */
 export type CartesianSeriesType = 'line' | 'area' | 'bar';
 
+/** @internal */
 export interface CartesianSeriesSpec {
   id: string;
   label: string;
@@ -43,6 +46,13 @@ export interface CartesianSeriesSpec {
   stack?: string;
   symbol?: SymbolShape;
   visible?: boolean;
+  /**
+   * How much of the series is shown, 0–1, while it is being hidden or shown (animation):
+   * fades its marks, collapses its layer of a stack and narrows its bar slot. A series with
+   * `visible: false` stays drawn while its presence is above 0, but takes no part in value
+   * domains, hit tests or labels. Default: 1 when visible, 0 when hidden.
+   */
+  presence?: number;
   /** Draw a marker on every point. Isolated points are always drawn. */
   dots?: boolean;
   strokeWidth?: number;
@@ -51,8 +61,15 @@ export interface CartesianSeriesSpec {
   fillOpacity?: number;
   /** Per-datum bar colours (e.g. waterfall increases/decreases). */
   colors?: readonly (string | undefined)[];
+  /**
+   * Bars only: a range drawn as a thin line through the middle of each bar, behind it
+   * (candlestick wicks, error bars). Included in the value domain. Bars with whiskers are
+   * at least 1px long, so a bar of zero length still shows.
+   */
+  whiskers?: { low: Float64Array; high: Float64Array };
 }
 
+/** @internal */
 export interface CartesianAxisOptions extends ValueDomainOptions {
   scale?: 'linear' | 'log';
   format?: (value: number) => string;
@@ -60,6 +77,7 @@ export interface CartesianAxisOptions extends ValueDomainOptions {
   tickCount?: number;
 }
 
+/** @internal */
 export interface CartesianSpec {
   width: number;
   height: number;
@@ -116,8 +134,42 @@ export interface CartesianSpec {
   barLabels?: boolean;
   /** Formats bar labels; receives the raw value and series index. */
   labelFormat?: (value: number, series: number) => string;
+  /**
+   * Domains as currently drawn while they animate towards the settled ones (zoom, data and
+   * series changes). Marks and tick positions follow these; tick values, label margins and
+   * `CartesianModel.domains` still come from the settled view.
+   */
+  view?: CartesianView;
 }
 
+/**
+ * Drawn domains of an animating view (see `CartesianSpec.view`).
+ *
+ * @internal
+ */
+export interface CartesianView {
+  /** Drawn domain of a continuous x dimension (the settled one is `x.domain`). */
+  x?: Extent;
+  /** Drawn domain of the value axis. */
+  y?: Extent;
+  /** Drawn domain of the secondary value axis. */
+  y2?: Extent;
+  /** Drawn widths of the y and y2 label columns, px (see `FrameOptions.labelWidths`). */
+  labelWidths?: { left?: number; right?: number };
+}
+
+/**
+ * Value domains a chart settles on, from the visible series in the visible x range.
+ *
+ * @internal
+ */
+export interface CartesianDomains {
+  y: Extent;
+  /** `null` without a secondary axis. */
+  y2: Extent | null;
+}
+
+/** @internal */
 export interface CartesianHit {
   /** Position in the (sorted) x dimension. */
   position: number;
@@ -125,6 +177,7 @@ export interface CartesianHit {
   series: number;
 }
 
+/** @internal */
 export interface CartesianModel {
   frame: CartesianFrame;
   marks: Mark[];
@@ -136,7 +189,12 @@ export interface CartesianModel {
   length: number;
   /** Positions inside the visible (zoomed) range, inclusive. */
   visible: [number, number];
-  /** Lower/upper bound of every series in data units (stacked values are cumulative). */
+  /** Settled value domains (equal to the drawn ones unless `spec.view` animates them). */
+  domains: CartesianDomains;
+  /**
+   * Lower/upper bound of every series in data units (stacked values are cumulative). `lo`
+   * is empty for a series drawn from zero (no stack, no base).
+   */
   lo: Float64Array[];
   hi: Float64Array[];
   /** Pixel anchor of a series value (top of a bar / point on a line). */
@@ -169,79 +227,157 @@ function timeLabels(values: Float64Array, locale: string, utc: boolean): string[
   return Array.from(values, (t) => formatDate(t, { locale, ...opts }));
 }
 
-export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
-  const orientation = spec.orientation ?? 'vertical';
-  const horizontal = orientation === 'horizontal';
-  const locale = spec.locale ?? 'en';
-  const fontSize = spec.fontSize ?? 11;
-  const series = spec.series;
-  const n = Math.max(spec.x.values.length, spec.x.labels.length);
-  const visibleOf = (s: CartesianSeriesSpec) => s.visible !== false;
-  const hasBars = series.some((s) => s.type === 'bar');
-  const band = hasBars || spec.x.type === 'category' || spec.x.band === true;
+interface Stacked {
+  lo: Float64Array[];
+  hi: Float64Array[];
+  /** Number of stacks with at least one member. */
+  stacks: number;
+}
 
-  // ---- 1. Stacking -------------------------------------------------------------------------
-  const lo: Float64Array[] = series.map(() => new Float64Array(n));
+/** Lower bounds of a series drawn from zero (no stack, no base): nothing to allocate. */
+const FROM_ZERO = new Float64Array(0);
+
+/**
+ * Lower/upper bounds of every series: stacked series are cumulative over the `member` series
+ * of their stack, each scaled by its `weight` (a series being hidden collapses its layer).
+ */
+function stackSeries(
+  series: readonly CartesianSeriesSpec[],
+  n: number,
+  stackOffset: StackOffset,
+  member: (s: CartesianSeriesSpec) => boolean,
+  weight: ((s: CartesianSeriesSpec) => number) | null,
+): Stacked {
+  const lo: Float64Array[] = series.map(() => FROM_ZERO);
   const hi: Float64Array[] = series.map((s) => s.values);
   const stacks = new Map<string, number[]>();
   series.forEach((s, i) => {
-    if (s.stack && visibleOf(s)) stacks.set(s.stack, [...(stacks.get(s.stack) ?? []), i]);
+    if (s.stack && member(s)) stacks.set(s.stack, [...(stacks.get(s.stack) ?? []), i]);
   });
-  const stackOffset = spec.stackOffset ?? 'diverging';
   for (const members of stacks.values()) {
     const offset =
       series[members[0] as number]?.type === 'area' && stackOffset === 'diverging'
         ? 'zero'
         : stackOffset;
     const result = stack(
-      members.map((i) => (series[i] as CartesianSeriesSpec).values),
+      members.map((i) => {
+        const s = series[i] as CartesianSeriesSpec;
+        const w = weight ? weight(s) : 1;
+        return w >= 1 ? s.values : s.values.map((v) => v * w);
+      }),
       offset,
     );
     members.forEach((i, k) => {
       lo[i] = result.y0[k] as Float64Array;
-      hi[i] = result.y1[k] as Float64Array;
       // Keep gaps where the original value is missing (lines/areas break there).
       const raw = (series[i] as CartesianSeriesSpec).values;
-      const top = new Float64Array(hi[i] as Float64Array);
-      for (let p = 0; p < n; p++)
-        if (!Number.isFinite(raw[p] as number) && series[i]?.type !== 'bar') top[p] = Number.NaN;
+      const top = result.y1[k] as Float64Array;
+      if (series[i]?.type !== 'bar')
+        for (let p = 0; p < n; p++) if (!Number.isFinite(raw[p] as number)) top[p] = Number.NaN;
       hi[i] = top;
+      // Stacks are never written to again: summaries and decimation may reuse their work.
+      markAppendOnly(top.buffer);
+      markAppendOnly((lo[i] as Float64Array).buffer);
     });
   }
   series.forEach((s, i) => {
     if (s.base) lo[i] = s.base;
   });
+  return { lo, hi, stacks: stacks.size };
+}
 
-  // ---- 2. Visible x range (zoom) -----------------------------------------------------------
+const visibleOf = (s: CartesianSeriesSpec) => s.visible !== false;
+/** Presence of a series, 0–1 (see `CartesianSeriesSpec.presence`). */
+const weightOf = (s: CartesianSeriesSpec) =>
+  Math.min(1, Math.max(0, s.presence ?? (visibleOf(s) ? 1 : 0)));
+
+/**
+ * The last stacks and value domains computed for a series array. An animating chart lays
+ * itself out at every frame with the same settled series (only the drawn view moves), so
+ * the stacks (O(series × n)) and the scan for the value domains (O(visible)) are reused;
+ * a new series array (new data, a series shown or hidden) starts over.
+ */
+interface SettleCache {
+  n: number;
+  xs: Float64Array;
+  stackOffset: StackOffset;
+  stacked: Stacked;
+  domains: {
+    v0: number;
+    v1: number;
+    y: CartesianAxisOptions | undefined;
+    y2: CartesianAxisOptions | undefined;
+    value: CartesianDomains;
+  } | null;
+}
+const settleCache = new WeakMap<readonly CartesianSeriesSpec[], SettleCache>();
+
+/** Everything the settled view needs: stacks, the visible x range and the value domains. */
+function settle(spec: CartesianSpec) {
+  const series = spec.series;
+  const n = Math.max(spec.x.values.length, spec.x.labels.length);
+  const hasBars = series.some((s) => s.type === 'bar');
+  const band = hasBars || spec.x.type === 'category' || spec.x.band === true;
+  const stackOffset = spec.stackOffset ?? 'diverging';
   const xs = spec.x.values;
-  let v0 = 0;
-  let v1 = n - 1;
-  if (!band && spec.x.domain && n > 0) {
-    v0 = Math.max(0, bisectLeft(xs, spec.x.domain[0]) - 1);
-    v1 = Math.min(n - 1, bisectRight(xs, spec.x.domain[1]));
-  } else if (band && spec.x.range && n > 0) {
-    const [r0, r1] = spec.x.range;
-    const a = Math.round(Math.min(r0, r1));
-    const b = Math.round(Math.max(r0, r1));
-    if (Number.isFinite(a) && Number.isFinite(b)) {
-      v0 = Math.min(n - 1, Math.max(0, a));
-      v1 = Math.min(n - 1, Math.max(v0, b));
-    }
+  let cache = settleCache.get(series);
+  if (!cache || cache.n !== n || cache.xs !== xs || cache.stackOffset !== stackOffset) {
+    cache = {
+      n,
+      xs,
+      stackOffset,
+      stacked: stackSeries(series, n, stackOffset, visibleOf, null),
+      domains: null,
+    };
+    settleCache.set(series, cache);
   }
-  /** First drawn band: band scales index positions relative to it. */
-  const bandOffset = band ? v0 : 0;
+  const stacked = cache.stacked;
 
-  // ---- 3. Value domains --------------------------------------------------------------------
+  /** Positions drawn for a continuous x domain (one beyond each edge) or the band window. */
+  const rangeOf = (domain: Extent | undefined): [number, number] => {
+    let v0 = 0;
+    let v1 = n - 1;
+    if (!band && domain && n > 0) {
+      v0 = Math.max(0, bisectLeft(xs, domain[0]) - 1);
+      v1 = Math.min(n - 1, bisectRight(xs, domain[1]));
+    } else if (band && spec.x.range && n > 0) {
+      const [r0, r1] = spec.x.range;
+      const a = Math.round(Math.min(r0, r1));
+      const b = Math.round(Math.max(r0, r1));
+      if (Number.isFinite(a) && Number.isFinite(b)) {
+        v0 = Math.min(n - 1, Math.max(0, a));
+        v1 = Math.min(n - 1, Math.max(v0, b));
+      }
+    }
+    return [v0, v1];
+  };
+  const [v0, v1] = rangeOf(spec.x.domain);
+  const expand = stackOffset === 'expand' && stacked.stacks > 0;
+
   const domainFor = (axis: 'y' | 'y2'): Extent => {
     let min = Number.POSITIVE_INFINITY;
     let max = Number.NEGATIVE_INFINITY;
     let anyFill = false;
     series.forEach((s, i) => {
       if (!visibleOf(s) || (s.axis ?? 'y') !== axis) return;
-      const h = hi[i] as Float64Array;
-      const l = lo[i] as Float64Array;
+      const h = stacked.hi[i] as Float64Array;
+      const l = stacked.lo[i] as Float64Array;
       const filled = s.type !== 'line' || Boolean(s.stack) || Boolean(s.base);
       if (filled) anyFill = true;
+      if (!l.length) {
+        // Drawn from zero: the extent of the values (from block summaries on large
+        // columns), and zero for a filled series with any value in the window.
+        const e: [number, number] = [min, max];
+        const any: [number, number] = [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY];
+        extendExtent(h, v0, v1, any);
+        if (any[0] <= any[1]) {
+          e[0] = Math.min(e[0], any[0], filled ? 0 : any[0]);
+          e[1] = Math.max(e[1], any[1], filled ? 0 : any[1]);
+        }
+        min = e[0];
+        max = e[1];
+        return;
+      }
       for (let p = v0; p <= v1; p++) {
         const v = h[p] as number;
         if (Number.isFinite(v)) {
@@ -255,29 +391,86 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
             if (b > max) max = b;
           }
         }
+        if (s.whiskers) {
+          const a = s.whiskers.low[p] as number;
+          const b = s.whiskers.high[p] as number;
+          if (a < min) min = a;
+          if (b > max) max = b;
+        }
       }
     });
     const opts = axis === 'y' ? spec.y : spec.y2;
     const log = opts?.scale === 'log';
-    const expand = stackOffset === 'expand' && stacks.size > 0 && axis === 'y';
-    return resolveValueDomain(expand ? [Math.min(0, min), Math.max(1, max)] : [min, max], {
+    const pct = expand && axis === 'y';
+    return resolveValueDomain(pct ? [Math.min(0, min), Math.max(1, max)] : [min, max], {
       includeZero: opts?.includeZero ?? (anyFill ? true : 'auto'),
-      nice: opts?.nice ?? !expand,
+      nice: opts?.nice ?? !pct,
       log,
       ...(opts?.integer ? { integer: true } : {}),
-      ...(opts?.min !== undefined ? { min: opts.min } : expand ? { min: Math.min(0, min) } : {}),
-      ...(opts?.max !== undefined ? { max: opts.max } : expand ? { max: 1 } : {}),
+      ...(opts?.min !== undefined ? { min: opts.min } : pct ? { min: Math.min(0, min) } : {}),
+      ...(opts?.max !== undefined ? { max: opts.max } : pct ? { max: 1 } : {}),
     });
   };
-
   const usesY2 = series.some((s) => s.axis === 'y2');
+  const known = cache.domains;
+  let domains: CartesianDomains;
+  if (known && known.v0 === v0 && known.v1 === v1 && known.y === spec.y && known.y2 === spec.y2) {
+    domains = known.value;
+  } else {
+    domains = { y: domainFor('y'), y2: usesY2 ? domainFor('y2') : null };
+    cache.domains = { v0, v1, y: spec.y, y2: spec.y2, value: domains };
+  }
+  return { series, n, hasBars, band, stackOffset, stacked, rangeOf, v0, v1, expand, domains };
+}
+
+/**
+ * Value domains a cartesian chart settles on (what `buildCartesianModel` lays out without a
+ * `view`): the targets an animated view moves towards.
+ *
+ * @internal
+ */
+export function cartesianDomains(spec: CartesianSpec): CartesianDomains {
+  return settle(spec).domains;
+}
+
+/** @internal */
+export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
+  const orientation = spec.orientation ?? 'vertical';
+  const horizontal = orientation === 'horizontal';
+  const locale = spec.locale ?? 'en';
+  const fontSize = spec.fontSize ?? 11;
+  const settled = settle(spec);
+  const { series, n, hasBars, band, stackOffset, domains } = settled;
+  const view = spec.view;
+  const drawnOf = (s: CartesianSeriesSpec) => weightOf(s) > 0;
+
+  // ---- 1. Stacking -------------------------------------------------------------------------
+  // Series being shown or hidden are drawn with their presence; otherwise the settled stacks.
+  const transient = series.some(
+    (s) => s.presence !== undefined && weightOf(s) !== (visibleOf(s) ? 1 : 0),
+  );
+  const { lo, hi } = transient
+    ? stackSeries(series, n, stackOffset, drawnOf, weightOf)
+    : settled.stacked;
+
+  // ---- 2. Visible x range (zoom) -----------------------------------------------------------
+  const xs = spec.x.values;
+  const [v0, v1] = !band && view?.x ? settled.rangeOf(view.x) : [settled.v0, settled.v1];
+  /** First drawn band: band scales index positions relative to it. */
+  const bandOffset = band ? v0 : 0;
+
+  // ---- 3. Value domains --------------------------------------------------------------------
+  const usesY2 = domains.y2 !== null;
   const valueAxis = (axis: 'y' | 'y2'): AxisSpec => {
     const opts = axis === 'y' ? spec.y : spec.y2;
-    const expand = stackOffset === 'expand' && stacks.size > 0 && axis === 'y';
-    const format = opts?.format ?? (expand ? (v: number) => `${Math.round(v * 100)}%` : undefined);
+    const pct = settled.expand && axis === 'y';
+    const format = opts?.format ?? (pct ? (v: number) => `${Math.round(v * 100)}%` : undefined);
+    const target = (axis === 'y' ? domains.y : domains.y2) as Extent;
+    const drawn = view?.[axis];
     return {
       kind: opts?.scale === 'log' ? 'log' : 'linear',
-      domain: domainFor(axis),
+      domain: drawn ?? target,
+      ...(drawn ? { tickDomain: target } : {}),
       ...(format ? { format } : {}),
       ...(opts?.hidden ? { hidden: true } : {}),
       ...(opts?.tickCount !== undefined ? { tickCount: opts.tickCount } : {}),
@@ -313,12 +506,15 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
           ? [e0 - 1, e1 + 1]
           : [e0, e1]
         : [0, 1];
-    const domain = spec.x.domain ?? full;
+    const settledDomain = spec.x.domain ?? full;
+    const domain = view?.x ?? settledDomain;
+    const ticks = view?.x ? { tickDomain: settledDomain } : {};
     categoryAxis =
       spec.x.type === 'time'
         ? {
             kind: 'time',
             domain,
+            ...ticks,
             utc: spec.x.utc ?? false,
             ...(spec.x.format ? { format: spec.x.format } : {}),
             ...(spec.x.hidden ? { hidden: true } : {}),
@@ -327,6 +523,7 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
         : {
             kind: 'linear',
             domain,
+            ...ticks,
             ...(spec.x.format ? { format: spec.x.format } : {}),
             ...(spec.x.hidden ? { hidden: true } : {}),
             ...(spec.x.tickCount !== undefined ? { tickCount: spec.x.tickCount } : {}),
@@ -340,6 +537,7 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
     y: horizontal ? categoryAxis : valueAxis('y'),
     ...(usesY2 && !horizontal ? { y2: valueAxis('y2') } : {}),
     ...(spec.padding ? { padding: spec.padding } : {}),
+    ...(view?.labelWidths ? { labelWidths: view.labelWidths } : {}),
     fontSize,
     locale,
   });
@@ -363,8 +561,10 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
   // ---- 5. Bar geometry ---------------------------------------------------------------------
   const barSeries = series
     .map((s, i) => ({ s, i }))
-    .filter(({ s }) => s.type === 'bar' && visibleOf(s));
+    .filter(({ s }) => s.type === 'bar' && drawnOf(s));
   const slotKeys: string[] = [];
+  /** Slot weight: the largest presence among its series (a slot being hidden narrows). */
+  const slotWeights: number[] = [];
   const slotOf = new Map<number, number>();
   for (const { s, i } of barSeries) {
     const key = s.stack ? `stack:${s.stack}` : `series:${s.id}`;
@@ -372,17 +572,26 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
     if (slot < 0) {
       slot = slotKeys.length;
       slotKeys.push(key);
+      slotWeights.push(0);
     }
+    slotWeights[slot] = Math.max(slotWeights[slot] as number, weightOf(s));
     slotOf.set(i, slot);
   }
   const gap = spec.bar?.gap ?? 2;
   const radius = spec.bar?.radius ?? 4;
   const maxSize = spec.bar?.maxSize ?? 24;
-  const slots = Math.max(1, slotKeys.length);
+  const weight = slotWeights.reduce((a, b) => a + b, 0);
+  const slots = Math.max(1, weight);
   const bw = bandScale ? bandScale.bandwidth : 0;
   const barSize = Math.max(1, Math.min(maxSize, (bw - (slots - 1) * gap) / slots));
-  const groupSize = slots * barSize + (slots - 1) * gap;
-  const slotOffset = (slot: number) => -groupSize / 2 + slot * (barSize + gap);
+  const groupSize = weight * barSize + Math.max(0, weight - 1) * gap;
+  const slotStarts: number[] = [];
+  for (let k = 0, at = -groupSize / 2; k < slotWeights.length; k++) {
+    slotStarts.push(at);
+    at += (slotWeights[k] as number) * (barSize + gap);
+  }
+  const slotOffset = (slot: number) => slotStarts[slot] ?? -barSize / 2;
+  const slotSize = (slot: number) => (slotWeights[slot] ?? 1) * barSize;
 
   const marks: Mark[] = [];
   const labels: TextMark[] = [];
@@ -395,7 +604,7 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
     // inner segments leave a surface gap.
     const outer = new Map<string, number>();
     for (const { s, i } of barSeries) {
-      if (!s.stack) continue;
+      if (!s.stack || !visibleOf(s)) continue;
       for (let p = v0; p <= v1; p++) {
         const v = s.values[p] as number;
         if (!Number.isFinite(v) || v === 0) continue;
@@ -405,7 +614,33 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
     for (const { s, i } of barSeries) {
       const scale = scaleFor(s);
       const slot = slotOf.get(i) as number;
+      const size = slotSize(slot);
+      const presence = weightOf(s);
+      // A series being hidden is drawn, but not hit-tested or labelled.
+      const counted = visibleOf(s);
       const base = s.base ? null : baselinePosition(scale);
+      const wh = s.whiskers;
+      if (wh) {
+        // Whiskers first: one batch behind the bars.
+        for (let p = v0; p <= v1; p++) {
+          const a = scale.map(wh.low[p] as number);
+          const b = scale.map(wh.high[p] as number);
+          if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(s.values[p] as number))
+            continue;
+          const c = Math.round(catPos(p) + slotOffset(slot) + size / 2) + 0.5;
+          marks.push({
+            type: 'rule',
+            key: `${s.id}|wh|${keyOf(p)}`,
+            ...(horizontal ? { x1: a, x2: b, y1: c, y2: c } : { x1: c, x2: c, y1: a, y2: b }),
+            stroke: s.colors?.[p] ?? s.color,
+            strokeWidth: 1,
+            ...(presence < 1 ? { opacity: presence } : {}),
+            series: i,
+            index: p,
+            enter: { opacity: 0 },
+          });
+        }
+      }
       for (let p = v0; p <= v1; p++) {
         const raw = s.values[p] as number;
         if (!Number.isFinite(raw)) continue;
@@ -418,6 +653,7 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
         const isOuter = !s.stack || outer.get(`${slot}:${p}:${raw >= 0 ? '+' : '-'}`) === i;
         const start = v0p;
         let end = v1p;
+        if (wh && Math.abs(end - start) < 1) end = start + (end < start ? -1 : 1);
         // Surface gap between stacked segments: shorten inner segments at their far end.
         if (s.stack && !isOuter) {
           const dir = Math.sign(end - start);
@@ -441,9 +677,10 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
               x: Math.min(start, end),
               y: along,
               width: Math.abs(end - start),
-              height: barSize,
+              height: size,
               radius: radii,
               fill: color,
+              ...(presence < 1 ? { opacity: presence } : {}),
               series: i,
               index: p,
               enter: { x: grow, width: 0 },
@@ -453,18 +690,19 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
               key,
               x: along,
               y: Math.min(start, end),
-              width: barSize,
+              width: size,
               height: Math.abs(end - start),
               radius: radii,
               fill: color,
+              ...(presence < 1 ? { opacity: presence } : {}),
               series: i,
               index: p,
               enter: { y: grow, height: 0 },
             };
         marks.push(rect);
-        barRects.set(`${i}:${p}`, rect);
+        if (counted) barRects.set(`${i}:${p}`, rect);
 
-        if (spec.barLabels && !s.stack) {
+        if (spec.barLabels && !s.stack && counted && presence >= 1) {
           const shown = s.display ? (s.display[p] as number) : raw;
           const text = spec.labelFormat ? spec.labelFormat(shown, i) : String(shown);
           const tw = estimateTextWidth(text, fontSize);
@@ -520,28 +758,40 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
       : (spec.downsample?.threshold ?? Math.max(64, Math.round(plotPixels * 2)));
   const method = spec.downsample ? (spec.downsample.method ?? 'lttb') : 'lttb';
   const count = v1 - v0 + 1;
+  // The bucket grid follows the drawn x span, so a pan keeps every bucket.
+  const xDomain = (catScale as LinearScale).domain as Extent | undefined;
+  const span = !band && xDomain ? Math.abs(xDomain[1] - xDomain[0]) : undefined;
 
   // Shared indices for stacked areas so boundaries stay aligned after downsampling.
   const sharedIdx = new Map<string, Uint32Array>();
+  let all: Uint32Array | null = null;
   const indicesFor = (i: number): Uint32Array => {
     const s = series[i] as CartesianSeriesSpec;
-    if (count <= threshold || band)
-      return Uint32Array.from({ length: Math.max(0, count) }, (_, k) => v0 + k);
+    if (count <= threshold || band) {
+      if (!all) {
+        all = new Uint32Array(Math.max(0, count));
+        for (let k = 0; k < all.length; k++) all[k] = v0 + k;
+      }
+      return all;
+    }
     const key = s.stack ? `stack:${s.stack}` : `s:${i}`;
     const cached = sharedIdx.get(key);
     if (cached) return cached;
-    const subX = xs.subarray(v0, v1 + 1);
-    const subY = (hi[i] as Float64Array).subarray(v0, v1 + 1);
-    const local = downsample(subX, subY, threshold, method);
-    const idx = local.map((k) => k + v0);
+    const idx = decimated(xs, hi[i] as Float64Array, v0, v1, {
+      threshold,
+      method,
+      ...(span !== undefined ? { span } : {}),
+    });
     sharedIdx.set(key, idx);
     return idx;
   };
 
   const dotSize = spec.dotSize ?? 8;
   series.forEach((s, i) => {
-    if (s.type === 'bar' || !visibleOf(s) || n === 0) return;
+    if (s.type === 'bar' || !drawnOf(s) || n === 0) return;
     const scale = scaleFor(s);
+    const presence = weightOf(s);
+    const fade = presence < 1 ? { opacity: presence } : {};
     const idx = indicesFor(i);
     const m = idx.length;
     const px = new Float64Array(m);
@@ -592,6 +842,7 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
         curve,
         fill,
         ...(s.fill === 'solid' ? { fillOpacity: s.fillOpacity ?? 0.14 } : {}),
+        ...fade,
         series: i,
         enter: { y1s: enterY },
       });
@@ -605,6 +856,7 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
       stroke: s.color,
       strokeWidth: s.strokeWidth ?? 2,
       ...(s.dash ? { dash: s.dash } : {}),
+      ...fade,
       series: i,
       enter: { ys: new Float64Array(m).fill(base) },
     });
@@ -636,6 +888,7 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
         fill: s.color,
         stroke: 'var(--jc-bg)',
         strokeWidth: 4,
+        ...fade,
         series: i,
         enter: { size: 0 },
       });
@@ -651,7 +904,10 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
     const v = (hi[si] as Float64Array)[p] as number;
     if (!Number.isFinite(v) || !Number.isFinite(s.values[p] as number)) return null;
     let along = catPos(p);
-    if (s.type === 'bar' && bandScale) along += slotOffset(slotOf.get(si) ?? 0) + barSize / 2;
+    if (s.type === 'bar' && bandScale) {
+      const slot = slotOf.get(si) ?? 0;
+      along += slotOffset(slot) + slotSize(slot) / 2;
+    }
     const val = scale.map(v);
     if (!Number.isFinite(val)) return null;
     return horizontal ? { x: val, y: along } : { x: along, y: val };
@@ -720,6 +976,7 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
     band,
     length: n,
     visible: [v0, v1],
+    domains,
     lo,
     hi,
     point,
@@ -737,7 +994,62 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
   };
 }
 
-/** Value extent of the x dimension (for zoom bounds). */
+/** The last decimation of a column: reused while the window and the grid stay the same. */
+interface DecimationCache {
+  xs: Float64Array;
+  v0: number;
+  v1: number;
+  threshold: number;
+  method: DownsampleMethod;
+  width: number;
+  result: Uint32Array;
+}
+const decimations = new WeakMap<Float64Array, DecimationCache>();
+
+/**
+ * `decimate` with a per-column cache: frames that only move the value axes, fade a series
+ * or re-render (hover, tooltips) reuse the indices instead of scanning the window again.
+ * The cache is keyed by the column object, so new data (a new column) never sees stale
+ * indices, and the entry goes with the column.
+ */
+function decimated(
+  xs: Float64Array,
+  ys: Float64Array,
+  v0: number,
+  v1: number,
+  options: { threshold: number; method: DownsampleMethod; span?: number },
+): Uint32Array {
+  const width =
+    options.span === undefined ? Number.NaN : decimationWidth(options.span, options.threshold);
+  const c = decimations.get(ys);
+  if (
+    c &&
+    c.xs === xs &&
+    c.v0 === v0 &&
+    c.v1 === v1 &&
+    c.threshold === options.threshold &&
+    c.method === options.method &&
+    Object.is(c.width, width)
+  )
+    return c.result;
+  const result = decimate(xs, ys, v0, v1, options);
+  decimations.set(ys, {
+    xs,
+    v0,
+    v1,
+    threshold: options.threshold,
+    method: options.method,
+    width,
+    result,
+  });
+  return result;
+}
+
+/**
+ * Value extent of the x dimension (for zoom bounds).
+ *
+ * @internal
+ */
 export function xExtent(values: Float64Array): Extent {
   return extent(values);
 }

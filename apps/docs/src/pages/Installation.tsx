@@ -22,6 +22,9 @@ interface InstallationText {
   onNpm: string;
   install: string;
   peers: ReactNode;
+  upgrading: string;
+  upgradingLead: ReactNode;
+  upgradingItems: ReactNode[];
   entryPoints: string;
   importCol: string;
   contentsCol: string;
@@ -44,7 +47,7 @@ const TEXT: L<InstallationText> = {
     lead: 'One package, two peer dependencies, no CSS import required.',
     onNpmTitle: `On npm: ${VERSION}`,
     onNpm:
-      'Every package is published under the @startupjafari scope. Until 1.0 a minor version may change the API; the changelog lists every change.',
+      'Every package is published under the @startupjafari scope, all with the same version. From 1.0 a breaking change to the public API comes only with a new major version; the changelog lists every change.',
     install: 'Install',
     peers: (
       <>
@@ -52,6 +55,45 @@ const TEXT: L<InstallationText> = {
         no other runtime dependencies.
       </>
     ),
+    upgrading: 'Upgrading from 0.1',
+    upgradingLead: (
+      <>
+        Code that uses the charts, components and documented helpers keeps compiling and working
+        after the update. A few rarely used things changed, each listed in the changelog with its
+        migration. What you may notice:
+      </>
+    ),
+    upgradingItems: [
+      <>
+        <code>@startupjafari/charts/core</code> exports only the public math API. Engine internals
+        such as the chart models (<code>buildPieModel</code>, <code>buildCartesianModel</code>…) and
+        layout helpers moved to <code>@startupjafari/charts-core/internal</code>, which has no
+        stability promise and may change in any release.
+      </>,
+      <>
+        <code>DURATION</code>, <code>lightTheme</code> and <code>darkTheme</code> are read-only, and
+        the unused type <code>Orientation</code> is gone. <code>lightTheme</code> /{' '}
+        <code>darkTheme</code> (now <code>lightTokens</code> / <code>darkTokens</code>) and the{' '}
+        <code>texts</code> prop of the funnel and treemap are deprecated and keep working in 1.x.
+      </>,
+      <>
+        Cartesian charts (line, area, bar and their stacked, grouped and combo forms) animate the
+        view: drag and pinch follow the pointer, the value axis glides to the visible data, ticks
+        fade in and out, and a hidden series fades while its stack collapses. The{' '}
+        <code>animation</code> prop is unchanged; <code>animation={'{false}'}</code> still turns
+        animation off.
+      </>,
+      <>Scatter charts draw zoom and pan at once; points still morph when the data changes.</>,
+      <>
+        <code>ChartMessages</code> has two new strings, <code>drilldown</code> and{' '}
+        <code>drillLevel</code>. Overrides passed to <code>messages</code> are partial and need no
+        change; only an object typed as a complete <code>ChartMessages</code> (a locale of your own)
+        must add them.
+      </>,
+      <>
+        New: <Link to="/charts/drill-down">DrillDown</Link> connects any charts into a drill-down.
+      </>,
+    ],
     entryPoints: 'Entry points',
     importCol: 'Import',
     contentsCol: 'Contents',
@@ -63,7 +105,7 @@ const TEXT: L<InstallationText> = {
         </>
       ),
       '@startupjafari/charts/core':
-        'The framework-independent math core (scales, ticks, curves, models…).',
+        'The framework-independent math core (scales, ticks, curves, formatting, data utilities…).',
       '@startupjafari/charts/themes': 'Tokens, themes and the stylesheet generator.',
       '@startupjafari/charts/export':
         'SVG/PNG/WebP/CSV export — never in your main bundle unless imported.',
@@ -111,7 +153,7 @@ const TEXT: L<InstallationText> = {
     lead: 'Один пакет, две peer-зависимости, импортировать CSS не нужно.',
     onNpmTitle: `В npm: ${VERSION}`,
     onNpm:
-      'Все пакеты опубликованы в npm в области @startupjafari. До версии 1.0 минорная версия может менять API; все изменения перечислены в журнале изменений.',
+      'Все пакеты опубликованы в npm в области @startupjafari, с общей версией. Начиная с 1.0 несовместимые изменения публичного API выходят только в новой мажорной версии; все изменения перечислены в журнале изменений.',
     install: 'Установка',
     peers: (
       <>
@@ -119,6 +161,51 @@ const TEXT: L<InstallationText> = {
         зависимостей во время выполнения нет.
       </>
     ),
+    upgrading: 'Переход с 0.1',
+    upgradingLead: (
+      <>
+        Код, который использует диаграммы, компоненты и документированные функции, после обновления
+        продолжит компилироваться и работать. Изменилось несколько редко используемых вещей; каждая
+        описана в журнале изменений вместе с переходом. Что вы можете заметить:
+      </>
+    ),
+    upgradingItems: [
+      <>
+        <code>@startupjafari/charts/core</code> экспортирует только публичный математический API.
+        Внутренности движка — модели диаграмм (<code>buildPieModel</code>,{' '}
+        <code>buildCartesianModel</code>…) и функции компоновки — переехали в{' '}
+        <code>@startupjafari/charts-core/internal</code>: у него нет гарантий стабильности, он может
+        измениться в любом выпуске.
+      </>,
+      <>
+        <code>DURATION</code>, <code>lightTheme</code> и <code>darkTheme</code> доступны только для
+        чтения, неиспользуемый тип <code>Orientation</code> удалён. <code>lightTheme</code> /{' '}
+        <code>darkTheme</code> (теперь <code>lightTokens</code> / <code>darkTokens</code>) и проп{' '}
+        <code>texts</code> воронки и древовидной карты устарели и работают во всех версиях 1.x.
+      </>,
+      <>
+        Декартовы диаграммы (линейные, с областями, столбчатые и их накопительные, сгруппированные и
+        комбинированные варианты) анимируют область просмотра: перетаскивание и щипок следуют за
+        указателем, ось значений плавно подстраивается под видимые данные, деления появляются и
+        исчезают плавно, а скрытый ряд гаснет, пока его слой в стопке схлопывается. Проп{' '}
+        <code>animation</code> не изменился; <code>animation={'{false}'}</code> по-прежнему
+        отключает анимацию.
+      </>,
+      <>
+        Точечные диаграммы рисуют масштабирование и панорамирование сразу; при смене данных точки
+        по-прежнему плавно перетекают.
+      </>,
+      <>
+        В <code>ChartMessages</code> две новые строки: <code>drilldown</code> и{' '}
+        <code>drillLevel</code>. Переопределения в <code>messages</code> частичные, их менять не
+        нужно; добавить строки нужно только в объект, объявленный полным <code>ChartMessages</code>{' '}
+        (например, собственную локаль).
+      </>,
+      <>
+        Новое: <Link to="/charts/drill-down">DrillDown</Link> связывает любые диаграммы в
+        детализацию.
+      </>,
+    ],
     entryPoints: 'Точки входа',
     importCol: 'Импорт',
     contentsCol: 'Содержимое',
@@ -130,7 +217,7 @@ const TEXT: L<InstallationText> = {
         </>
       ),
       '@startupjafari/charts/core':
-        'Математическое ядро, не зависящее от фреймворка (шкалы, деления, кривые, модели…).',
+        'Математическое ядро, не зависящее от фреймворка (шкалы, деления, кривые, форматирование, работа с данными…).',
       '@startupjafari/charts/themes': 'Токены, темы и генератор таблицы стилей.',
       '@startupjafari/charts/export':
         'Экспорт в SVG/PNG/WebP/CSV — попадает в основной бандл, только если вы его импортируете.',
@@ -180,7 +267,7 @@ const TEXT: L<InstallationText> = {
     lead: 'Бір пакет, екі peer тәуелділік, CSS импорттау қажет емес.',
     onNpmTitle: `npm-де: ${VERSION}`,
     onNpm:
-      'Барлық пакет npm-де @startupjafari аясында жарияланған. 1.0 нұсқасына дейін кіші нұсқа API-ді өзгертуі мүмкін; барлық өзгеріс өзгерістер журналында көрсетілген.',
+      'Барлық пакет npm-де @startupjafari аясында бір нұсқамен жарияланған. 1.0 нұсқасынан бастап жария API-дегі үйлесімсіз өзгерістер тек жаңа негізгі (major) нұсқада шығады; барлық өзгеріс өзгерістер журналында көрсетілген.',
     install: 'Орнату',
     peers: (
       <>
@@ -188,6 +275,53 @@ const TEXT: L<InstallationText> = {
         тәуелділіктер. Орындалу кезінде басқа тәуелділіктер жоқ.
       </>
     ),
+    upgrading: '0.1 нұсқасынан көшу',
+    upgradingLead: (
+      <>
+        Диаграммаларды, компоненттерді және құжатталған функцияларды қолданатын код жаңартудан кейін
+        бұрынғыдай компиляцияланып, жұмыс істей береді. Сирек қолданылатын бірнеше нәрсе өзгерді;
+        әрқайсысы көшу жолымен бірге өзгерістер журналында сипатталған. Байқауыңыз мүмкін
+        өзгерістер:
+      </>
+    ),
+    upgradingItems: [
+      <>
+        <code>@startupjafari/charts/core</code> тек жария математикалық API-ді экспорттайды.
+        Қозғалтқыштың ішкі бөліктері — диаграмма модельдері (<code>buildPieModel</code>,{' '}
+        <code>buildCartesianModel</code>…) мен орналасу функциялары —{' '}
+        <code>@startupjafari/charts-core/internal</code> ішіне көшті: оның тұрақтылық кепілдігі жоқ,
+        ол кез келген шығарылымда өзгеруі мүмкін.
+      </>,
+      <>
+        <code>DURATION</code>, <code>lightTheme</code> және <code>darkTheme</code> енді тек оқуға
+        арналған, қолданылмайтын <code>Orientation</code> түрі жойылды. <code>lightTheme</code> /{' '}
+        <code>darkTheme</code> (енді <code>lightTokens</code> / <code>darkTokens</code>) және
+        воронка мен ағаш картасының <code>texts</code> пропы ескірді, бірақ 1.x нұсқаларында жұмыс
+        істей береді.
+      </>,
+      <>
+        Декарттық диаграммалар (сызықтық, аймақтық, бағаналы және олардың жинақталған,
+        топтастырылған және аралас түрлері) көріністі анимациялайды: сүйреу мен екі саусақпен
+        масштабтау меңзердің соңынан жүреді, мәндер осі көрінетін деректерге біртіндеп бейімделеді,
+        бөліктер біртіндеп пайда болып, жоғалады, ал жасырылған қатар оның жинақтағы қабаты
+        жиырылғанша біртіндеп өшеді. <code>animation</code> пропы өзгерген жоқ;{' '}
+        <code>animation={'{false}'}</code> бұрынғыдай анимацияны өшіреді.
+      </>,
+      <>
+        Нүктелік диаграммалар масштабтау мен жылжытуды бірден салады; деректер өзгергенде нүктелер
+        бұрынғыдай біркелкі ауысады.
+      </>,
+      <>
+        <code>ChartMessages</code> ішінде екі жаңа мәтін бар: <code>drilldown</code> және{' '}
+        <code>drillLevel</code>. <code>messages</code> арқылы берілетін өзгертулер ішінара, оларды
+        өзгерту қажет емес; бұл мәтіндерді тек толық <code>ChartMessages</code> ретінде сипатталған
+        объектіге (мысалы, өз локаліңізге) қосу керек.
+      </>,
+      <>
+        Жаңа: <Link to="/charts/drill-down">DrillDown</Link> кез келген диаграммаларды тереңдеп
+        қарауға біріктіреді.
+      </>,
+    ],
     entryPoints: 'Кіру нүктелері',
     importCol: 'Импорт',
     contentsCol: 'Мазмұны',
@@ -199,7 +333,7 @@ const TEXT: L<InstallationText> = {
         </>
       ),
       '@startupjafari/charts/core':
-        'Фреймворкке тәуелсіз математикалық ядро (шкалалар, бөліктер, қисықтар, модельдер…).',
+        'Фреймворкке тәуелсіз математикалық ядро (шкалалар, бөліктер, қисықтар, пішімдеу, деректермен жұмыс…).',
       '@startupjafari/charts/themes': 'Токендер, тақырыптар және стильдер кестесінің генераторы.',
       '@startupjafari/charts/export':
         'SVG/PNG/WebP/CSV экспорты — импорттамасаңыз, негізгі бандлға түспейді.',
@@ -265,6 +399,15 @@ export function Installation() {
           ]}
         />
         <p>{t.peers}</p>
+      </Section>
+
+      <Section id="upgrading" title={t.upgrading}>
+        <p>{t.upgradingLead}</p>
+        <ul>
+          {t.upgradingItems.map((item, i) => (
+            <li key={i}>{item}</li>
+          ))}
+        </ul>
       </Section>
 
       <Section id="entry-points" title={t.entryPoints}>

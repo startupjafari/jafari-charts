@@ -1,6 +1,4 @@
 import {
-  buildCartesianModel,
-  clampDomain,
   detectDimensionType,
   formatAuto,
   formatDate,
@@ -9,15 +7,10 @@ import {
   labelColumn,
   mapPositions,
   nearestIndex,
-  numericColumn,
   permute,
   sortIndices,
   SYMBOL_SHAPES,
-  timeColumn,
   type AxisValue,
-  type CartesianModel,
-  type CartesianSeriesSpec,
-  type CartesianSpec,
   type DimensionType,
   type LinearScale,
   type Mark,
@@ -25,8 +18,14 @@ import {
   type StackOffset,
   type SymbolShape,
 } from '@startupjafari/charts-core';
+import {
+  clampDomain,
+  type CartesianModel,
+  type CartesianSeriesSpec,
+  type CartesianSpec,
+} from '@startupjafari/charts-core/internal';
 import { seriesColor } from '@startupjafari/charts-themes';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { DataTable } from '../../components/ChartA11y';
 import { ChartAxis } from '../../components/ChartAxis';
 import { ChartCrosshair, ChartCursor } from '../../components/ChartCrosshair';
@@ -48,6 +47,7 @@ import type {
   ChartAdapter,
   SeriesInfo,
   TooltipData,
+  TooltipRow,
 } from '../../providers/ChartContext';
 import type {
   BarOptions,
@@ -59,6 +59,17 @@ import type {
   ZoomOptions,
 } from './types';
 import { resolveOption, valueAxisSpec } from '../../internal/options';
+import { createColumnReader } from './columns';
+import type { ValuePositions } from './motion';
+import { useAnimatedModel } from './useAnimatedModel';
+
+/** ChartView morphs marks only on entry: this chart animates its own parameters. */
+const OWN_MOTION = 'cartesian';
+
+const sameExtent = (
+  a: readonly [number, number] | null | undefined,
+  b: readonly [number, number] | null | undefined,
+) => a === b || (!!a && !!b && a[0] === b[0] && a[1] === b[1]);
 
 const DASHES = ['', '6 4', '2 3', '8 3 2 3', '1 3', '10 4'];
 
@@ -76,9 +87,12 @@ export interface CartesianPreset {
   defaultHeight?: number;
   /** Sparkline mode: no axes, grid, legend or table. */
   minimal?: boolean;
-  /** Extra marks/labels (waterfall connectors). */
-  extraMarks?: (model: CartesianModel) => Mark[];
-  /** Per-datum bar colours (waterfall). */
+  /**
+   * Extra marks drawn behind the series (waterfall connectors, candlestick volume); `index`
+   * maps a position to its index in `data`.
+   */
+  extraMarks?: (model: CartesianModel, index: (position: number) => number) => Mark[];
+  /** Per-datum bar colours of the first series (waterfall), in data order like the arrays below. */
   colors?: readonly (string | undefined)[];
   /** Explicit bar bases (waterfall). */
   base?: Float64Array;
@@ -86,6 +100,12 @@ export interface CartesianPreset {
   values?: Float64Array;
   /** Values shown in labels and tooltips for the first series (waterfall changes). */
   display?: Float64Array;
+  /** Whiskers of the first series (candlestick wicks). */
+  whiskers?: { low: Float64Array; high: Float64Array };
+  /** Tooltip rows (and data table columns) of a datum, replacing the series rows. */
+  rows?: (index: number) => TooltipRow[];
+  /** Header of the data table's first column (default: the "Category" message). */
+  categoryLabel?: string;
   /** Default for the `labels` bar option. */
   labels?: boolean;
   /** Default tooltip mode. */
@@ -141,6 +161,9 @@ function usePrepared<T extends object>(
   xOpts: XAxisOptions | null,
 ): Prepared {
   const { data, xKey, yKey } = props;
+  const incremental = props.incremental ?? false;
+  // Reads the columns; keeps them between renders for `incremental` appends.
+  const [reader] = useState(createColumnReader);
   const configSignature = props.series
     ? seriesSignature(props.series as unknown as SeriesConfig<object>[])
     : '';
@@ -172,16 +195,21 @@ function usePrepared<T extends object>(
       devWarn(`xKey "${xKey}" does not exist on the first datum.`);
     }
     const type = forcedType ?? detectDimensionType(data, xKey);
-    let values =
-      type === 'time'
-        ? timeColumn(data, xKey)
-        : type === 'number'
-          ? numericColumn(data, xKey)
-          : new Float64Array(0);
+    const keys = configs.map((c) => String(c.key));
+    const read = reader(
+      data,
+      `${type}\u0002${xKey}\u0002${signature}`,
+      type === 'category' ? null : xKey,
+      type,
+      keys,
+      incremental,
+    );
+    const appendable = read.appendable;
+    let values = read.values;
+    let columns = read.columns;
     let labels = type === 'category' ? labelColumn(data, xKey) : [];
-    let columns = configs.map((c) => numericColumn(data, c.key as never));
     let order: Uint32Array | null = null;
-    if (type !== 'category' && !isSortedAscending(values)) {
+    if (type !== 'category' && !appendable && !isSortedAscending(values)) {
       order = sortIndices(values);
       values = permute(values, order);
       columns = columns.map((c) => permute(c, order as Uint32Array));
@@ -204,7 +232,7 @@ function usePrepared<T extends object>(
     };
     return { type, values, labels, order, raw, columns, configs };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, xKey, signature, forcedType, utc]);
+  }, [data, xKey, signature, forcedType, utc, incremental]);
 }
 
 type DatumColors = readonly ((string | undefined)[] | undefined)[] | null;
@@ -241,8 +269,19 @@ function useResolvedSeries(
   hidden: ReadonlySet<string>,
   datumColors: DatumColors,
 ) {
-  const { configs, columns } = prepared;
+  const { configs, columns, order } = prepared;
   return useMemo(() => {
+    // Preset arrays are in data order; positions are sorted by x.
+    const sorted = (a: Float64Array | undefined) => (a && order ? permute(a, order) : a);
+    const presetColors =
+      preset.colors && order ? Array.from(order, (k) => preset.colors?.[k]) : preset.colors;
+    const values = sorted(preset.values);
+    const presetBase = sorted(preset.base);
+    const display = sorted(preset.display);
+    const whiskers = preset.whiskers && {
+      low: sorted(preset.whiskers.low) as Float64Array,
+      high: sorted(preset.whiskers.high) as Float64Array,
+    };
     const specs: CartesianSeriesSpec[] = configs.map((c, i) => {
       const type = c.type ?? preset.type;
       const color = c.color ?? seriesColor(i);
@@ -259,7 +298,7 @@ function useResolvedSeries(
         label: c.label ?? String(c.key),
         color,
         type,
-        values: (i === 0 && preset.values ? preset.values : columns[i]) as Float64Array,
+        values: (i === 0 && values ? values : columns[i]) as Float64Array,
         visible: !hidden.has(String(c.key)),
         symbol,
         curve: c.curve ?? props.curve ?? 'monotone',
@@ -271,10 +310,11 @@ function useResolvedSeries(
       if (c.stackId) spec.stack = c.stackId;
       else if (preset.stack) spec.stack = 'stack';
       // Waterfall colours its own bars.
-      const colors = preset.colors && i === 0 ? preset.colors : datumColors?.[i];
+      const colors = presetColors && i === 0 ? presetColors : datumColors?.[i];
       if (colors) spec.colors = colors;
-      if (preset.base && i === 0) spec.base = preset.base;
-      if (preset.display && i === 0) spec.display = preset.display;
+      if (presetBase && i === 0) spec.base = presetBase;
+      if (display && i === 0) spec.display = display;
+      if (whiskers && i === 0) spec.whiskers = whiskers;
       return spec;
     });
     const info: SeriesInfo[] = specs.map((s) => ({
@@ -287,7 +327,17 @@ function useResolvedSeries(
       visible: s.visible !== false,
     }));
     return { specs, info };
-  }, [configs, columns, hidden, preset, props.curve, props.dots, props.differentiate, datumColors]);
+  }, [
+    configs,
+    columns,
+    order,
+    hidden,
+    preset,
+    props.curve,
+    props.dots,
+    props.differentiate,
+    datumColors,
+  ]);
 }
 
 /**
@@ -353,6 +403,18 @@ export function CartesianChart<T extends object>({
     null,
     props.onXDomainChange,
   );
+  // A domain set by a drag, pinch or trackpad follows the hand: it is drawn at once.
+  const instantX = useRef<{
+    domain: readonly [number, number] | null;
+    bounds: readonly [number, number] | null;
+  } | null>(null);
+  const setX = useCallback(
+    (d: [number, number] | null, instant?: boolean) => {
+      instantX.current = instant ? { domain: d, bounds } : null;
+      setXDomain(d);
+    },
+    [setXDomain, bounds],
+  );
   const limits = useMemo(
     () =>
       bounds ? { bounds, minSpan: (bounds[1] - bounds[0]) * (zoomOpts?.minSpan ?? 0.01) } : null,
@@ -383,7 +445,7 @@ export function CartesianChart<T extends object>({
   const y2KeyDeps = JSON.stringify(y2Opts);
   const domainLo = domain?.[0];
   const domainHi = domain?.[1];
-  const model = useMemo(() => {
+  const baseSpec = useMemo(() => {
     const spec: CartesianSpec = {
       width: root.width,
       height: root.height,
@@ -427,7 +489,7 @@ export function CartesianChart<T extends object>({
       ...(minimal ? { padding: { top: 4, right: 4, bottom: 4, left: 4 } } : {}),
     };
     if (preset.type === 'bar' && prepared.type === 'time') spec.x.band = true;
-    return buildCartesianModel(spec);
+    return spec;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     root.width,
@@ -456,41 +518,65 @@ export function CartesianChart<T extends object>({
     xOpts?.maxLines,
   ]);
 
-  const adapter = useCartesianAdapter(
-    model,
+  // The view's parameters animate; the marks are laid out again at every frame.
+  const positions = useMemo<ValuePositions>(
+    () =>
+      prepared.type === 'category'
+        ? { kind: 'category', labels: prepared.labels }
+        : { kind: 'continuous', values: prepared.values },
+    [prepared],
+  );
+  const pending = instantX.current;
+  const { model, frame } = useAnimatedModel({
+    root,
+    spec: baseSpec,
+    positions,
+    x: bounds && bounds[1] > bounds[0] ? (domain ?? bounds) : null,
+    xInstant:
+      pending !== null && sameExtent(pending.domain, xDomain) && sameExtent(pending.bounds, bounds),
+  });
+
+  const mode = tooltipOpts?.mode ?? preset.tooltipMode ?? 'shared';
+  const tooltip = useCartesianTooltip(
     prepared,
     specs,
     root,
     props as unknown as InternalCartesianProps<object>,
     preset,
-    tooltipOpts?.mode ?? preset.tooltipMode ?? 'shared',
+    mode,
   );
-  const frame = model.frame;
+  const adapter = useCartesianAdapter(model, prepared, specs, tooltip, preset, mode);
   const horizontal = model.orientation === 'horizontal';
   const valueScale = (horizontal ? frame.x : frame.y) as LinearScale;
   const showZero =
     valueScale.kind === 'linear' && valueScale.domain[0] < 0 && valueScale.domain[1] > 0;
   const zero = showZero ? valueScale.map(0) : null;
 
+  // From the settled data only: the table does not change while the view animates.
   const table = useMemo<DataTable | undefined>(() => {
     const limit = typeof props.accessibilityTable === 'number' ? props.accessibilityTable : 60;
     if (
       minimal ||
       props.accessibilityTable === false ||
-      (model.length > limit && props.accessibilityTable !== true)
+      (count > limit && props.accessibilityTable !== true)
     )
       return undefined;
     const rows: string[][] = [];
-    for (let p = 0; p < Math.min(model.length, limit); p++) {
-      const title = adapter.tooltip({ position: p, series: -1, x: 0, y: 0 });
-      if (title)
+    let columns = specs.map((s) => s.label);
+    for (let p = 0; p < Math.min(count, limit); p++) {
+      const title = tooltip.data({ position: p, series: -1, x: 0, y: 0 });
+      if (!title) continue;
+      if (preset.rows) {
+        if (p === 0) columns = title.rows.map((r) => r.label);
+        rows.push([title.title, ...title.rows.map((r) => r.value)]);
+      } else
         rows.push([
           title.title,
           ...specs.map((s) => title.rows.find((r) => r.key === s.id)?.value ?? '—'),
         ]);
     }
-    return { columns: [root.messages.category, ...specs.map((s) => s.label)], rows };
-  }, [adapter, model.length, minimal, props.accessibilityTable, specs, root.messages.category]);
+    return { columns: [preset.categoryLabel ?? root.messages.category, ...columns], rows };
+  }, [tooltip, count, minimal, props.accessibilityTable, specs, preset, root.messages.category]);
 
   // Zoom & brush: a continuous x domain, or a window of categories (in category units:
   // band i spans [i, i + 1]; fractional zoom steps accumulate between whole categories).
@@ -498,8 +584,7 @@ export function CartesianChart<T extends object>({
     window: readonly [number, number] | null;
     domain: [number, number];
   } | null>(null);
-  const title = (p: number) =>
-    adapter.tooltip({ position: p, series: -1, x: 0, y: 0 })?.title ?? '';
+  const title = tooltip.title;
   const brushAxis = continuous || banded ? (horizontal ? 'y' : 'x') : null;
   let axes: ZoomAxis[] = [];
   if (continuous && limits) {
@@ -511,7 +596,7 @@ export function CartesianChart<T extends object>({
         minSpan: limits.minSpan,
         domain,
         pixels: [plotX.x, plotX.x + plotX.width],
-        set: setXDomain,
+        set: setX,
       },
     ];
   } else if (banded && count > 1) {
@@ -656,6 +741,7 @@ export function CartesianChart<T extends object>({
       }}
       {...(gestures.handlers ? { surfaceHandlers: gestures.handlers } : {})}
       legendForSingle={Boolean(props.legend)}
+      morphKey={OWN_MOTION}
       {...(props.syncId ? { syncId: props.syncId } : {})}
       {...(props.highlightedSeries !== undefined
         ? { highlightedSeries: props.highlightedSeries }
@@ -719,17 +805,25 @@ export function CartesianChart<T extends object>({
   );
 }
 
-function useCartesianAdapter(
-  model: CartesianModel,
+interface CartesianTooltip {
+  /** Tooltip rows of a position (the settled values: they never animate). */
+  data(active: ActiveItem): TooltipData | null;
+  /** Formatted x of a position. */
+  title(position: number): string;
+}
+
+/** Tooltip texts from the settled data; stable while the view animates. */
+function useCartesianTooltip(
   prepared: Prepared,
   specs: CartesianSeriesSpec[],
   root: ChartRoot,
   props: InternalCartesianProps<object>,
   preset: CartesianPreset,
   mode: 'shared' | 'item',
-): ChartAdapter {
+): CartesianTooltip {
   const { valueFormatter, xFormatter } = props;
-  return useMemo<ChartAdapter>(() => {
+  return useMemo<CartesianTooltip>(() => {
+    const count = Math.max(prepared.values.length, prepared.labels.length);
     const visible = specs.map((s, i) => (s.visible !== false ? i : -1)).filter((i) => i >= 0);
     const dateFmt =
       prepared.type === 'time'
@@ -753,28 +847,27 @@ function useCartesianAdapter(
       if (prepared.type === 'number') return formatAuto(prepared.values[p] as number, root.locale);
       return prepared.labels[p] ?? '';
     };
-    const anchor = (p: number, si: number): ActiveItem => {
-      const along = model.position(p);
-      let y = model.frame.plot.y + model.frame.plot.height / 2;
-      let x = along;
-      const pts = (si >= 0 ? [si] : visible)
-        .map((i) => model.point(i, p))
-        .filter((q): q is { x: number; y: number } => q !== null);
-      if (pts.length) {
-        if (model.orientation === 'horizontal') {
-          x = Math.max(...pts.map((q) => q.x));
-          y = along;
-        } else y = Math.min(...pts.map((q) => q.y));
-      } else if (model.orientation === 'horizontal') {
-        x = model.frame.plot.x + model.frame.plot.width / 2;
-        y = along;
-      }
-      return { position: p, series: si, x, y };
-    };
     const expand = preset.stackOffset === 'expand';
-    const tooltip = (a: ActiveItem): TooltipData | null => {
+    const totalFooter = (p: number) => {
+      let total = 0;
+      let any = false;
+      for (const i of visible) {
+        const v = specs[i]?.values[p] as number;
+        if (Number.isFinite(v)) {
+          total += v;
+          any = true;
+        }
+      }
+      return any ? `${root.messages.total}: ${fmtValue(total, visible[0] ?? 0)}` : undefined;
+    };
+    const data = (a: ActiveItem): TooltipData | null => {
       const p = a.position;
-      if (p < 0 || p >= model.length) return null;
+      if (p < 0 || p >= count) return null;
+      if (preset.rows) {
+        const footer = preset.footer?.(p);
+        const rows = preset.rows(prepared.order ? (prepared.order[p] as number) : p);
+        return { title: title(p), rows, ...(footer ? { footer } : {}) };
+      }
       const rows = visible
         .filter((i) => a.series < 0 || mode === 'shared' || i === a.series)
         .map((i) => {
@@ -804,17 +897,47 @@ function useCartesianAdapter(
         preset.footer?.(p) ?? (preset.stack && visible.length > 1 ? totalFooter(p) : undefined);
       return { title: title(p), rows, ...(footer ? { footer } : {}) };
     };
-    const totalFooter = (p: number) => {
-      let total = 0;
-      let any = false;
-      for (const i of visible) {
-        const v = specs[i]?.values[p] as number;
-        if (Number.isFinite(v)) {
-          total += v;
-          any = true;
-        }
+    return { data, title };
+  }, [
+    prepared,
+    specs,
+    root.locale,
+    root.messages,
+    valueFormatter,
+    xFormatter,
+    preset,
+    mode,
+    props.xAxis,
+  ]);
+}
+
+function useCartesianAdapter(
+  model: CartesianModel,
+  prepared: Prepared,
+  specs: CartesianSeriesSpec[],
+  tooltip: CartesianTooltip,
+  preset: CartesianPreset,
+  mode: 'shared' | 'item',
+): ChartAdapter {
+  return useMemo<ChartAdapter>(() => {
+    const visible = specs.map((s, i) => (s.visible !== false ? i : -1)).filter((i) => i >= 0);
+    const anchor = (p: number, si: number): ActiveItem => {
+      const along = model.position(p);
+      let y = model.frame.plot.y + model.frame.plot.height / 2;
+      let x = along;
+      const pts = (si >= 0 ? [si] : visible)
+        .map((i) => model.point(i, p))
+        .filter((q): q is { x: number; y: number } => q !== null);
+      if (pts.length) {
+        if (model.orientation === 'horizontal') {
+          x = Math.max(...pts.map((q) => q.x));
+          y = along;
+        } else y = Math.min(...pts.map((q) => q.y));
+      } else if (model.orientation === 'horizontal') {
+        x = model.frame.plot.x + model.frame.plot.width / 2;
+        y = along;
       }
-      return any ? `${root.messages.total}: ${fmtValue(total, visible[0] ?? 0)}` : undefined;
+      return { position: p, series: si, x, y };
     };
     const activeMarks = (a: ActiveItem): Mark[] => {
       const out: Mark[] = [];
@@ -868,12 +991,19 @@ function useCartesianAdapter(
       }
     };
     return {
-      marks: preset.extraMarks ? [...preset.extraMarks(model), ...model.marks] : model.marks,
+      marks: preset.extraMarks
+        ? [
+            ...preset.extraMarks(model, (p) =>
+              prepared.order ? (prepared.order[p] as number) : p,
+            ),
+            ...model.marks,
+          ]
+        : model.marks,
       hitTest: (x, y) => {
         const h = model.hitTest(x, y, mode);
         return h ? anchor(h.position, h.series) : null;
       },
-      tooltip,
+      tooltip: tooltip.data,
       activeMarks,
       move,
       itemAt: (p, si = -1) => (p >= 0 && p < model.length ? anchor(p, si) : null),
@@ -895,18 +1025,7 @@ function useCartesianAdapter(
         return p >= model.visible[0] && p <= model.visible[1] ? anchor(p, -1) : null;
       },
     };
-  }, [
-    model,
-    prepared,
-    specs,
-    root.locale,
-    root.messages,
-    valueFormatter,
-    xFormatter,
-    preset,
-    mode,
-    props.xAxis,
-  ]);
+  }, [model, prepared, specs, tooltip, preset, mode]);
 }
 
 /**

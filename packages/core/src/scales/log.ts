@@ -1,14 +1,20 @@
 import type { Extent } from '../types';
 
+/** Options of `createLogScale`. */
 export interface LogScaleOptions {
+  /** Data interval, strictly positive or strictly negative. */
   domain: Extent;
+  /** Pixel interval. */
   range: Extent;
+  /** Logarithm base (default 10). */
   base?: number;
   /** Expand the domain to whole powers of the base. */
   nice?: boolean;
+  /** Clamp mapped values to the range. */
   clamp?: boolean;
 }
 
+/** A logarithmic mapping from data values to pixels. */
 export interface LogScale {
   readonly kind: 'log';
   readonly domain: Extent;
@@ -16,7 +22,9 @@ export interface LogScale {
   readonly base: number;
   /** Returns NaN for values that cannot be shown on this scale (zero / opposite sign). */
   map(value: number): number;
+  /** Value at a pixel position. */
   invert(pixel: number): number;
+  /** Tick values: powers of the base, with intermediate steps when there is room. */
   ticks(count?: number): number[];
 }
 

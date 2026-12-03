@@ -1,6 +1,9 @@
 // Performance benchmarks for Jafari Charts (Chromium, production build).
 // Usage: pnpm bench [--quick]
 // Results: benchmarks/results/latest.json and benchmarks/results/REPORT.md
+// Partial runs (written to results/partial.json, the report is left alone):
+//   --sections=scaling,multi,scenarios  --charts=line,area  --sizes=100000,1000000
+// BENCH_PORT selects the preview port (default 5175).
 /* global window */
 import { chromium } from '@playwright/test';
 import { execSync, spawn } from 'node:child_process';
@@ -10,7 +13,17 @@ import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const quick = process.argv.includes('--quick');
-const PORT = 5175;
+const flag = (name) =>
+  process.argv
+    .find((a) => a.startsWith(`--${name}=`))
+    ?.slice(name.length + 3)
+    .split(',');
+const onlySections = flag('sections');
+const onlyCharts = flag('charts');
+const onlySizes = flag('sizes')?.map(Number);
+const partial = Boolean(onlySections || onlyCharts || onlySizes);
+const section = (name) => !onlySections || onlySections.includes(name);
+const PORT = Number(process.env.BENCH_PORT ?? 5175);
 const URL = `http://localhost:${PORT}`;
 
 function writeReport(results) {
@@ -129,13 +142,16 @@ const results = {
 };
 
 // 1. Single-chart scaling: mount, update, hover latency, DOM size, heap.
-const sizes = quick ? [365, 10_000, 100_000] : [30, 90, 365, 1_000, 10_000, 100_000, 1_000_000];
-for (const chart of ['line', 'area', 'bar', 'scatter']) {
+const sizes =
+  onlySizes ?? (quick ? [365, 10_000, 100_000] : [30, 90, 365, 1_000, 10_000, 100_000, 1_000_000]);
+for (const chart of section('scaling') ? (onlyCharts ?? ['line', 'area', 'bar', 'scatter']) : []) {
   for (const points of sizes) {
     if (chart === 'bar' && points > 10_000) continue; // one band per datum; beyond this bars are sub-pixel
     if (chart === 'scatter' && points > 100_000) continue;
-    for (const renderer of ['svg', 'canvas']) {
+    // WebGL from 10 000 points: below that it is never chosen by renderer="auto".
+    for (const renderer of ['svg', 'canvas', 'webgl']) {
       if (renderer === 'canvas' && points < 1_000) continue;
+      if (renderer === 'webgl' && points < 10_000) continue;
       const mounts = [];
       let page;
       for (let rep = 0; rep < (points >= 1e6 ? 1 : 3); rep++) {
@@ -144,9 +160,11 @@ for (const chart of ['line', 'area', 'bar', 'scatter']) {
         mounts.push(await call(page, 'mount'));
       }
       await longTasks(page);
+      await call(page, 'renders');
       const updates = [];
       for (let k = 0; k < (points >= 1e6 ? 2 : 5); k++)
         updates.push(await call(page, 'update', k + 2));
+      const updateRenders = await call(page, 'renders');
       const hover = await call(page, 'hover', 40);
       const lt = await longTasks(page);
       const row = {
@@ -155,6 +173,7 @@ for (const chart of ['line', 'area', 'bar', 'scatter']) {
         points,
         mountMs: round(median(mounts)),
         updateMs: round(median(updates)),
+        updateRenderMs: round(median(updateRenders)),
         hoverP50Ms: round(pct(hover, 0.5)),
         hoverP95Ms: round(pct(hover, 0.95)),
         longTasksDuringHover: lt.length,
@@ -169,7 +188,7 @@ for (const chart of ['line', 'area', 'bar', 'scatter']) {
 }
 
 // 2. Many charts on one page (365 points each).
-for (const charts of quick ? [10, 50] : [1, 10, 20, 50]) {
+for (const charts of section('multi') ? (quick ? [10, 50] : [1, 10, 20, 50]) : []) {
   const page = await open(`chart=line&points=365&charts=${charts}`);
   const mountMs = await call(page, 'mount');
   await longTasks(page);
@@ -196,7 +215,7 @@ for (const charts of quick ? [10, 50] : [1, 10, 20, 50]) {
 }
 
 // 3. Streaming updates (sliding window of 1 000 points, 60 ticks).
-{
+if (section('scenarios')) {
   const page = await open('chart=line&points=1000');
   await call(page, 'mount');
   const ticks = [];
@@ -209,8 +228,57 @@ for (const charts of quick ? [10, 50] : [1, 10, 20, 50]) {
   await page.close();
 }
 
+// 3b. Large data: live appends (100 rows at a time) and a zoomed window panned across the
+// data (one x domain per frame, animations off), per size.
+for (const points of section('scenarios') ? (quick ? [100_000] : [100_000, 1_000_000]) : []) {
+  for (const chart of ['line', 'area']) {
+    const page = await open(`chart=${chart}&points=${points}`);
+    await call(page, 'mount');
+    await call(page, 'renders');
+    const appends = [];
+    for (let k = 0; k < (quick ? 5 : 10); k++) appends.push(await call(page, 'append', 100));
+    const appendRenders = await call(page, 'renders');
+    const pan = await call(page, 'pan', 0.1, quick ? 15 : 30);
+    const panRenders = await call(page, 'renders');
+    const lt = await longTasks(page);
+    const row = {
+      name: `${chart} ${points.toLocaleString('en')}: append 100 / pan a 10% window`,
+      p50Ms: round(pct(appends, 0.5)),
+      p95Ms: round(pct(appends, 0.95)),
+      renderP50Ms: round(pct(appendRenders, 0.5)),
+      panP50Ms: round(pct(pan, 0.5)),
+      panP95Ms: round(pct(pan, 0.95)),
+      panRenderP50Ms: round(pct(panRenders, 0.5)),
+      longTasks: lt.length,
+      heapMB: round(await heapMB(page)),
+    };
+    results.scenarios.push(row);
+    console.log(JSON.stringify(row));
+    await page.close();
+  }
+  // The same appends with `incremental` (only the new rows are read).
+  const page = await open(`chart=line&points=${points}&incremental=1`);
+  await call(page, 'mount');
+  await call(page, 'renders');
+  const appends = [];
+  for (let k = 0; k < (quick ? 5 : 10); k++) appends.push(await call(page, 'append', 100));
+  const appendRenders = await call(page, 'renders');
+  const lt = await longTasks(page);
+  const row = {
+    name: `line ${points.toLocaleString('en')}: append 100, incremental`,
+    p50Ms: round(pct(appends, 0.5)),
+    p95Ms: round(pct(appends, 0.95)),
+    renderP50Ms: round(pct(appendRenders, 0.5)),
+    longTasks: lt.length,
+    heapMB: round(await heapMB(page)),
+  };
+  results.scenarios.push(row);
+  console.log(JSON.stringify(row));
+  await page.close();
+}
+
 // 4. Leak check: mount/unmount 10 charts repeatedly; heap and DOM must return to baseline.
-{
+if (section('scenarios')) {
   const page = await open('chart=line&points=365&charts=10');
   await call(page, 'mount');
   await call(page, 'unmount');
@@ -235,10 +303,17 @@ for (const charts of quick ? [10, 50] : [1, 10, 20, 50]) {
 await browser.close();
 stopServer();
 
-writeFileSync(
-  join(root, 'benchmarks', 'results', 'latest.json'),
-  `${JSON.stringify(results, null, 2)}\n`,
-);
-writeReport(results);
+if (partial) {
+  writeFileSync(
+    join(root, 'benchmarks', 'results', 'partial.json'),
+    `${JSON.stringify(results, null, 2)}\n`,
+  );
+} else {
+  writeFileSync(
+    join(root, 'benchmarks', 'results', 'latest.json'),
+    `${JSON.stringify(results, null, 2)}\n`,
+  );
+  writeReport(results);
+}
 
 process.exit(0);

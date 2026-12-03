@@ -2,15 +2,18 @@ import type { Extent } from '../types';
 import { formatDate } from '../formatting/date';
 import { linearTicks, tickStep } from './ticks';
 
+/** Calendar unit of a time interval. */
 export type TimeUnit =
   'millisecond' | 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year';
 
+/** A tick interval: `step` units (e.g. 3 months). */
 export interface TimeInterval {
   unit: TimeUnit;
   step: number;
 }
 
-export const DURATION: Record<TimeUnit, number> = {
+/** Approximate length of each unit, ms (months as 30 days, years as 365). */
+export const DURATION: Readonly<Record<TimeUnit, number>> = {
   millisecond: 1,
   second: 1e3,
   minute: 6e4,
@@ -42,6 +45,7 @@ const CANDIDATES: readonly TimeInterval[] = [
   { unit: 'year', step: 1 },
 ];
 
+/** Calendar options shared by the time helpers. */
 export interface TimeOptions {
   /** Use UTC instead of local time for tick alignment and labels. */
   utc?: boolean;
@@ -253,27 +257,38 @@ export function timeTickFormat(
   };
 }
 
+/** Options of `createTimeScale`. */
 export interface TimeScaleOptions extends TimeOptions {
   /** Domain as timestamps (ms) or Dates. */
   domain: readonly [number | Date, number | Date];
+  /** Pixel interval. */
   range: Extent;
   /** Snap the domain to the enclosing tick interval. */
   nice?: boolean | number;
+  /** Clamp mapped values to the range. */
   clamp?: boolean;
 }
 
+/** A mapping from times (ms) to pixels with calendar-aligned ticks. */
 export interface TimeScale {
   readonly kind: 'time';
+  /** Domain as timestamps (ms). */
   readonly domain: Extent;
   readonly range: Extent;
   readonly utc: boolean;
+  /** Pixel position of a time. */
   map(value: number | Date): number;
+  /** Time (ms) at a pixel position. */
   invert(pixel: number): number;
+  /** Tick times aligned to calendar units (about `count`). */
   ticks(count?: number): number[];
+  /** Interval the ticks for `count` use. */
   tickInterval(count?: number): TimeInterval;
+  /** Formatter for the ticks for `count`, in `locale`. */
   tickFormat(count?: number, locale?: string): (time: number) => string;
 }
 
+/** Creates a time scale (local time unless `utc`). */
 export function createTimeScale(options: TimeScaleOptions): TimeScale {
   const toMs = (v: number | Date) => (typeof v === 'number' ? v : v.getTime());
   let d0 = toMs(options.domain[0]);

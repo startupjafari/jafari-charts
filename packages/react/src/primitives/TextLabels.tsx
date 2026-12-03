@@ -3,7 +3,12 @@ import { memo } from 'react';
 
 const BASELINE = { auto: undefined, middle: 'central', hanging: 'hanging' } as const;
 
-/** Text labels (value labels, centre labels). Text never wears the series colour. */
+/**
+ * Text labels (value labels, centre labels). Text never wears the series colour.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
+ */
 export const TextLabels = memo(function TextLabels({ labels }: { labels: readonly TextMark[] }) {
   if (!labels.length) return null;
   return (

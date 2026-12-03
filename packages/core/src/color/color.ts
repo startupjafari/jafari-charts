@@ -1,3 +1,4 @@
+/** A colour as channels: r, g, b 0–255 and alpha 0–1. */
 export interface RGBA {
   /** 0–255 */
   r: number;
@@ -57,6 +58,7 @@ const hex2 = (v: number) =>
     .toString(16)
     .padStart(2, '0');
 
+/** `#rrggbb` (or `#rrggbbaa` when translucent). */
 export function formatColor(c: RGBA): string {
   const base = `#${hex2(c.r)}${hex2(c.g)}${hex2(c.b)}`;
   return c.a >= 1 ? base : `${base}${hex2(c.a * 255)}`;
@@ -117,6 +119,7 @@ export function sampleRamp(stops: readonly string[], t: number): string {
   return mixColors(stops[i] as string, stops[i + 1] as string, x - i);
 }
 
+/** WCAG relative luminance (0 black – 1 white) of an opaque colour. */
 export function relativeLuminance(c: RGBA): number {
   return 0.2126 * toLinear(c.r) + 0.7152 * toLinear(c.g) + 0.0722 * toLinear(c.b);
 }
@@ -136,6 +139,7 @@ export function readableTextColor(background: string, light = '#ffffff', dark = 
   return contrastRatio(background, light) >= contrastRatio(background, dark) ? light : dark;
 }
 
+/** The colour with another alpha (0–1); colours that cannot be parsed are returned as is. */
 export function withAlpha(color: string, alpha: number): string {
   const c = parseColor(color);
   if (!c) return color;

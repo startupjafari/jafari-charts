@@ -1,4 +1,4 @@
-import { buildRadarModel } from '@startupjafari/charts-core';
+import { buildRadarModel } from '@startupjafari/charts-core/internal';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { RadarChart } from './RadarChart';

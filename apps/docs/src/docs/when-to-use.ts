@@ -471,4 +471,240 @@ export const WHEN_TO_USE: Record<string, L<UseGuide>> = {
       instead: 'Әр қатардың өз трендін салыстыру үшін `LineChart` пайдаланыңыз.',
     },
   },
+  'drill-down': {
+    en: {
+      good: [
+        'Hierarchies: organisation → unit → team, region → city → store',
+        'Overview first, details on demand',
+        'Each level reads best as a different chart',
+      ],
+      instead:
+        'To see all levels at once use `TreemapChart`; for two levels side by side use `StackedBarChart`.',
+    },
+    ru: {
+      good: [
+        'Иерархии: организация → подразделение → команда, регион → город → магазин',
+        'Сначала общая картина, подробности — по запросу',
+        'Каждый уровень лучше читается своей диаграммой',
+      ],
+      instead:
+        'Чтобы видеть все уровни сразу, подойдёт `TreemapChart`; для двух уровней рядом — `StackedBarChart`.',
+    },
+    kk: {
+      good: [
+        'Иерархиялар: ұйым → бөлім → команда, өңір → қала → дүкен',
+        'Алдымен жалпы көрініс, толығырақ — сұраныс бойынша',
+        'Әр деңгей өз диаграммасымен жақсырақ оқылады',
+      ],
+      instead:
+        'Барлық деңгейді бірден көру үшін `TreemapChart`, екі деңгейді қатар көру үшін `StackedBarChart` таңдаңыз.',
+    },
+  },
+  'histogram-chart': {
+    en: {
+      good: [
+        'The shape of a distribution: scores, durations, prices, ages',
+        'Hundreds or thousands of raw values (binning is automatic)',
+        'Comparing two distributions on the same bins',
+      ],
+      instead:
+        'For values that are already counted per category use `BarChart`; for two measures per item use `ScatterChart`.',
+    },
+    ru: {
+      good: [
+        'Форма распределения: оценки, длительности, цены, возрасты',
+        'Сотни и тысячи исходных значений (интервалы подбираются автоматически)',
+        'Сравнение двух распределений на одних и тех же интервалах',
+      ],
+      instead:
+        'Для значений, уже посчитанных по категориям, используйте `BarChart`; для двух показателей на элемент — `ScatterChart`.',
+    },
+    kk: {
+      good: [
+        'Таралу пішіні: бағалар, ұзақтықтар, бағалар, жастар',
+        'Жүздеген және мыңдаған бастапқы мән (аралықтар автоматты түрде таңдалады)',
+        'Бір аралықтардағы екі таралуды салыстыру',
+      ],
+      instead:
+        'Санаттар бойынша есептелген мәндер үшін `BarChart`, бір элементтің екі көрсеткіші үшін `ScatterChart` қолданыңыз.',
+    },
+  },
+  'candlestick-chart': {
+    en: {
+      good: [
+        'Prices per period: open, high, low and close',
+        'Volatility and direction of each day at a glance',
+        'Trading days with weekend gaps closed (dates are bands)',
+      ],
+      instead: 'For a single price series over time use `LineChart` or `AreaChart`.',
+    },
+    ru: {
+      good: [
+        'Цены за период: открытие, максимум, минимум и закрытие',
+        'Волатильность и направление каждого дня с первого взгляда',
+        'Торговые дни без пропусков на выходные (даты — это полосы)',
+      ],
+      instead: 'Для одного ряда цен во времени подойдут `LineChart` или `AreaChart`.',
+    },
+    kk: {
+      good: [
+        'Кезең бойынша бағалар: ашылу, ең жоғары, ең төмен және жабылу',
+        'Әр күннің құбылмалылығы мен бағыты бір қарағанда',
+        'Демалыс күндеріне бос орын қалдырмайтын сауда күндері (күндер — жолақтар)',
+      ],
+      instead: 'Уақыт бойынша бір баға қатары үшін `LineChart` немесе `AreaChart` таңдаңыз.',
+    },
+  },
+  'timeline-chart': {
+    en: {
+      good: [
+        'Project plans with progress and dependencies (`GanttChart`)',
+        'Schedules and bookings in lanes: rooms, people, machines',
+        'Events with a duration, and milestones',
+      ],
+      instead:
+        'For counts per day use `CalendarHeatmap`; for a value changing over time use `LineChart`.',
+    },
+    ru: {
+      good: [
+        'Планы проектов с прогрессом и зависимостями (`GanttChart`)',
+        'Расписания и бронирования по дорожкам: аудитории, люди, оборудование',
+        'События с длительностью и вехи',
+      ],
+      instead:
+        'Для количеств по дням используйте `CalendarHeatmap`; для значения, меняющегося во времени, — `LineChart`.',
+    },
+    kk: {
+      good: [
+        'Орындалуы мен тәуелділіктері бар жоба жоспарлары (`GanttChart`)',
+        'Жолақтар бойынша кестелер мен броньдар: аудиториялар, адамдар, жабдық',
+        'Ұзақтығы бар оқиғалар және кезеңдік белгілер',
+      ],
+      instead:
+        'Күндер бойынша сандар үшін `CalendarHeatmap`, уақыт бойынша өзгеретін мән үшін `LineChart` қолданыңыз.',
+    },
+  },
+  'sunburst-chart': {
+    en: {
+      good: [
+        'Part-to-whole across several levels of a hierarchy',
+        'Exploring a hierarchy level by level (click to zoom)',
+      ],
+      instead:
+        'For precise comparison of sizes use `TreemapChart`; for one level use `DonutChart`.',
+    },
+    ru: {
+      good: [
+        'Доли целого на нескольких уровнях иерархии',
+        'Исследование иерархии уровень за уровнем (приближение по нажатию)',
+      ],
+      instead:
+        'Для точного сравнения размеров подойдёт `TreemapChart`, для одного уровня — `DonutChart`.',
+    },
+    kk: {
+      good: [
+        'Иерархияның бірнеше деңгейіндегі тұтастың бөліктері',
+        'Иерархияны деңгейлеп зерттеу (басқанда жақындату)',
+      ],
+      instead:
+        'Өлшемдерді дәл салыстыру үшін `TreemapChart`, бір деңгей үшін `DonutChart` таңдаңыз.',
+    },
+  },
+  'sankey-chart': {
+    en: {
+      good: [
+        'Where amounts come from and where they go: budgets, energy, traffic',
+        'Conversion between stages that split and merge',
+      ],
+      instead: 'A single path of shrinking stages reads better as `FunnelChart`.',
+    },
+    ru: {
+      good: [
+        'Откуда приходят объёмы и куда уходят: бюджеты, энергия, трафик',
+        'Переходы между этапами, которые разветвляются и сливаются',
+      ],
+      instead: 'Один путь с убывающими этапами нагляднее в `FunnelChart`.',
+    },
+    kk: {
+      good: [
+        'Көлемдер қайдан келіп, қайда кетеді: бюджеттер, энергия, трафик',
+        'Тармақталып, қайта қосылатын кезеңдер арасындағы ауысулар',
+      ],
+      instead: 'Кішірейетін кезеңдердің бір жолы `FunnelChart` арқылы көрнекірек.',
+    },
+  },
+  'tree-chart': {
+    en: {
+      good: [
+        'The structure of a hierarchy: org charts, file trees, taxonomies',
+        'Large trees explored by collapsing and expanding branches',
+      ],
+      instead:
+        'When the sizes matter more than the structure use `TreemapChart` or `SunburstChart`.',
+    },
+    ru: {
+      good: [
+        'Структура иерархии: оргструктуры, деревья файлов, классификации',
+        'Большие деревья, которые изучают, сворачивая и разворачивая ветви',
+      ],
+      instead: 'Если размеры важнее структуры, подойдёт `TreemapChart` или `SunburstChart`.',
+    },
+    kk: {
+      good: [
+        'Иерархия құрылымы: ұйым құрылымы, файлдар ағашы, жіктемелер',
+        'Тармақтарды жинап, ашып зерттейтін үлкен ағаштар',
+      ],
+      instead:
+        'Құрылымнан гөрі өлшемдер маңызды болса, `TreemapChart` немесе `SunburstChart` таңдаңыз.',
+    },
+  },
+  'network-chart': {
+    en: {
+      good: [
+        'Relationships: who works with whom, what depends on what',
+        'Clusters and bridges in a graph of up to a few thousand nodes',
+      ],
+      instead: 'For flows with amounts use `SankeyChart`; for a strict hierarchy use `TreeChart`.',
+    },
+    ru: {
+      good: [
+        'Связи: кто с кем работает, что от чего зависит',
+        'Кластеры и мосты в графе до нескольких тысяч узлов',
+      ],
+      instead: 'Для потоков с объёмами подойдёт `SankeyChart`, для строгой иерархии — `TreeChart`.',
+    },
+    kk: {
+      good: [
+        'Байланыстар: кім кіммен жұмыс істейді, не неге тәуелді',
+        'Бірнеше мың түйінге дейінгі графтағы кластерлер мен көпірлер',
+      ],
+      instead: 'Көлемі бар ағындар үшін `SankeyChart`, қатаң иерархия үшін `TreeChart` таңдаңыз.',
+    },
+  },
+  'geo-chart': {
+    en: {
+      good: [
+        'Values by country, region or district (choropleth)',
+        'Places with an amount: cities, offices, events (bubbles)',
+      ],
+      instead:
+        'When geography is not the point, a sorted `HorizontalBarChart` compares regions more precisely.',
+    },
+    ru: {
+      good: [
+        'Значения по странам, регионам или районам (хороплет)',
+        'Места с величиной: города, офисы, события (пузырьки)',
+      ],
+      instead:
+        'Если география не главное, отсортированный `HorizontalBarChart` сравнивает регионы точнее.',
+    },
+    kk: {
+      good: [
+        'Елдер, өңірлер немесе аудандар бойынша мәндер (хороплет)',
+        'Шамасы бар орындар: қалалар, кеңселер, оқиғалар (көпіршіктер)',
+      ],
+      instead:
+        'География басты болмаса, сұрыпталған `HorizontalBarChart` өңірлерді дәлірек салыстырады.',
+    },
+  },
 };

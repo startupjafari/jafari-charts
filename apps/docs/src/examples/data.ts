@@ -322,3 +322,223 @@ export const courseLoad = [
   { faculty: 'Law', department: 'Civil law', course: 'Contracts', hours: 160 },
   { faculty: 'Law', department: 'Civil law', course: 'Property', hours: 120 },
 ];
+
+/** A node of the enrolment hierarchy: students, with the sum of the children on parents. */
+export interface Unit {
+  name: string;
+  value: number;
+  children?: Unit[];
+}
+
+const unit = (name: string, children: Unit[] | number): Unit =>
+  typeof children === 'number'
+    ? { name, value: children }
+    : { name, value: children.reduce((s, c) => s + c.value, 0), children };
+
+/** Students by faculty → department → group. */
+export const enrolment: Unit[] = [
+  unit('Engineering', [
+    unit('Computer science', [unit('CS-21', 28), unit('CS-22', 31), unit('CS-23', 26)]),
+    unit('Mechanics', [unit('ME-21', 22), unit('ME-22', 19)]),
+    unit('Electronics', [unit('EE-21', 24), unit('EE-22', 21), unit('EE-23', 17)]),
+  ]),
+  unit('Medicine', [
+    unit('General medicine', [unit('GM-21', 34), unit('GM-22', 30)]),
+    unit('Pharmacy', [unit('PH-21', 18), unit('PH-22', 16)]),
+  ]),
+  unit('Economics', [
+    unit('Finance', [unit('FN-21', 25), unit('FN-22', 23)]),
+    unit('Statistics', [unit('ST-21', 14)]),
+  ]),
+  unit('Law', [unit('Civil law', [unit('CL-21', 27), unit('CL-22', 20)])]),
+];
+
+// ─── Distributions, prices and plans ────────────────────────────────────────
+
+/** Normally distributed numbers (Box–Muller over the seeded generator). */
+function normal(n: number, seed: number, mean: number, sd: number): number[] {
+  const r = random(seed);
+  return Array.from({ length: n }, () => {
+    const u = Math.max(1e-9, r());
+    const v = r();
+    return mean + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  });
+}
+
+const firstTry = normal(240, 31, 64, 13);
+const retake = normal(240, 37, 71, 10);
+
+/** Exam scores of 240 students (0–100), first attempt and retake. */
+export const examScores = firstTry.map((s, i) => ({
+  student: `S-${String(i + 1).padStart(3, '0')}`,
+  score: Math.round(Math.min(100, Math.max(0, s))),
+  retake: Math.round(Math.min(100, Math.max(0, retake[i] ?? s))),
+}));
+
+/** Minutes students waited for a reply to an application (long tail). */
+export const replyMinutes = (() => {
+  const r = random(41);
+  return Array.from({ length: 300 }, () => Math.round(-Math.log(Math.max(1e-6, r())) * 35));
+})();
+
+/** 64 trading days of a share price: open, high, low, close and volume. */
+export const sharePrice = (() => {
+  const r = random(53);
+  const out: {
+    date: string;
+    open: number;
+    high: number;
+    low: number;
+    close: number;
+    volume: number;
+  }[] = [];
+  let close = 182;
+  for (let day = 0, i = 0; out.length < 64; day++, i++) {
+    const weekday = new Date(Date.UTC(2026, 0, 5) + day * 864e5).getUTCDay();
+    if (weekday === 0 || weekday === 6) continue;
+    const open = close + (r() - 0.5) * 3;
+    close = Math.max(120, open + (r() - 0.48) * 9 + Math.sin(i / 9) * 1.5);
+    const high = Math.max(open, close) + r() * 4;
+    const low = Math.min(open, close) - r() * 4;
+    const round = (v: number) => Math.round(v * 100) / 100;
+    out.push({
+      date: isoDay(day, Date.UTC(2026, 0, 5)),
+      open: round(open),
+      high: round(high),
+      low: round(low),
+      close: round(close),
+      volume: Math.round(800_000 + r() * 1_400_000 + Math.abs(close - open) * 120_000),
+    });
+  }
+  return out;
+})();
+
+/** A semester release plan: tasks, teams, progress and dependencies (by task name). */
+export const releasePlan: {
+  task: string;
+  team: string;
+  start: string;
+  end?: string;
+  done?: number;
+  after?: string | string[];
+}[] = [
+  { task: 'Research', team: 'Product', start: '2026-02-02', end: '2026-02-13', done: 1 },
+  {
+    task: 'Design',
+    team: 'Product',
+    start: '2026-02-11',
+    end: '2026-02-27',
+    done: 0.8,
+    after: 'Research',
+  },
+  {
+    task: 'API',
+    team: 'Engineering',
+    start: '2026-02-23',
+    end: '2026-03-20',
+    done: 0.45,
+    after: 'Design',
+  },
+  {
+    task: 'Web app',
+    team: 'Engineering',
+    start: '2026-03-02',
+    end: '2026-03-27',
+    done: 0.3,
+    after: 'Design',
+  },
+  {
+    task: 'Testing',
+    team: 'Quality',
+    start: '2026-03-23',
+    end: '2026-04-08',
+    done: 0,
+    after: ['API', 'Web app'],
+  },
+  { task: 'Pilot', team: 'Product', start: '2026-04-10', after: 'Testing' },
+];
+
+/** Lecture-room bookings on one day (overlapping bookings share a room's lane). */
+export const roomBookings = [
+  { room: 'A-101', course: 'Algebra', from: '2026-03-02T08:30', to: '2026-03-02T10:00' },
+  { room: 'A-101', course: 'Physics', from: '2026-03-02T10:15', to: '2026-03-02T11:45' },
+  { room: 'A-101', course: 'Exam prep', from: '2026-03-02T11:00', to: '2026-03-02T12:30' },
+  { room: 'A-101', course: 'Seminar', from: '2026-03-02T14:00', to: '2026-03-02T15:30' },
+  { room: 'B-204', course: 'History', from: '2026-03-02T09:00', to: '2026-03-02T10:30' },
+  { room: 'B-204', course: 'Law', from: '2026-03-02T12:00', to: '2026-03-02T13:30' },
+  { room: 'B-204', course: 'Debate club', from: '2026-03-02T16:00', to: '2026-03-02T18:00' },
+  { room: 'C-012', course: 'Chemistry lab', from: '2026-03-02T08:00', to: '2026-03-02T11:00' },
+  { room: 'C-012', course: 'Biology lab', from: '2026-03-02T13:00', to: '2026-03-02T16:00' },
+  { room: 'Hall', course: 'Open lecture', from: '2026-03-02T15:00', to: '2026-03-02T16:30' },
+];
+
+// ─── Flows, graphs and maps (sankey, network, geo) ─────────────────────────
+
+/** Where the university budget comes from and where it goes (million ₸). */
+export const budgetFlows = [
+  { source: 'Tuition', target: 'Budget', value: 620 },
+  { source: 'State grants', target: 'Budget', value: 410 },
+  { source: 'Research grants', target: 'Budget', value: 180 },
+  { source: 'Endowment', target: 'Budget', value: 75 },
+  { source: 'Budget', target: 'Salaries', value: 540 },
+  { source: 'Budget', target: 'Research', value: 210 },
+  { source: 'Budget', target: 'Campus', value: 265 },
+  { source: 'Budget', target: 'Scholarships', value: 160 },
+  { source: 'Budget', target: 'IT', value: 91 },
+  { source: 'Salaries', target: 'Teaching staff', value: 380 },
+  { source: 'Salaries', target: 'Administration', value: 160 },
+  { source: 'Campus', target: 'Dormitories', value: 120 },
+  { source: 'Campus', target: 'Maintenance', value: 145 },
+];
+
+/** Researchers (by faculty) and their joint papers: a co-authorship network. */
+export const coauthors = (() => {
+  const r = random(17);
+  const faculties = ['Engineering', 'Medicine', 'Economics', 'Law'];
+  const sizes = [14, 11, 9, 6];
+  const nodes: { id: string; name: string; group: string; value: number }[] = [];
+  const links: { source: string; target: string; value: number }[] = [];
+  const link = (a: number, b: number, value: number) =>
+    links.push({ source: nodes[a]!.id, target: nodes[b]!.id, value });
+  faculties.forEach((group, g) => {
+    const start = nodes.length;
+    for (let i = 0; i < (sizes[g] ?? 0); i++) {
+      nodes.push({
+        id: `${group[0]}${i + 1}`,
+        name: `${group.slice(0, 3)}. ${i + 1}`,
+        group,
+        value: 2 + Math.round(r() * 30),
+      });
+      // Every researcher writes with one or two colleagues of the faculty.
+      const self = nodes.length - 1;
+      if (i > 0) link(start + Math.floor(r() * i), self, 1 + Math.round(r() * 4));
+      if (i > 2 && r() < 0.5) link(start + Math.floor(r() * (i - 1)), self, 1);
+    }
+  });
+  // A few papers across faculties.
+  for (let k = 0; k < 9; k++) {
+    const a = Math.floor(r() * nodes.length);
+    const b = Math.floor(r() * nodes.length);
+    if (nodes[a]!.group !== nodes[b]!.group) link(a, b, 1);
+  }
+  return { nodes, links };
+})();
+
+/** Large cities with their population (millions, approximate). */
+export const cities = [
+  { name: 'Tokyo', lon: 139.7, lat: 35.7, value: 37.2 },
+  { name: 'Delhi', lon: 77.2, lat: 28.6, value: 32.9 },
+  { name: 'Shanghai', lon: 121.5, lat: 31.2, value: 29.2 },
+  { name: 'São Paulo', lon: -46.6, lat: -23.5, value: 22.6 },
+  { name: 'Mexico City', lon: -99.1, lat: 19.4, value: 22.3 },
+  { name: 'Cairo', lon: 31.2, lat: 30.0, value: 22.2 },
+  { name: 'Mumbai', lon: 72.9, lat: 19.1, value: 21.3 },
+  { name: 'New York', lon: -74.0, lat: 40.7, value: 18.9 },
+  { name: 'Lagos', lon: 3.4, lat: 6.5, value: 15.9 },
+  { name: 'Istanbul', lon: 29.0, lat: 41.0, value: 15.8 },
+  { name: 'Moscow', lon: 37.6, lat: 55.8, value: 12.7 },
+  { name: 'London', lon: -0.1, lat: 51.5, value: 9.6 },
+  { name: 'Sydney', lon: 151.2, lat: -33.9, value: 5.1 },
+  { name: 'Almaty', lon: 76.9, lat: 43.2, value: 2.2 },
+  { name: 'Astana', lon: 71.4, lat: 51.2, value: 1.4 },
+];

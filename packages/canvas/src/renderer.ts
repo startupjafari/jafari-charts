@@ -3,22 +3,27 @@ import {
   drawSymbol,
   isStrokeMark,
   parseColor,
-  styleKey,
   type LinearGradientPaint,
   type Mark,
   type MarkStyle,
   type Paint,
-  type Rect,
 } from '@startupjafari/charts-core';
+import { styleKey } from '@startupjafari/charts-core/internal';
+import type {
+  ColorResolver,
+  MarkRenderer,
+  RenderOptions,
+  RendererCreateOptions,
+  RendererModule,
+} from './contract';
 
 type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Canvas = HTMLCanvasElement | OffscreenCanvas;
 
-export type ColorResolver = (color: string) => string;
-
 /** Maximum closed subpaths per fill() call. */
 const MAX_BATCH = 64;
 
+/** Options of the `CanvasRenderer` constructor. */
 export interface CanvasRendererOptions {
   /** Upper bound for the device pixel ratio (default 2: sharper than 2× is invisible, 4× the memory). */
   maxPixelRatio?: number;
@@ -26,19 +31,12 @@ export interface CanvasRendererOptions {
   maxPixels?: number;
 }
 
-export interface RenderOptions {
-  /** Clip drawing to this rectangle (CSS pixels). */
-  clip?: Rect;
-  /** Converts colours that canvas cannot parse (e.g. `var(--token)`). */
-  resolveColor?: ColorResolver;
-}
-
 /**
  * Canvas 2D renderer for scene marks. Shares all geometry with the SVG renderer
  * (marks are drawn through the same PathSink code). Same-style marks are merged
  * into one path, so 100 000 points cost one `fill()` call.
  */
-export class CanvasRenderer {
+export class CanvasRenderer implements MarkRenderer {
   readonly canvas: Canvas;
   readonly ctx: Context2D;
   private width = 0;
@@ -78,6 +76,11 @@ export class CanvasRenderer {
     this.width = width;
     this.height = height;
     this.ratio = ratio;
+  }
+
+  /** Nothing to free: the 2D context goes with the canvas. Present for the `MarkRenderer` contract. */
+  destroy(): void {
+    this.clear();
   }
 
   clear(): void {
@@ -257,3 +260,14 @@ export function isCanvasSupported(): boolean {
     return false;
   }
 }
+
+/**
+ * The Canvas 2D renderer as a `RendererModule` (what `renderer="canvas"` uses). Also the
+ * fallback of every other renderer.
+ */
+export const canvasRenderer: RendererModule = {
+  name: 'canvas',
+  isSupported: isCanvasSupported,
+  create: (canvas: HTMLCanvasElement, options: RendererCreateOptions) =>
+    new CanvasRenderer(canvas, options),
+};

@@ -2,6 +2,7 @@ import { isBandScale, type AnyScale } from '@startupjafari/charts-core';
 import type { ReactNode } from 'react';
 import { useChart } from '../providers/ChartContext';
 
+/** A value on the x/category axis: number or timestamp, category label or date. */
 type Value = number | string | Date;
 
 function toPixel(scale: AnyScale, value: Value): number {
@@ -42,15 +43,19 @@ function useScales() {
   return { plot, horizontal, xPx, yPx };
 }
 
+/** Props of `ChartReferenceLine`: set `y` for a value line or `x` for an x/category line. */
 export interface ChartReferenceLineProps {
   /** Value on the value axis (horizontal line in vertical charts). */
   y?: number;
   /** Value on the x/category axis. */
   x?: Value;
+  /** Label drawn at the line. */
   label?: ReactNode;
-  /** Label placement along the line. */
+  /** Label placement along the line (default end). */
   labelPosition?: 'start' | 'end';
+  /** Any CSS colour (default: the reference-line colour of the theme). */
   color?: string;
+  /** Dashed line (default true). */
   dashed?: boolean;
 }
 
@@ -147,13 +152,24 @@ export function ChartReferenceLine({
   return null;
 }
 
+/**
+ * Props of `ChartReferenceArea`. Omitted bounds extend to the plot edge: `x1`/`x2` alone
+ * give a band across the value axis, `y1`/`y2` alone a band across the x axis.
+ */
 export interface ChartReferenceAreaProps {
+  /** Start on the x/category axis (data value). */
   x1?: Value;
+  /** End on the x/category axis (data value). */
   x2?: Value;
+  /** Start on the value axis. */
   y1?: number;
+  /** End on the value axis. */
   y2?: number;
+  /** Label drawn in the area. */
   label?: ReactNode;
+  /** Any CSS fill colour. */
   color?: string;
+  /** Fill opacity, 0–1. */
   opacity?: number;
 }
 
@@ -199,11 +215,17 @@ export function ChartReferenceArea({
   );
 }
 
+/** Props of `ChartReferenceDot`. */
 export interface ChartReferenceDotProps {
+  /** Position on the x/category axis (data value). */
   x: Value;
+  /** Position on the value axis. */
   y: number;
+  /** Radius, px (default 5). */
   r?: number;
+  /** Any CSS colour. */
   color?: string;
+  /** Label drawn next to the dot. */
   label?: ReactNode;
 }
 

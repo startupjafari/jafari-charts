@@ -12,6 +12,7 @@ import type { PathSink } from '../geometry/path';
  */
 export type CurveType = 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
 
+/** Every curve type, in documentation order. */
 export const CURVES: readonly CurveType[] = [
   'linear',
   'monotone',

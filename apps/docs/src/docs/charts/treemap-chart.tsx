@@ -319,9 +319,9 @@ export const treemapChart: ChartDoc = {
           name: 'texts',
           type: 'Partial<TreemapTexts>',
           description: {
-            en: 'Overrides for `all`, `back`, `breadcrumb`, `share`, `ofParent` (built in for en, ru, kk).',
-            ru: 'Переопределения текстов `all`, `back`, `breadcrumb`, `share`, `ofParent` (встроены для en, ru, kk).',
-            kk: '`all`, `back`, `breadcrumb`, `share`, `ofParent` мәтіндерін қайта анықтау (en, ru, kk үшін кірістірілген).',
+            en: 'Deprecated, removed in 2.0: use `messages` with the same keys (`all`, `back`, `breadcrumb`, `share`, `ofParent`).',
+            ru: 'Устарел, будет удалён в 2.0: используйте `messages` с теми же ключами (`all`, `back`, `breadcrumb`, `share`, `ofParent`).',
+            kk: 'Ескірген, 2.0 нұсқасында алынып тасталады: сол кілттермен `messages` қолданыңыз (`all`, `back`, `breadcrumb`, `share`, `ofParent`).',
           },
         },
         {
@@ -343,12 +343,21 @@ export const treemapChart: ChartDoc = {
           },
         },
         {
+          name: 'drilldownPath / onDrilldownPathChange',
+          type: 'readonly string[] / (path: string[]) => void',
+          description: {
+            en: 'Controlled drill-down path: names from the top-level category down to the zoomed tile (`[]` = the whole tree; siblings with equal names are `name#1`, `name#2`…). The callback gets the new path when the user drills in or out.',
+            ru: 'Управляемый путь детализации: имена от категории верхнего уровня до открытой плитки (`[]` — всё дерево; соседи с одинаковыми именами — `name#1`, `name#2`…). Колбэк получает новый путь, когда пользователь углубляется или возвращается.',
+            kk: 'Басқарылатын тереңдеп қарау жолы: жоғарғы деңгей санатынан ашылған тақтаға дейінгі атаулар (`[]` — бүкіл ағаш; аттас көршілер — `name#1`, `name#2`…). Пайдаланушы ішке кіргенде не қайтқанда кері шақыру функциясы жаңа жолды алады.',
+          },
+        },
+        {
           name: 'onDrilldown',
           type: '(path: string[]) => void',
           description: {
-            en: 'Called with the zoomed path after drill-down navigation.',
-            ru: 'Вызывается с путём к открытому уровню после перехода при детализации.',
-            kk: 'Тереңдеп қарау кезінде деңгей ауысқанда ашылған деңгейдің жолымен шақырылады.',
+            en: 'Deprecated, removed in 2.0: use `onDrilldownPathChange`. Called with the zoomed path (display names) after drill-down navigation.',
+            ru: 'Устарел, будет удалён в 2.0: используйте `onDrilldownPathChange`. Вызывается с путём к открытому уровню (отображаемые имена) после перехода при детализации.',
+            kk: 'Ескірген, 2.0 нұсқасында алынып тасталады: `onDrilldownPathChange` қолданыңыз. Тереңдеп қарау кезінде деңгей ауысқанда ашылған деңгейдің жолымен (көрсетілетін атаулар) шақырылады.',
           },
         },
       ],

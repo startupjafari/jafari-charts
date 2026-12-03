@@ -1,5 +1,4 @@
 import {
-  buildPieModel,
   formatAuto,
   formatPercent,
   labelColumn,
@@ -7,6 +6,7 @@ import {
   type KeysMatching,
   type NumericKey,
 } from '@startupjafari/charts-core';
+import { buildPieModel } from '@startupjafari/charts-core/internal';
 import { seriesColor } from '@startupjafari/charts-themes';
 import { useCallback, useMemo, type ReactElement, type ReactNode } from 'react';
 import type { DataTable } from '../../components/ChartA11y';
@@ -18,16 +18,23 @@ import { useChartRoot, type BaseChartProps } from '../../internal/useChartRoot';
 import type { ActiveItem, ChartAdapter, SeriesInfo } from '../../providers/ChartContext';
 import { CenterLabel } from './CenterLabel';
 
+/** Payload of hover and click callbacks of pie and donut charts. */
 export interface SliceEvent<T> {
+  /** The data row of the slice. */
   datum: T;
+  /** Index into `data`. */
   index: number;
+  /** The slice's label (`labelKey`). */
   label: string;
+  /** The slice's value. */
   value: number;
   /** Share of the visible total (0–1). */
   share: number;
 }
 
+/** Props of `PieChart` (and the base of `DonutChartProps`). */
 export interface PieChartProps<T extends object> extends BaseChartProps {
+  /** One row per slice, in drawing order (clockwise). */
   data: readonly T[];
   /** Field naming each slice. */
   labelKey: KeysMatching<T, string | number>;
@@ -37,34 +44,52 @@ export interface PieChartProps<T extends object> extends BaseChartProps {
   colorKey?: KeysMatching<T, string>;
   /** Colours by slice position (overrides the theme palette). */
   colors?: readonly string[];
-  /** Largest slice first. */
+  /** Largest slice first (default false: data order). */
   sort?: boolean;
   /** Slice labels: `inside` (percent, when they fit), `outside` (leader lines), `false`. */
   labels?: boolean | 'inside' | 'outside';
+  /** Formats values in tooltips, the centre label and the data table. */
   valueFormatter?: (value: number) => string;
+  /** Text of a slice label (default: the percentage; `outside` also shows the label). */
   labelFormatter?: (value: number, share: number) => string;
+  /** Tooltip (default on for pies, off for donuts, whose centre shows the hovered slice). */
   tooltip?: boolean | TooltipOptions;
+  /** Legend with each slice's share; clicking an item hides the slice (default shown). */
   legend?: boolean | LegendOptions;
   /** Gap between slices, px (default 2). */
   gap?: number;
+  /** Corner radius of the slices, px (default 2; 4 for donuts). */
   cornerRadius?: number;
-  /** Start and end angles in degrees, clockwise from 12 o'clock. */
+  /** Start angle in degrees, clockwise from 12 o'clock (default 0). */
   startAngle?: number;
+  /** End angle in degrees, clockwise from 12 o'clock (default 360). */
   endAngle?: number;
+  /**
+   * Controlled hidden slices, by label (duplicate labels are addressed as `label#1`,
+   * `label#2`…); the legend toggles them.
+   */
   hiddenSeries?: readonly string[];
+  /** Initially hidden slices when `hiddenSeries` is not controlled. */
   defaultHiddenSeries?: readonly string[];
+  /** Called when the legend shows or hides a slice. */
   onHiddenSeriesChange?: (hidden: string[]) => void;
+  /** Controlled active slice as an index into `data` (`null` = none). */
   activeIndex?: number | null;
+  /** Called when the active slice changes (pointer, touch or keyboard). */
   onActiveIndexChange?: (index: number | null) => void;
+  /** Called when the active slice changes; `null` when the pointer leaves. */
   onHover?: (event: SliceEvent<T> | null) => void;
+  /** Called on a click, tap or Enter on a slice. */
   onClick?: (event: SliceEvent<T>) => void;
 }
 
+/** Props of `DonutChart`: the pie props plus the ring and its centre content. */
 export interface DonutChartProps<T extends object> extends PieChartProps<T> {
   /** Ring thickness as a fraction of the radius (default 0.32). */
   thickness?: number;
   /** Centre content; defaults to the total, or the hovered slice. Pass `null` to hide. */
   centerValue?: ReactNode | ((active: SliceEvent<T> | null) => ReactNode);
+  /** Text under the centre value; defaults to "Total", or the hovered slice's label. */
   centerLabel?: ReactNode | ((active: SliceEvent<T> | null) => ReactNode);
 }
 
@@ -113,14 +138,17 @@ function PolarPie<T extends object>(
     [hidden, hiddenList, setHidden],
   );
 
+  // Default: percentages inside a pie, none on a donut (its centre shows the value).
   const labelMode =
     props.labels === true
       ? 'inside'
-      : props.labels === false || props.labels === undefined
-        ? props.donut
-          ? 'none'
-          : 'inside'
-        : props.labels;
+      : props.labels === false
+        ? 'none'
+        : props.labels === undefined
+          ? props.donut
+            ? 'none'
+            : 'inside'
+          : props.labels;
   const fmtValue = useCallback(
     (v: number) => (valueFormatter ? valueFormatter(v) : formatAuto(v, root.locale)),
     [valueFormatter, root.locale],

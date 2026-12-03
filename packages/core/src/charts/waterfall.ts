@@ -1,5 +1,7 @@
+/** @internal */
 export type WaterfallKind = 'start' | 'delta' | 'total';
 
+/** @internal */
 export interface WaterfallResult {
   /** Lower end of each floating bar. */
   base: Float64Array;
@@ -15,6 +17,8 @@ export interface WaterfallResult {
  * Running totals for a waterfall chart. `start` bars begin at zero, `delta`
  * bars float from the running total, `total` bars show the running total so far
  * (their own value is ignored). Missing deltas are treated as zero change.
+ *
+ * @internal
  */
 export function computeWaterfall(
   values: ArrayLike<number>,

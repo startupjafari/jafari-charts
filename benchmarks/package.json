@@ -1,12 +1,13 @@
 {
   "name": "@startupjafari/charts-benchmarks",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Bundle-size checks and performance benchmarks (resolves the published dist output).",
   "dependencies": {
     "@startupjafari/charts": "workspace:*",
     "@startupjafari/charts-canvas": "workspace:*",
+    "@startupjafari/charts-webgl": "workspace:*",
     "@startupjafari/charts-core": "workspace:*",
     "@startupjafari/charts-export": "workspace:*",
     "@startupjafari/charts-react": "workspace:*",

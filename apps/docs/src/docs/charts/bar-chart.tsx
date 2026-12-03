@@ -27,6 +27,10 @@ export const barChart: ChartDoc = {
           All bars of a series are drawn as one batched <code>&lt;path&gt;</code>; hovering uses
           band inversion instead of per-bar DOM listeners, so 365 bars cost the same DOM as 12.
         </p>
+        <p>
+          <code>ColumnChart</code> is another name for the vertical <code>BarChart</code> (as in
+          spreadsheets): a thin alias with the same props and output.
+        </p>
       </>
     ),
     ru: (
@@ -42,6 +46,10 @@ export const barChart: ChartDoc = {
           находится обратным преобразованием шкалы полос, а не DOM-обработчиками на каждом столбце,
           поэтому 365 столбцов дают столько же DOM-узлов, сколько 12.
         </p>
+        <p>
+          <code>ColumnChart</code> — другое имя вертикальной <code>BarChart</code> (как в
+          электронных таблицах): тонкий псевдоним с теми же пропсами и тем же результатом.
+        </p>
       </>
     ),
     kk: (
@@ -56,6 +64,10 @@ export const barChart: ChartDoc = {
           Қатардың барлық бағанасы бір ортақ <code>&lt;path&gt;</code> ретінде салынады; меңзер
           астындағы бағана әр бағанадағы DOM өңдегіштері арқылы емес, жолақ шкаласын кері түрлендіру
           арқылы табылады, сондықтан DOM көлемі 365 бағанада да, 12 бағанада да бірдей.
+        </p>
+        <p>
+          <code>ColumnChart</code> — тік <code>BarChart</code> диаграммасының басқа атауы
+          (электрондық кестелердегідей): пропстары мен нәтижесі бірдей жұқа бүркеншік ат.
         </p>
       </>
     ),

@@ -246,9 +246,9 @@ const BUILDING_BLOCKS: ApiEntry[] = [
     name: 'ChartView',
     signature: '(props: ChartViewProps) => ReactNode',
     description: {
-      en: 'The shell every chart uses: layers, interaction, tooltip, legend, states and accessibility. For building new chart types.',
-      ru: 'Оболочка, на которой построены все диаграммы: слои, взаимодействие, подсказка, легенда, состояния и доступность. Для создания новых типов диаграмм.',
-      kk: 'Барлық диаграмма құрылған қабық: қабаттар, өзара әрекеттесу, қалқымалы кеңес, шартты белгілер, күйлер және қолжетімділік. Диаграмманың жаңа түрлерін жасауға арналған.',
+      en: 'The shell every chart uses: layers, interaction, tooltip, legend, states and accessibility. For building new chart types: inside a `DrillDown` they morph like the built-in charts, and `morphKey` limits mark tweens to changes of that key (for example the data, not the zoom).',
+      ru: 'Оболочка, на которой построены все диаграммы: слои, взаимодействие, подсказка, легенда, состояния и доступность. Для создания новых типов диаграмм: внутри `DrillDown` они перетекают так же, как встроенные, а `morphKey` ограничивает анимацию фигур изменениями этого ключа (например, данных, а не масштаба).',
+      kk: 'Барлық диаграмма құрылған қабық: қабаттар, өзара әрекеттесу, қалқымалы кеңес, шартты белгілер, күйлер және қолжетімділік. Диаграмманың жаңа түрлерін жасауға арналған: `DrillDown` ішінде олар кірістірілген диаграммалар сияқты біркелкі ауысады, ал `morphKey` пішіндер анимациясын осы кілттің өзгерістерімен шектейді (мысалы, масштаб емес, деректер өзгергенде).',
     },
   },
   {
@@ -320,12 +320,12 @@ const THEMING: ApiEntry[] = [
     section: 'create-theme',
   },
   {
-    name: 'lightTheme / darkTheme',
-    signature: 'ThemeTokens',
+    name: 'lightTokens / darkTokens',
+    signature: 'Readonly<ThemeTokens>',
     description: {
-      en: 'Default token values.',
-      ru: 'Значения токенов по умолчанию.',
-      kk: 'Токендердің әдепкі мәндері.',
+      en: 'Default token values (read-only). `lightTheme` / `darkTheme` are deprecated aliases, removed in 2.0.',
+      ru: 'Значения токенов по умолчанию (только для чтения). `lightTheme` / `darkTheme` — устаревшие псевдонимы, будут удалены в 2.0.',
+      kk: 'Токендердің әдепкі мәндері (тек оқу үшін). `lightTheme` / `darkTheme` — ескірген бүркеншік атаулар, 2.0 нұсқасында алынып тасталады.',
     },
     to: '/themes',
     section: 'tokens',
@@ -523,12 +523,16 @@ const en = {
   importsCode: `import { LineChart, ChartProvider, createTheme, formatNumber } from '@startupjafari/charts';
 import { createLinearScale } from '@startupjafari/charts/core';      // framework-independent math
 const { exportChart } = await import('@startupjafari/charts/export'); // lazy`,
+  coreNote:
+    '`@startupjafari/charts/core` is the public math API (scales, ticks, geometry, curves, formatting, data utilities, colour, marks), covered by semver. Engine internals such as the chart models (`buildPieModel`…) live in `@startupjafari/charts-core/internal`: no stability promise, they may change in any release.',
   groups: {
     charts: 'Charts',
     chartsLead: 'Every chart accepts BaseChartProps (below) plus its own props.',
     primitives: 'Primitives',
     providers: 'Provider and hooks',
     buildingBlocks: 'Building blocks for new chart types',
+    buildingBlocksLead:
+      'Experimental: these exports, and `ChartViewProps`, `ChartRoot`, `ChartAdapter`, `InteractionState`, `ActiveItem`, `SurfaceHandlers`, `DataTable`, `useStoreSelector` and the `adapter`, `store` and `frame` of `useChart()`, are outside semver until a 1.x release declares them stable: a minor release may change them. `ChartStyles` and the composition API above (primitives, provider and hooks) are stable.',
     theming: 'Theming',
     formatting: 'Formatting and localisation',
   },
@@ -559,12 +563,16 @@ const TEXT: L<typeof en> = {
     importsCode: `import { LineChart, ChartProvider, createTheme, formatNumber } from '@startupjafari/charts';
 import { createLinearScale } from '@startupjafari/charts/core';      // математика, не зависящая от фреймворка
 const { exportChart } = await import('@startupjafari/charts/export'); // ленивая загрузка`,
+    coreNote:
+      '`@startupjafari/charts/core` — публичный математический API (шкалы, деления, геометрия, кривые, форматирование, работа с данными, цвет, метки), на него распространяется semver. Внутренности движка, например модели диаграмм (`buildPieModel`…), находятся в `@startupjafari/charts-core/internal`: гарантий стабильности нет, они могут измениться в любом выпуске.',
     groups: {
       charts: 'Диаграммы',
       chartsLead: 'Каждая диаграмма принимает BaseChartProps (см. ниже) и собственные пропсы.',
       primitives: 'Примитивы',
       providers: 'Провайдер и хуки',
       buildingBlocks: 'Строительные блоки для новых типов диаграмм',
+      buildingBlocksLead:
+        'Экспериментальные: эти экспорты, а также `ChartViewProps`, `ChartRoot`, `ChartAdapter`, `InteractionState`, `ActiveItem`, `SurfaceHandlers`, `DataTable`, `useStoreSelector` и поля `adapter`, `store` и `frame` из `useChart()` не подпадают под semver, пока один из выпусков 1.x не объявит их стабильными: минорный выпуск может их изменить. `ChartStyles` и API композиции выше (примитивы, провайдер и хуки) стабильны.',
       theming: 'Темы',
       formatting: 'Форматирование и локализация',
     },
@@ -592,12 +600,16 @@ const { exportChart } = await import('@startupjafari/charts/export'); // лен�
     importsCode: `import { LineChart, ChartProvider, createTheme, formatNumber } from '@startupjafari/charts';
 import { createLinearScale } from '@startupjafari/charts/core';      // фреймворкке тәуелсіз математика
 const { exportChart } = await import('@startupjafari/charts/export'); // кешіктірілген жүктеу`,
+    coreNote:
+      '`@startupjafari/charts/core` — жария математикалық API (шкалалар, бөліктер, геометрия, қисықтар, пішімдеу, деректермен жұмыс, түс, белгілер), оған semver кепілдігі қолданылады. Қозғалтқыштың ішкі бөліктері, мысалы диаграмма модельдері (`buildPieModel`…), `@startupjafari/charts-core/internal` ішінде: тұрақтылық кепілдігі жоқ, олар кез келген шығарылымда өзгеруі мүмкін.',
     groups: {
       charts: 'Диаграммалар',
       chartsLead: 'Әр диаграмма BaseChartProps (төменде) және өз пропстарын қабылдайды.',
       primitives: 'Примитивтер',
       providers: 'Провайдер және хуктар',
       buildingBlocks: 'Диаграмманың жаңа түрлеріне арналған құрылыс блоктары',
+      buildingBlocksLead:
+        'Тәжірибелік: бұл экспорттар, сондай-ақ `ChartViewProps`, `ChartRoot`, `ChartAdapter`, `InteractionState`, `ActiveItem`, `SurfaceHandlers`, `DataTable`, `useStoreSelector` және `useChart()` нәтижесіндегі `adapter`, `store`, `frame` өрістері 1.x нұсқаларының бірі оларды тұрақты деп жарияламайынша semver кепілдігіне кірмейді: минор нұсқа оларды өзгертуі мүмкін. `ChartStyles` пен жоғарыдағы композиция API-і (примитивтер, провайдер және хуктар) тұрақты.',
       theming: 'Тақырыптар',
       formatting: 'Пішімдеу және локализация',
     },
@@ -689,6 +701,7 @@ export function ApiReference() {
     {
       id: 'building-blocks',
       title: t.groups.buildingBlocks,
+      lead: t.groups.buildingBlocksLead,
       entries: BUILDING_BLOCKS,
     },
     { id: 'theming', title: t.groups.theming, entries: THEMING },
@@ -706,8 +719,14 @@ export function ApiReference() {
     <article>
       <PageHeader eyebrow={ui.nav.reference} title={ui.pages.api} lead={t.lead} />
       <CodeBlock code={t.importsCode} />
+      <p>{inlineCode(t.coreNote)}</p>
       {groups.map((g) => (
-        <Section key={g.id} id={g.id} title={g.title} lead={g.lead}>
+        <Section
+          key={g.id}
+          id={g.id}
+          title={g.title}
+          lead={g.lead ? inlineCode(g.lead) : undefined}
+        >
           <ApiTable entries={g.entries} />
         </Section>
       ))}

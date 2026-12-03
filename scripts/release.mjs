@@ -1,12 +1,15 @@
 // Release helper for the GitHub "Release" workflow (also usable locally).
 //
 //   node scripts/release.mjs version            print the shared package version
-//   node scripts/release.mjs check-tag vX.Y.Z   every package is at X.Y.Z
+//   node scripts/release.mjs check-tag vX.Y.Z   every package is at X.Y.Z and CHANGELOG.md
+//                                              has a dated X.Y.Z section and link
 //   node scripts/release.mjs pack DIR           pnpm pack every package into DIR
 //   node scripts/release.mjs publish DIR [--dry-run]
 //                                              npm publish the tarballs in dependency
 //                                              order, skipping versions already on npm
-//   node scripts/release.mjs notes vX.Y.Z       the CHANGELOG section of that version
+//                                              (prereleases under the "next" dist-tag)
+//   node scripts/release.mjs notes vX.Y.Z       the CHANGELOG section of that version,
+//                                              with its compare link
 //
 // pnpm packs (it rewrites workspace:* ranges and applies publishConfig);
 // npm publishes (provenance and npm trusted publishing).
@@ -16,7 +19,17 @@ import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 // Dependency order: a package is published after everything it depends on.
-const PACKAGES = ['core', 'themes', 'canvas', 'export', 'react', 'charts'];
+const PACKAGES = [
+  'core',
+  'themes',
+  'canvas',
+  'webgl',
+  'export',
+  'react',
+  'charts',
+  'vue',
+  'svelte',
+];
 
 const manifest = (dir) =>
   JSON.parse(readFileSync(join(root, 'packages', dir, 'package.json'), 'utf8'));
@@ -36,7 +49,8 @@ function version() {
 function checkTag(tag) {
   const v = version();
   if (tag !== `v${v}`) fail(`tag ${tag} does not match the package version ${v}`);
-  console.log(`tag ${tag} matches every package`);
+  changelog(v); // fail before publishing, not at the GitHub release after it
+  console.log(`tag ${tag} matches every package and has a CHANGELOG section`);
 }
 
 function pack(dir) {
@@ -73,20 +87,39 @@ function publish(dir, dryRun) {
       continue;
     }
     const args = ['publish', join(out, file), '--access', 'public'];
+    // A prerelease (1.1.0-beta.1) must not become "latest".
+    if (v.includes('-')) args.push('--tag', 'next');
     if (dryRun) args.push('--dry-run');
     else if (process.env.GITHUB_ACTIONS === 'true') args.push('--provenance');
     run('npm', args, { stdio: 'inherit' });
   }
 }
 
-function notes(tag) {
-  const v = tag.replace(/^v/, '');
+// The "## [X.Y.Z] - YYYY-MM-DD" section of CHANGELOG.md and its "[X.Y.Z]: url"
+// link (a compare link from the previous tag, or the release page for the first).
+function changelog(v) {
   const text = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
-  const start = text.indexOf(`## [${v}]`);
-  if (start < 0) fail(`CHANGELOG.md has no section for ${v}`);
-  const body = text.slice(text.indexOf('\n', start) + 1);
-  const end = body.search(/^## \[|^\[[^\]]+\]: /m);
-  process.stdout.write(`${(end < 0 ? body : body.slice(0, end)).trim()}\n`);
+  const ver = v.replace(/[.+]/g, '\\$&');
+  const heading = new RegExp(`^## \\[${ver}\\](.*)$`, 'm').exec(text);
+  if (!heading) fail(`CHANGELOG.md has no "## [${v}]" section`);
+  if (!/^ - \d{4}-\d{2}-\d{2}\s*$/.test(heading[1]))
+    fail(`CHANGELOG.md: write the ${v} heading as "## [${v}] - YYYY-MM-DD"`);
+  const rest = text.slice(heading.index + heading[0].length);
+  const end = rest.search(/^## \[|^\[[^\]]+\]: /m);
+  const body = (end < 0 ? rest : rest.slice(0, end)).trim();
+  if (!body) fail(`CHANGELOG.md: the ${v} section is empty`);
+  const link = new RegExp(`^\\[${ver}\\]: (\\S+)\\s*$`, 'm').exec(text);
+  if (!link) fail(`CHANGELOG.md has no "[${v}]: …" link at the bottom`);
+  const unreleased = /^\[Unreleased\]: (\S+)\s*$/m.exec(text);
+  if (unreleased && !unreleased[1].includes(`/compare/v${v}...`))
+    console.warn(`release: warning: the [Unreleased] link does not compare from v${v}`);
+  return { body, link: link[1] };
+}
+
+function notes(tag) {
+  const { body, link } = changelog(tag.replace(/^v/, ''));
+  const footer = link.includes('/compare/') ? `\n\n**Full changelog**: ${link}` : '';
+  process.stdout.write(`${body}${footer}\n`);
 }
 
 const [command, arg, flag] = process.argv.slice(2);

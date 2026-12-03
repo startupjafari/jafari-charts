@@ -4,6 +4,7 @@ import { barChart } from './bar-chart';
 import { calendarHeatmap } from './calendar-heatmap';
 import { comboChart } from './combo-chart';
 import { donutChart } from './donut-chart';
+import { drillDown } from './drill-down';
 import { funnelChart } from './funnel-chart';
 import { gaugeChart } from './gauge-chart';
 import { groupedBarChart } from './grouped-bar-chart';
@@ -19,6 +20,14 @@ import { stackedAreaChart } from './stacked-area-chart';
 import { stackedBarChart } from './stacked-bar-chart';
 import { treemapChart } from './treemap-chart';
 import { waterfallChart } from './waterfall-chart';
+import { histogramChart } from './histogram-chart';
+import { candlestickChart } from './candlestick-chart';
+import { timelineChart } from './timeline-chart';
+import { sunburstChart } from './sunburst-chart';
+import { sankeyChart } from './sankey-chart';
+import { treeChart } from './tree-chart';
+import { networkChart } from './network-chart';
+import { geoChart } from './geo-chart';
 
 /**
  * Chart pages, in navigation order (grouped by `group` in the sidebar).
@@ -46,4 +55,16 @@ export const CHARTS: readonly ChartDoc[] = [
   comboChart,
   calendarHeatmap,
   stackedAreaChart,
+  histogramChart,
+  candlestickChart,
+  timelineChart,
+  drillDown,
+  sunburstChart,
+  sankeyChart,
+  treeChart,
+  networkChart,
+  geoChart,
 ];
+
+/** Chart types proper: every page but `DrillDown`, which connects charts rather than draws one. */
+export const CHART_TYPES: readonly ChartDoc[] = CHARTS.filter((c) => c.component !== 'DrillDown');

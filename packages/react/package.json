@@ -1,16 +1,17 @@
 {
   "name": "@startupjafari/charts-react",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "author": "Mehman Jafari",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "keywords": [
+    "react",
+    "react-component",
     "charts",
     "data-visualization",
     "svg",
     "canvas",
-    "react",
     "typescript"
   ],
   "description": "React components for Jafari Charts.",
@@ -84,6 +85,60 @@
       "import": "./dist/entries/treemap.js",
       "default": "./dist/entries/treemap.js"
     },
+    "./drilldown": {
+      "@startupjafari/source": "./src/entries/drilldown.ts",
+      "types": "./dist/entries/drilldown.d.ts",
+      "import": "./dist/entries/drilldown.js",
+      "default": "./dist/entries/drilldown.js"
+    },
+    "./timeline": {
+      "@startupjafari/source": "./src/entries/timeline.ts",
+      "types": "./dist/entries/timeline.d.ts",
+      "import": "./dist/entries/timeline.js",
+      "default": "./dist/entries/timeline.js"
+    },
+    "./plugins": {
+      "@startupjafari/source": "./src/entries/plugins.ts",
+      "types": "./dist/entries/plugins.d.ts",
+      "import": "./dist/entries/plugins.js",
+      "default": "./dist/entries/plugins.js"
+    },
+    "./vanilla": {
+      "@startupjafari/source": "./src/entries/vanilla.ts",
+      "types": "./dist/entries/vanilla.d.ts",
+      "import": "./dist/entries/vanilla.js",
+      "default": "./dist/entries/vanilla.js"
+    },
+    "./sunburst": {
+      "@startupjafari/source": "./src/entries/sunburst.ts",
+      "types": "./dist/entries/sunburst.d.ts",
+      "import": "./dist/entries/sunburst.js",
+      "default": "./dist/entries/sunburst.js"
+    },
+    "./sankey": {
+      "@startupjafari/source": "./src/entries/sankey.ts",
+      "types": "./dist/entries/sankey.d.ts",
+      "import": "./dist/entries/sankey.js",
+      "default": "./dist/entries/sankey.js"
+    },
+    "./tree": {
+      "@startupjafari/source": "./src/entries/tree.ts",
+      "types": "./dist/entries/tree.d.ts",
+      "import": "./dist/entries/tree.js",
+      "default": "./dist/entries/tree.js"
+    },
+    "./network": {
+      "@startupjafari/source": "./src/entries/network.ts",
+      "types": "./dist/entries/network.d.ts",
+      "import": "./dist/entries/network.js",
+      "default": "./dist/entries/network.js"
+    },
+    "./geo": {
+      "@startupjafari/source": "./src/entries/geo.ts",
+      "types": "./dist/entries/geo.d.ts",
+      "import": "./dist/entries/geo.js",
+      "default": "./dist/entries/geo.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
@@ -94,8 +149,11 @@
     "README.md",
     "LICENSE"
   ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/dts-extensions.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "publishConfig": {
@@ -151,16 +209,62 @@
         "import": "./dist/entries/treemap.js",
         "default": "./dist/entries/treemap.js"
       },
+      "./drilldown": {
+        "types": "./dist/entries/drilldown.d.ts",
+        "import": "./dist/entries/drilldown.js",
+        "default": "./dist/entries/drilldown.js"
+      },
+      "./timeline": {
+        "types": "./dist/entries/timeline.d.ts",
+        "import": "./dist/entries/timeline.js",
+        "default": "./dist/entries/timeline.js"
+      },
+      "./plugins": {
+        "types": "./dist/entries/plugins.d.ts",
+        "import": "./dist/entries/plugins.js",
+        "default": "./dist/entries/plugins.js"
+      },
+      "./vanilla": {
+        "types": "./dist/entries/vanilla.d.ts",
+        "import": "./dist/entries/vanilla.js",
+        "default": "./dist/entries/vanilla.js"
+      },
+      "./sunburst": {
+        "types": "./dist/entries/sunburst.d.ts",
+        "import": "./dist/entries/sunburst.js",
+        "default": "./dist/entries/sunburst.js"
+      },
+      "./sankey": {
+        "types": "./dist/entries/sankey.d.ts",
+        "import": "./dist/entries/sankey.js",
+        "default": "./dist/entries/sankey.js"
+      },
+      "./tree": {
+        "types": "./dist/entries/tree.d.ts",
+        "import": "./dist/entries/tree.js",
+        "default": "./dist/entries/tree.js"
+      },
+      "./network": {
+        "types": "./dist/entries/network.d.ts",
+        "import": "./dist/entries/network.js",
+        "default": "./dist/entries/network.js"
+      },
+      "./geo": {
+        "types": "./dist/entries/geo.d.ts",
+        "import": "./dist/entries/geo.js",
+        "default": "./dist/entries/geo.js"
+      },
       "./package.json": "./package.json"
     }
   },
   "dependencies": {
     "@startupjafari/charts-core": "workspace:*",
     "@startupjafari/charts-themes": "workspace:*",
-    "@startupjafari/charts-canvas": "workspace:*"
+    "@startupjafari/charts-canvas": "workspace:*",
+    "@startupjafari/charts-webgl": "workspace:*"
   },
   "peerDependencies": {
-    "react": ">=18.2.0",
-    "react-dom": ">=18.2.0"
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
   }
 }

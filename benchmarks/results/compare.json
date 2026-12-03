@@ -1,0 +1,7732 @@
+{
+ "meta": {
+  "date": "2026-12-03T15:21:40.020Z",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12400",
+  "cores": 4,
+  "memoryGB": 13,
+  "node": "v26.13.0",
+  "runs": 1,
+  "phaseMs": 3000,
+  "viewport": "1280×1000, DPR 1",
+  "profile": "full",
+  "versions": {
+   "jafari": "1.0.0",
+   "chartjs": "4.6.2",
+   "echarts": "6.1.0",
+   "uplot": "1.6.32",
+   "react": "19.3.1"
+  },
+  "variants": [
+   "jafari-canvas",
+   "jafari-svg",
+   "jafari-auto",
+   "jafari-webgl",
+   "chartjs",
+   "echarts",
+   "uplot"
+  ],
+  "webglVariant": true,
+  "durationS": 2516
+ },
+ "conditions": {
+  "normal": {
+   "webgl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "vendor": "Google Inc. (Google)",
+   "idleFps": 60,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.80 Safari/537.36",
+   "browser": "156.0.8078.80"
+  }
+ },
+ "cells": [
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "line",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 18.5,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.4,
+     "updateMs": 17.3,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 249.8,
+      "layoutMs": 63.3,
+      "otherMs": 374.7,
+      "busyPct": 22.6
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 203.4,
+      "layoutMs": 32.9,
+      "otherMs": 629.4,
+      "busyPct": 28.6
+     },
+     "unmountMs": 10.3
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "line",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.4,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.4,
+     "updateMs": 17.4,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 194.9,
+      "layoutMs": 54.2,
+      "otherMs": 130.9,
+      "busyPct": 12.5
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 180,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 229.2,
+      "layoutMs": 42.5,
+      "otherMs": 128,
+      "busyPct": 13.2
+     },
+     "unmountMs": 7.2
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "line",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.2,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 17.3,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 269.2,
+      "layoutMs": 74.1,
+      "otherMs": 165.4,
+      "busyPct": 16.7
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 236.5,
+      "layoutMs": 44.9,
+      "otherMs": 131.7,
+      "busyPct": 13.6
+     },
+     "unmountMs": 13.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "line",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 82.7,
+     "mountLongestTaskMs": 62,
+     "heapMB": 0.6,
+     "updateMs": 47.4,
+     "pan": {
+      "fps": 59.7,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 33.2,
+      "slowFrames": 1,
+      "frames": 180,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 177.7,
+      "layoutMs": 42.6,
+      "otherMs": 1945.4,
+      "busyPct": 71.3
+     },
+     "stream": {
+      "fps": 49.7,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.4,
+      "slowFrames": 31,
+      "frames": 150,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 146.2,
+      "layoutMs": 22,
+      "otherMs": 2840.3,
+      "busyPct": 98.9
+     },
+     "unmountMs": 13.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "line",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.7,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.3,
+     "updateMs": 17,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 397.3,
+      "layoutMs": 0,
+      "otherMs": 314,
+      "busyPct": 23.3
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 300.7,
+      "layoutMs": 0,
+      "otherMs": 565.7,
+      "busyPct": 28.4
+     },
+     "unmountMs": 9.2
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "line",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.7,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.4,
+     "updateMs": 16.8,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 512.8,
+      "layoutMs": 0,
+      "otherMs": 267.7,
+      "busyPct": 25.6
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 504.6,
+      "layoutMs": 0,
+      "otherMs": 423.9,
+      "busyPct": 30.5
+     },
+     "unmountMs": 6.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "line",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.8,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 17.1,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 180,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 112.5,
+      "layoutMs": 0,
+      "otherMs": 452,
+      "busyPct": 18.6
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 90,
+      "layoutMs": 0,
+      "otherMs": 684.8,
+      "busyPct": 25.4
+     },
+     "unmountMs": 6.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "line",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 18,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.6,
+     "updateMs": 17.4,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 226.4,
+      "layoutMs": 52.6,
+      "otherMs": 523,
+      "busyPct": 26.3
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 251.8,
+      "layoutMs": 21.9,
+      "otherMs": 717,
+      "busyPct": 32.5
+     },
+     "unmountMs": 13.1
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "line",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.7,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.4,
+     "updateMs": 17.6,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 269.3,
+      "layoutMs": 60.5,
+      "otherMs": 144.2,
+      "busyPct": 15.6
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 180,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 315.1,
+      "layoutMs": 39.1,
+      "otherMs": 163.2,
+      "busyPct": 17.1
+     },
+     "unmountMs": 10.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "line",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.3,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.6,
+     "updateMs": 17.3,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 258.1,
+      "layoutMs": 59.5,
+      "otherMs": 150.8,
+      "busyPct": 15.4
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 323.8,
+      "layoutMs": 37.5,
+      "otherMs": 152.3,
+      "busyPct": 16.9
+     },
+     "unmountMs": 11.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "line",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 91.4,
+     "mountLongestTaskMs": 72,
+     "heapMB": 0.8,
+     "updateMs": 46.3,
+     "pan": {
+      "fps": 53.4,
+      "p95FrameMs": 33.3,
+      "maxFrameMs": 50,
+      "slowFrames": 19,
+      "frames": 161,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 170.6,
+      "layoutMs": 38.4,
+      "otherMs": 2557.6,
+      "busyPct": 90.2
+     },
+     "stream": {
+      "fps": 34.1,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50,
+      "slowFrames": 77,
+      "frames": 103,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 153.3,
+      "layoutMs": 15.2,
+      "otherMs": 2852.8,
+      "busyPct": 99.2
+     },
+     "unmountMs": 13.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "line",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.7,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.3,
+     "updateMs": 17.1,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 436.9,
+      "layoutMs": 0,
+      "otherMs": 465.4,
+      "busyPct": 29.6
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 304.5,
+      "layoutMs": 0,
+      "otherMs": 506.2,
+      "busyPct": 26.6
+     },
+     "unmountMs": 8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "line",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 20.7,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.4,
+     "updateMs": 17,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 472.8,
+      "layoutMs": 0,
+      "otherMs": 370.7,
+      "busyPct": 27.6
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 180,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 857.8,
+      "layoutMs": 0,
+      "otherMs": 640,
+      "busyPct": 49.5
+     },
+     "unmountMs": 13.5
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "line",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.7,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 17,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 108.7,
+      "layoutMs": 0,
+      "otherMs": 641.9,
+      "busyPct": 24.6
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 136.1,
+      "layoutMs": 0,
+      "otherMs": 776.9,
+      "busyPct": 30
+     },
+     "unmountMs": 8.1
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "line",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 18.3,
+     "mountLongestTaskMs": 0,
+     "heapMB": 1.8,
+     "updateMs": 17.5,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 224,
+      "layoutMs": 43.5,
+      "otherMs": 712.6,
+      "busyPct": 32.2
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 598.3,
+      "layoutMs": 23.6,
+      "otherMs": 753.7,
+      "busyPct": 45.1
+     },
+     "unmountMs": 13.3
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "line",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.5,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.1,
+     "updateMs": 17.1,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 284,
+      "layoutMs": 55.6,
+      "otherMs": 114.7,
+      "busyPct": 14.9
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 642.7,
+      "layoutMs": 39.6,
+      "otherMs": 162,
+      "busyPct": 27.7
+     },
+     "unmountMs": 13.5
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "line",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.6,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.1,
+     "updateMs": 17.3,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 289,
+      "layoutMs": 54.6,
+      "otherMs": 123.1,
+      "busyPct": 15.3
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 651.3,
+      "layoutMs": 38.8,
+      "otherMs": 176.2,
+      "busyPct": 28.4
+     },
+     "unmountMs": 12.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "line",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 96.4,
+     "mountLongestTaskMs": 73,
+     "heapMB": 2.1,
+     "updateMs": 47.1,
+     "pan": {
+      "fps": 34.5,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50.1,
+      "slowFrames": 76,
+      "frames": 104,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 163.1,
+      "layoutMs": 26.4,
+      "otherMs": 2865.4,
+      "busyPct": 99.7
+     },
+     "stream": {
+      "fps": 31.6,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50.1,
+      "slowFrames": 83,
+      "frames": 96,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 347.9,
+      "layoutMs": 13.9,
+      "otherMs": 2677.1,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13.9
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "line",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 11.5,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.2,
+     "updateMs": 14.2,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 323.7,
+      "layoutMs": 0,
+      "otherMs": 592,
+      "busyPct": 30
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 477.5,
+      "layoutMs": 0,
+      "otherMs": 537.6,
+      "busyPct": 33.3
+     },
+     "unmountMs": 12
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "line",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 54.5,
+     "mountLongestTaskMs": 50,
+     "heapMB": 21.1,
+     "updateMs": 67.4,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 590.6,
+      "layoutMs": 0,
+      "otherMs": 395.2,
+      "busyPct": 32.3
+     },
+     "stream": {
+      "fps": 23.9,
+      "p95FrameMs": 50.1,
+      "maxFrameMs": 66.7,
+      "slowFrames": 71,
+      "frames": 72,
+      "longTasks": 6,
+      "blockingMs": 29,
+      "scriptMs": 2846.1,
+      "layoutMs": 0,
+      "otherMs": 190,
+      "busyPct": 99.6
+     },
+     "unmountMs": 9.2
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "line",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 17.5,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 139.3,
+      "layoutMs": 0,
+      "otherMs": 777.5,
+      "busyPct": 30.1
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 311.6,
+      "layoutMs": 0,
+      "otherMs": 899.7,
+      "busyPct": 39.7
+     },
+     "unmountMs": 11.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "line",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 36.3,
+     "mountLongestTaskMs": 0,
+     "heapMB": 15.7,
+     "updateMs": 39.4,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 296.8,
+      "layoutMs": 42.9,
+      "otherMs": 696.2,
+      "busyPct": 34.1
+     },
+     "stream": {
+      "fps": 41.1,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.4,
+      "slowFrames": 57,
+      "frames": 124,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2536,
+      "layoutMs": 15.4,
+      "otherMs": 461.9,
+      "busyPct": 98.9
+     },
+     "unmountMs": 13.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "line",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 30.5,
+     "mountLongestTaskMs": 0,
+     "heapMB": 15.7,
+     "updateMs": 25.8,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 337.6,
+      "layoutMs": 52.7,
+      "otherMs": 106.5,
+      "busyPct": 16.4
+     },
+     "stream": {
+      "fps": 46.4,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.4,
+      "slowFrames": 41,
+      "frames": 140,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2920.9,
+      "layoutMs": 30.2,
+      "otherMs": 65.4,
+      "busyPct": 99
+     },
+     "unmountMs": 13.5
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "line",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 31,
+     "mountLongestTaskMs": 0,
+     "heapMB": 15.6,
+     "updateMs": 26,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 328.9,
+      "layoutMs": 53,
+      "otherMs": 104.7,
+      "busyPct": 16
+     },
+     "stream": {
+      "fps": 45.4,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50,
+      "slowFrames": 43,
+      "frames": 137,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2883.5,
+      "layoutMs": 29.6,
+      "otherMs": 97,
+      "busyPct": 98.8
+     },
+     "unmountMs": 13.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "line",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 116.3,
+     "mountLongestTaskMs": 74,
+     "heapMB": 15.9,
+     "updateMs": 52.9,
+     "pan": {
+      "fps": 34,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50,
+      "slowFrames": 77,
+      "frames": 103,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 202.6,
+      "layoutMs": 25.7,
+      "otherMs": 2840.1,
+      "busyPct": 99.4
+     },
+     "stream": {
+      "fps": 20.3,
+      "p95FrameMs": 50.1,
+      "maxFrameMs": 66.7,
+      "slowFrames": 62,
+      "frames": 62,
+      "longTasks": 16,
+      "blockingMs": 39,
+      "scriptMs": 1287.3,
+      "layoutMs": 8.3,
+      "otherMs": 1761,
+      "busyPct": 99.4
+     },
+     "unmountMs": 13.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "line",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.8,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.3,
+     "updateMs": 17.6,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 502.5,
+      "layoutMs": 0,
+      "otherMs": 552.4,
+      "busyPct": 34.6
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1580.2,
+      "layoutMs": 0,
+      "otherMs": 417.4,
+      "busyPct": 65.6
+     },
+     "unmountMs": 13.9
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "line",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 371.2,
+     "mountLongestTaskMs": 367,
+     "heapMB": 208.8,
+     "updateMs": 507.8,
+     "pan": {
+      "fps": 59,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.4,
+      "slowFrames": 3,
+      "frames": 178,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1507.3,
+      "layoutMs": 0,
+      "otherMs": 378.3,
+      "busyPct": 61.9
+     },
+     "stream": {
+      "fps": 2.3,
+      "p95FrameMs": 600,
+      "maxFrameMs": 600,
+      "slowFrames": 7,
+      "frames": 7,
+      "longTasks": 7,
+      "blockingMs": 2700,
+      "scriptMs": 3038,
+      "layoutMs": 0,
+      "otherMs": 17,
+      "busyPct": 99.3
+     },
+     "unmountMs": 13.5
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "line",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 25.5,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 20.7,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 410.1,
+      "layoutMs": 0,
+      "otherMs": 803.7,
+      "busyPct": 39.8
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1878.9,
+      "layoutMs": 0,
+      "otherMs": 702.3,
+      "busyPct": 84.7
+     },
+     "unmountMs": 13.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "area",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 18.2,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.4,
+     "updateMs": 17.2,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 256.4,
+      "layoutMs": 50.6,
+      "otherMs": 483.8,
+      "busyPct": 25.9
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 175.3,
+      "layoutMs": 27.6,
+      "otherMs": 655.6,
+      "busyPct": 28.2
+     },
+     "unmountMs": 10
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "area",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.3,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.4,
+     "updateMs": 17.1,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 275.2,
+      "layoutMs": 63.6,
+      "otherMs": 162.5,
+      "busyPct": 16.5
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 271,
+      "layoutMs": 45.6,
+      "otherMs": 136.6,
+      "busyPct": 14.9
+     },
+     "unmountMs": 9.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "area",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.3,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.4,
+     "updateMs": 17,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 258.5,
+      "layoutMs": 65.7,
+      "otherMs": 168.5,
+      "busyPct": 16.2
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 255.3,
+      "layoutMs": 42.8,
+      "otherMs": 121,
+      "busyPct": 13.7
+     },
+     "unmountMs": 10.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "area",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 129.6,
+     "mountLongestTaskMs": 109,
+     "heapMB": 0.3,
+     "updateMs": 85.1,
+     "pan": {
+      "fps": 53.4,
+      "p95FrameMs": 33.3,
+      "maxFrameMs": 66.6,
+      "slowFrames": 16,
+      "frames": 161,
+      "longTasks": 2,
+      "blockingMs": 42,
+      "scriptMs": 164.4,
+      "layoutMs": 32.7,
+      "otherMs": 2734.5,
+      "busyPct": 94.5
+     },
+     "stream": {
+      "fps": 14.3,
+      "p95FrameMs": 83.4,
+      "maxFrameMs": 83.4,
+      "slowFrames": 43,
+      "frames": 43,
+      "longTasks": 38,
+      "blockingMs": 881,
+      "scriptMs": 46.2,
+      "layoutMs": 6.9,
+      "otherMs": 2966.8,
+      "busyPct": 99.3
+     },
+     "unmountMs": 13.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "area",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.8,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.3,
+     "updateMs": 17,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 397.1,
+      "layoutMs": 0,
+      "otherMs": 338.7,
+      "busyPct": 24.1
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 262.2,
+      "layoutMs": 0,
+      "otherMs": 651.4,
+      "busyPct": 30
+     },
+     "unmountMs": 11.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "area",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.6,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.4,
+     "updateMs": 16.8,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 534.4,
+      "layoutMs": 0,
+      "otherMs": 314.7,
+      "busyPct": 27.8
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 499.3,
+      "layoutMs": 0,
+      "otherMs": 516,
+      "busyPct": 33.4
+     },
+     "unmountMs": 11.1
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "area",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.7,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 17.1,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 106.7,
+      "layoutMs": 0,
+      "otherMs": 491.9,
+      "busyPct": 19.6
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 85.9,
+      "layoutMs": 0,
+      "otherMs": 785.8,
+      "busyPct": 28.6
+     },
+     "unmountMs": 9.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "area",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.6,
+     "updateMs": 17.2,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 214.1,
+      "layoutMs": 41.2,
+      "otherMs": 627.3,
+      "busyPct": 29
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 266.1,
+      "layoutMs": 20.4,
+      "otherMs": 970.2,
+      "busyPct": 41.2
+     },
+     "unmountMs": 14.1
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "area",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.5,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.6,
+     "updateMs": 17.3,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 281.6,
+      "layoutMs": 58.4,
+      "otherMs": 140.8,
+      "busyPct": 15.8
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 369.6,
+      "layoutMs": 44.5,
+      "otherMs": 161,
+      "busyPct": 18.9
+     },
+     "unmountMs": 12.9
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "area",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.6,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.7,
+     "updateMs": 17.2,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 325.8,
+      "layoutMs": 60.9,
+      "otherMs": 161,
+      "busyPct": 18
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 378.4,
+      "layoutMs": 44.5,
+      "otherMs": 155.8,
+      "busyPct": 19
+     },
+     "unmountMs": 11.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "area",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 171.5,
+     "mountLongestTaskMs": 148,
+     "heapMB": 1,
+     "updateMs": 151.5,
+     "pan": {
+      "fps": 21.2,
+      "p95FrameMs": 116.6,
+      "maxFrameMs": 133.3,
+      "slowFrames": 61,
+      "frames": 64,
+      "longTasks": 11,
+      "blockingMs": 512,
+      "scriptMs": 83.5,
+      "layoutMs": 15.7,
+      "otherMs": 3040.1,
+      "busyPct": 99.4
+     },
+     "stream": {
+      "fps": 7.6,
+      "p95FrameMs": 150.1,
+      "maxFrameMs": 166.7,
+      "slowFrames": 23,
+      "frames": 23,
+      "longTasks": 23,
+      "blockingMs": 1870,
+      "scriptMs": 42.4,
+      "layoutMs": 4.1,
+      "otherMs": 2991.9,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "area",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.3,
+     "updateMs": 17.1,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 487.6,
+      "layoutMs": 0,
+      "otherMs": 560.9,
+      "busyPct": 34.4
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 319.5,
+      "layoutMs": 0,
+      "otherMs": 631.8,
+      "busyPct": 31.2
+     },
+     "unmountMs": 13.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "area",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 21.8,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.3,
+     "updateMs": 16.9,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 384,
+      "layoutMs": 0,
+      "otherMs": 391.1,
+      "busyPct": 25.4
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 879.3,
+      "layoutMs": 0,
+      "otherMs": 517.4,
+      "busyPct": 45.9
+     },
+     "unmountMs": 11.5
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "area",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 18.2,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 17.2,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 180,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 103,
+      "layoutMs": 0,
+      "otherMs": 724.1,
+      "busyPct": 27.3
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 126.3,
+      "layoutMs": 0,
+      "otherMs": 837.9,
+      "busyPct": 31.6
+     },
+     "unmountMs": 10.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "area",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 21,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2,
+     "updateMs": 17.4,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 275.6,
+      "layoutMs": 44.2,
+      "otherMs": 1032.3,
+      "busyPct": 44.4
+     },
+     "stream": {
+      "fps": 59.7,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.3,
+      "slowFrames": 1,
+      "frames": 180,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 701.1,
+      "layoutMs": 25.1,
+      "otherMs": 1398.3,
+      "busyPct": 69.7
+     },
+     "unmountMs": 13.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "area",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.4,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.1,
+     "updateMs": 17.1,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 364.4,
+      "layoutMs": 58.9,
+      "otherMs": 143.4,
+      "busyPct": 18.6
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 762.6,
+      "layoutMs": 47.1,
+      "otherMs": 188.4,
+      "busyPct": 32.7
+     },
+     "unmountMs": 12.9
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "area",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.8,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.1,
+     "updateMs": 17.2,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 356.1,
+      "layoutMs": 58.5,
+      "otherMs": 148.4,
+      "busyPct": 18.5
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 748.6,
+      "layoutMs": 47.1,
+      "otherMs": 183.7,
+      "busyPct": 32.1
+     },
+     "unmountMs": 13.3
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "area",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 173.2,
+     "mountLongestTaskMs": 146,
+     "heapMB": 2,
+     "updateMs": 144.8,
+     "pan": {
+      "fps": 7.5,
+      "p95FrameMs": 150,
+      "maxFrameMs": 183.3,
+      "slowFrames": 23,
+      "frames": 23,
+      "longTasks": 24,
+      "blockingMs": 1991,
+      "scriptMs": 60.4,
+      "layoutMs": 7.3,
+      "otherMs": 3139.9,
+      "busyPct": 99.6
+     },
+     "stream": {
+      "fps": 6.5,
+      "p95FrameMs": 183.4,
+      "maxFrameMs": 183.4,
+      "slowFrames": 20,
+      "frames": 20,
+      "longTasks": 20,
+      "blockingMs": 2069,
+      "scriptMs": 84,
+      "layoutMs": 2.9,
+      "otherMs": 2997.1,
+      "busyPct": 99.3
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "area",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 13.5,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.2,
+     "updateMs": 17.4,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 356.2,
+      "layoutMs": 0,
+      "otherMs": 741.7,
+      "busyPct": 36
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 447.1,
+      "layoutMs": 0,
+      "otherMs": 776.3,
+      "busyPct": 40.1
+     },
+     "unmountMs": 12.2
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "area",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 57.5,
+     "mountLongestTaskMs": 52,
+     "heapMB": 21.1,
+     "updateMs": 74.8,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 608.8,
+      "layoutMs": 0,
+      "otherMs": 536.8,
+      "busyPct": 37.5
+     },
+     "stream": {
+      "fps": 22.7,
+      "p95FrameMs": 50.1,
+      "maxFrameMs": 66.7,
+      "slowFrames": 66,
+      "frames": 69,
+      "longTasks": 10,
+      "blockingMs": 63,
+      "scriptMs": 2777.1,
+      "layoutMs": 0,
+      "otherMs": 266.6,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "area",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.6,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 17.2,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 139.9,
+      "layoutMs": 0,
+      "otherMs": 878.7,
+      "busyPct": 33.4
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 316,
+      "layoutMs": 0,
+      "otherMs": 960.5,
+      "busyPct": 41.9
+     },
+     "unmountMs": 11.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "area",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 37.6,
+     "mountLongestTaskMs": 0,
+     "heapMB": 15.7,
+     "updateMs": 30.1,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 265.2,
+      "layoutMs": 34.4,
+      "otherMs": 902.5,
+      "busyPct": 39.5
+     },
+     "stream": {
+      "fps": 39.4,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.4,
+      "slowFrames": 62,
+      "frames": 119,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2339.9,
+      "layoutMs": 14.9,
+      "otherMs": 671.3,
+      "busyPct": 99.3
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "area",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 30.1,
+     "mountLongestTaskMs": 0,
+     "heapMB": 15.8,
+     "updateMs": 37.7,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 387.1,
+      "layoutMs": 52.5,
+      "otherMs": 104.7,
+      "busyPct": 17.9
+     },
+     "stream": {
+      "fps": 45.1,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 66.7,
+      "slowFrames": 41,
+      "frames": 136,
+      "longTasks": 1,
+      "blockingMs": 14,
+      "scriptMs": 2888.9,
+      "layoutMs": 34.8,
+      "otherMs": 88.3,
+      "busyPct": 98.8
+     },
+     "unmountMs": 14.1
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "area",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 31.4,
+     "mountLongestTaskMs": 0,
+     "heapMB": 15.6,
+     "updateMs": 26.6,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 388.4,
+      "layoutMs": 53,
+      "otherMs": 101.7,
+      "busyPct": 17.9
+     },
+     "stream": {
+      "fps": 45.1,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 66.7,
+      "slowFrames": 43,
+      "frames": 136,
+      "longTasks": 1,
+      "blockingMs": 18,
+      "scriptMs": 2889.6,
+      "layoutMs": 33.4,
+      "otherMs": 82.8,
+      "busyPct": 98.6
+     },
+     "unmountMs": 13
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "area",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 216.7,
+     "mountLongestTaskMs": 175,
+     "heapMB": 16,
+     "updateMs": 164.1,
+     "pan": {
+      "fps": 7.9,
+      "p95FrameMs": 166.7,
+      "maxFrameMs": 183.3,
+      "slowFrames": 24,
+      "frames": 24,
+      "longTasks": 25,
+      "blockingMs": 1929,
+      "scriptMs": 70.2,
+      "layoutMs": 7.6,
+      "otherMs": 3120,
+      "busyPct": 99.6
+     },
+     "stream": {
+      "fps": 6.6,
+      "p95FrameMs": 216.6,
+      "maxFrameMs": 216.6,
+      "slowFrames": 20,
+      "frames": 20,
+      "longTasks": 20,
+      "blockingMs": 2012,
+      "scriptMs": 446.3,
+      "layoutMs": 3,
+      "otherMs": 2574.8,
+      "busyPct": 99.7
+     },
+     "unmountMs": 13.1
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "area",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 19.8,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.3,
+     "updateMs": 19.1,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 513.8,
+      "layoutMs": 0,
+      "otherMs": 744.1,
+      "busyPct": 41.3
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1679.4,
+      "layoutMs": 0,
+      "otherMs": 635.4,
+      "busyPct": 76
+     },
+     "unmountMs": 13.3
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "area",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 388.8,
+     "mountLongestTaskMs": 384,
+     "heapMB": 208.8,
+     "updateMs": 496.3,
+     "pan": {
+      "fps": 59,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.4,
+      "slowFrames": 3,
+      "frames": 178,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1562,
+      "layoutMs": 0,
+      "otherMs": 529.7,
+      "busyPct": 68.7
+     },
+     "stream": {
+      "fps": 2.4,
+      "p95FrameMs": 550.1,
+      "maxFrameMs": 550.1,
+      "slowFrames": 8,
+      "frames": 8,
+      "longTasks": 8,
+      "blockingMs": 2914,
+      "scriptMs": 3293.4,
+      "layoutMs": 0,
+      "otherMs": 26.1,
+      "busyPct": 99.4
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "area",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 25.4,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 22.8,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 421.6,
+      "layoutMs": 0,
+      "otherMs": 889.7,
+      "busyPct": 43.1
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 180,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1918.4,
+      "layoutMs": 0,
+      "otherMs": 786.1,
+      "busyPct": 89.2
+     },
+     "unmountMs": 13.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "bar",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 18.3,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.3,
+     "updateMs": 17,
+     "pan": {
+      "fps": 59,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.4,
+      "slowFrames": 3,
+      "frames": 178,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 441.5,
+      "layoutMs": 93.1,
+      "otherMs": 688,
+      "busyPct": 40.1
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 535,
+      "layoutMs": 55.8,
+      "otherMs": 700.2,
+      "busyPct": 42.4
+     },
+     "unmountMs": 13.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "bar",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 18,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.4,
+     "updateMs": 17,
+     "pan": {
+      "fps": 58.3,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 49.9,
+      "slowFrames": 4,
+      "frames": 176,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 442.7,
+      "layoutMs": 96.1,
+      "otherMs": 295.5,
+      "busyPct": 27.4
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 718,
+      "layoutMs": 125.7,
+      "otherMs": 160.1,
+      "busyPct": 33
+     },
+     "unmountMs": 10.3
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "bar",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.7,
+     "updateMs": 17.4,
+     "pan": {
+      "fps": 58.3,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 50,
+      "slowFrames": 4,
+      "frames": 176,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 449.2,
+      "layoutMs": 98.1,
+      "otherMs": 266.8,
+      "busyPct": 26.7
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 712.4,
+      "layoutMs": 127.2,
+      "otherMs": 167.5,
+      "busyPct": 33
+     },
+     "unmountMs": 10.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "bar",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 115.4,
+     "mountLongestTaskMs": 87,
+     "heapMB": 1.4,
+     "updateMs": 55.7,
+     "pan": {
+      "fps": 56,
+      "p95FrameMs": 33.3,
+      "maxFrameMs": 50.1,
+      "slowFrames": 10,
+      "frames": 169,
+      "longTasks": 2,
+      "blockingMs": 2,
+      "scriptMs": 250.1,
+      "layoutMs": 58.2,
+      "otherMs": 2334.7,
+      "busyPct": 86.1
+     },
+     "stream": {
+      "fps": 24.6,
+      "p95FrameMs": 50.1,
+      "maxFrameMs": 66.7,
+      "slowFrames": 75,
+      "frames": 75,
+      "longTasks": 4,
+      "blockingMs": 25,
+      "scriptMs": 221.8,
+      "layoutMs": 22.7,
+      "otherMs": 2811,
+      "busyPct": 99.4
+     },
+     "unmountMs": 10.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "bar",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.5,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.4,
+     "updateMs": 17,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 762.1,
+      "layoutMs": 0,
+      "otherMs": 269,
+      "busyPct": 33.8
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 725.2,
+      "layoutMs": 0,
+      "otherMs": 392.1,
+      "busyPct": 36.7
+     },
+     "unmountMs": 12.3
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "bar",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 297.5,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.3,
+     "updateMs": 306.3,
+     "pan": {
+      "fps": 49.1,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 299.9,
+      "slowFrames": 2,
+      "frames": 148,
+      "longTasks": 3,
+      "blockingMs": 747,
+      "scriptMs": 523,
+      "layoutMs": 0,
+      "otherMs": 1031.5,
+      "busyPct": 46.4
+     },
+     "stream": {
+      "fps": 3.5,
+      "p95FrameMs": 283.4,
+      "maxFrameMs": 283.4,
+      "slowFrames": 11,
+      "frames": 11,
+      "longTasks": 11,
+      "blockingMs": 2546,
+      "scriptMs": 28.1,
+      "layoutMs": 0,
+      "otherMs": 3079.2,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "bar",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 17,
+     "pan": {
+      "fps": 54.7,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 183.4,
+      "slowFrames": 2,
+      "frames": 165,
+      "longTasks": 2,
+      "blockingMs": 213,
+      "scriptMs": 103.8,
+      "layoutMs": 0,
+      "otherMs": 730.4,
+      "busyPct": 27.4
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 69.9,
+      "layoutMs": 0,
+      "otherMs": 963.5,
+      "busyPct": 33.9
+     },
+     "unmountMs": 7.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 48.7,
+     "mountLongestTaskMs": 0,
+     "heapMB": 3,
+     "updateMs": 43.4,
+     "pan": {
+      "fps": 53.4,
+      "p95FrameMs": 33.3,
+      "maxFrameMs": 33.4,
+      "slowFrames": 20,
+      "frames": 161,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 815.1,
+      "layoutMs": 50.2,
+      "otherMs": 2002.2,
+      "busyPct": 93.6
+     },
+     "stream": {
+      "fps": 30,
+      "p95FrameMs": 49.9,
+      "maxFrameMs": 50,
+      "slowFrames": 86,
+      "frames": 91,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1626.6,
+      "layoutMs": 26,
+      "otherMs": 1382.6,
+      "busyPct": 99.3
+     },
+     "unmountMs": 13.3
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 57.1,
+     "mountLongestTaskMs": 51,
+     "heapMB": 4.1,
+     "updateMs": 53.3,
+     "pan": {
+      "fps": 55.4,
+      "p95FrameMs": 33.3,
+      "maxFrameMs": 50,
+      "slowFrames": 11,
+      "frames": 167,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1164.2,
+      "layoutMs": 149,
+      "otherMs": 300.7,
+      "busyPct": 52.8
+     },
+     "stream": {
+      "fps": 24.9,
+      "p95FrameMs": 50.1,
+      "maxFrameMs": 66.7,
+      "slowFrames": 75,
+      "frames": 75,
+      "longTasks": 2,
+      "blockingMs": 8,
+      "scriptMs": 2447.6,
+      "layoutMs": 339.8,
+      "otherMs": 127.3,
+      "busyPct": 95.6
+     },
+     "unmountMs": 10.1
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 59.8,
+     "mountLongestTaskMs": 53,
+     "heapMB": 4.1,
+     "updateMs": 50.6,
+     "pan": {
+      "fps": 56,
+      "p95FrameMs": 33.3,
+      "maxFrameMs": 50,
+      "slowFrames": 11,
+      "frames": 169,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1131.5,
+      "layoutMs": 147.3,
+      "otherMs": 288.7,
+      "busyPct": 51.2
+     },
+     "stream": {
+      "fps": 24.9,
+      "p95FrameMs": 50.1,
+      "maxFrameMs": 66.6,
+      "slowFrames": 75,
+      "frames": 75,
+      "longTasks": 2,
+      "blockingMs": 4,
+      "scriptMs": 2438.6,
+      "layoutMs": 347.7,
+      "otherMs": 127.6,
+      "busyPct": 95.4
+     },
+     "unmountMs": 0.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 322.9,
+     "mountLongestTaskMs": 273,
+     "heapMB": 9.2,
+     "updateMs": 287.2,
+     "pan": {
+      "fps": 28.2,
+      "p95FrameMs": 50,
+      "maxFrameMs": 250,
+      "slowFrames": 62,
+      "frames": 85,
+      "longTasks": 7,
+      "blockingMs": 587,
+      "scriptMs": 429.3,
+      "layoutMs": 32.2,
+      "otherMs": 2790.4,
+      "busyPct": 98.8
+     },
+     "stream": {
+      "fps": 4.2,
+      "p95FrameMs": 266.7,
+      "maxFrameMs": 266.7,
+      "slowFrames": 13,
+      "frames": 13,
+      "longTasks": 13,
+      "blockingMs": 2412,
+      "scriptMs": 252,
+      "layoutMs": 4.5,
+      "otherMs": 2818.5,
+      "busyPct": 99.7
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 59,
+     "mountLongestTaskMs": 0,
+     "heapMB": 1.9,
+     "updateMs": 54.2,
+     "pan": {
+      "fps": 33,
+      "p95FrameMs": 50,
+      "maxFrameMs": 50.1,
+      "slowFrames": 76,
+      "frames": 100,
+      "longTasks": 1,
+      "blockingMs": 1,
+      "scriptMs": 2726.8,
+      "layoutMs": 0,
+      "otherMs": 347.4,
+      "busyPct": 99.8
+     },
+     "stream": {
+      "fps": 27.5,
+      "p95FrameMs": 50,
+      "maxFrameMs": 50.1,
+      "slowFrames": 83,
+      "frames": 83,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2262,
+      "layoutMs": 0,
+      "otherMs": 762.2,
+      "busyPct": 99.6
+     },
+     "unmountMs": 13.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 100.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.8,
+     "updateMs": 95.1,
+     "pan": {
+      "fps": 15.6,
+      "p95FrameMs": 100.1,
+      "maxFrameMs": 383.2,
+      "slowFrames": 28,
+      "frames": 48,
+      "longTasks": 26,
+      "blockingMs": 1473,
+      "scriptMs": 127.1,
+      "layoutMs": 0,
+      "otherMs": 3056.2,
+      "busyPct": 97.6
+     },
+     "stream": {
+      "fps": 11.7,
+      "p95FrameMs": 100,
+      "maxFrameMs": 100,
+      "slowFrames": 36,
+      "frames": 36,
+      "longTasks": 36,
+      "blockingMs": 1276,
+      "scriptMs": 285.1,
+      "layoutMs": 0,
+      "otherMs": 2816.2,
+      "busyPct": 99.8
+     },
+     "unmountMs": 11.3
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 80.1,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 97.8,
+     "pan": {
+      "fps": 18.4,
+      "p95FrameMs": 116.7,
+      "maxFrameMs": 200,
+      "slowFrames": 30,
+      "frames": 56,
+      "longTasks": 26,
+      "blockingMs": 1247,
+      "scriptMs": 28.8,
+      "layoutMs": 0,
+      "otherMs": 2971.7,
+      "busyPct": 95
+     },
+     "stream": {
+      "fps": 13.6,
+      "p95FrameMs": 83.4,
+      "maxFrameMs": 83.4,
+      "slowFrames": 42,
+      "frames": 42,
+      "longTasks": 42,
+      "blockingMs": 969,
+      "scriptMs": 56.1,
+      "layoutMs": 0,
+      "otherMs": 3033.8,
+      "busyPct": 99.4
+     },
+     "unmountMs": 13.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "bar",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 365.4,
+     "mountLongestTaskMs": 232,
+     "heapMB": 28.6,
+     "updateMs": 370.4,
+     "pan": {
+      "fps": 18.2,
+      "p95FrameMs": 116.6,
+      "maxFrameMs": 283.4,
+      "slowFrames": 54,
+      "frames": 55,
+      "longTasks": 11,
+      "blockingMs": 777,
+      "scriptMs": 2205.2,
+      "layoutMs": 21.5,
+      "otherMs": 1129.6,
+      "busyPct": 99.2
+     },
+     "stream": {
+      "fps": 3.2,
+      "p95FrameMs": 333.3,
+      "maxFrameMs": 333.3,
+      "slowFrames": 10,
+      "frames": 10,
+      "longTasks": 10,
+      "blockingMs": 2641,
+      "scriptMs": 1854,
+      "layoutMs": 3.2,
+      "otherMs": 1294.3,
+      "busyPct": 99.2
+     },
+     "unmountMs": 13.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "bar",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 479.1,
+     "mountLongestTaskMs": 433,
+     "heapMB": 39.7,
+     "updateMs": 580.2,
+     "pan": {
+      "fps": 13.2,
+      "p95FrameMs": 316.7,
+      "maxFrameMs": 450,
+      "slowFrames": 40,
+      "frames": 40,
+      "longTasks": 16,
+      "blockingMs": 1548,
+      "scriptMs": 2130.1,
+      "layoutMs": 183.1,
+      "otherMs": 1199.3,
+      "busyPct": 99.8
+     },
+     "stream": {
+      "fps": 1.5,
+      "p95FrameMs": 933.3,
+      "maxFrameMs": 933.3,
+      "slowFrames": 5,
+      "frames": 5,
+      "longTasks": 6,
+      "blockingMs": 3969,
+      "scriptMs": 2160.1,
+      "layoutMs": 269,
+      "otherMs": 1845.7,
+      "busyPct": 99.7
+     },
+     "unmountMs": 14
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "bar",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 2684.8,
+     "mountLongestTaskMs": 2333,
+     "heapMB": 93.6,
+     "updateMs": 1968.6,
+     "pan": {
+      "fps": 3.3,
+      "p95FrameMs": 1683.3,
+      "maxFrameMs": 1683.3,
+      "slowFrames": 9,
+      "frames": 10,
+      "longTasks": 10,
+      "blockingMs": 4575,
+      "scriptMs": 467,
+      "layoutMs": 3.9,
+      "otherMs": 4614,
+      "busyPct": 99.5
+     },
+     "stream": {
+      "fps": 0.5,
+      "p95FrameMs": 2133.3,
+      "maxFrameMs": 2133.3,
+      "slowFrames": 2,
+      "frames": 2,
+      "longTasks": 2,
+      "blockingMs": 4048,
+      "scriptMs": 363.1,
+      "layoutMs": 0.7,
+      "otherMs": 3786.6,
+      "busyPct": 99.7
+     },
+     "unmountMs": 13.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "bar",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 430.1,
+     "mountLongestTaskMs": 417,
+     "heapMB": 17.6,
+     "updateMs": 389.6,
+     "pan": {
+      "fps": 3.5,
+      "p95FrameMs": 349.9,
+      "maxFrameMs": 349.9,
+      "slowFrames": 11,
+      "frames": 11,
+      "longTasks": 12,
+      "blockingMs": 2870,
+      "scriptMs": 3119.3,
+      "layoutMs": 0,
+      "otherMs": 379.3,
+      "busyPct": 100
+     },
+     "stream": {
+      "fps": 2.9,
+      "p95FrameMs": 350.1,
+      "maxFrameMs": 350.1,
+      "slowFrames": 9,
+      "frames": 9,
+      "longTasks": 9,
+      "blockingMs": 2662,
+      "scriptMs": 3010.3,
+      "layoutMs": 0,
+      "otherMs": 132,
+      "busyPct": 100
+     },
+     "unmountMs": 2
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "bar",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 1398.2,
+     "mountLongestTaskMs": 1313,
+     "heapMB": 23.7,
+     "updateMs": 1275.4,
+     "pan": {
+      "fps": 3.3,
+      "p95FrameMs": 1566.6,
+      "maxFrameMs": 1566.6,
+      "slowFrames": 9,
+      "frames": 10,
+      "longTasks": 7,
+      "blockingMs": 3844,
+      "scriptMs": 103.6,
+      "layoutMs": 0,
+      "otherMs": 4260.8,
+      "busyPct": 99.8
+     },
+     "stream": {
+      "fps": 0.6,
+      "p95FrameMs": 1616.6,
+      "maxFrameMs": 1616.6,
+      "slowFrames": 2,
+      "frames": 2,
+      "longTasks": 2,
+      "blockingMs": 3023,
+      "scriptMs": 133.2,
+      "layoutMs": 0,
+      "otherMs": 3005.4,
+      "busyPct": 99.7
+     },
+     "unmountMs": 6.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "bar",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 1299.4,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 1212.8,
+     "pan": {
+      "fps": 16.6,
+      "p95FrameMs": 50,
+      "maxFrameMs": 1283.3,
+      "slowFrames": 43,
+      "frames": 50,
+      "longTasks": 4,
+      "blockingMs": 2715,
+      "scriptMs": 72.8,
+      "layoutMs": 0,
+      "otherMs": 4483.4,
+      "busyPct": 99.9
+     },
+     "stream": {
+      "fps": 0.7,
+      "p95FrameMs": 1649.9,
+      "maxFrameMs": 1649.9,
+      "slowFrames": 2,
+      "frames": 2,
+      "longTasks": 2,
+      "blockingMs": 2980,
+      "scriptMs": 23.1,
+      "layoutMs": 0,
+      "otherMs": 3058.5,
+      "busyPct": 99.8
+     },
+     "unmountMs": 13.3
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "bar",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 3116.2,
+     "mountLongestTaskMs": 2297,
+     "heapMB": 314.9,
+     "updateMs": 3500.3,
+     "pan": {
+      "fps": 0.6,
+      "p95FrameMs": 3333.2,
+      "maxFrameMs": 3333.2,
+      "slowFrames": 1,
+      "frames": 2,
+      "longTasks": 2,
+      "blockingMs": 6685,
+      "scriptMs": 2112.6,
+      "layoutMs": 0.6,
+      "otherMs": 4692,
+      "busyPct": 99.8
+     },
+     "stream": {
+      "fps": 0.3,
+      "p95FrameMs": 3000,
+      "maxFrameMs": 3000,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 1,
+      "blockingMs": 2960,
+      "scriptMs": 2182.1,
+      "layoutMs": 0.3,
+      "otherMs": 829.4,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "bar",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 4739.9,
+     "mountLongestTaskMs": 4310,
+     "heapMB": 428.1,
+     "updateMs": 5924.8,
+     "pan": {
+      "fps": 0,
+      "p95FrameMs": 20149.1,
+      "maxFrameMs": 20149.1,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 1,
+      "blockingMs": 20111,
+      "scriptMs": 20.5,
+      "layoutMs": 0,
+      "otherMs": 20172.6,
+      "busyPct": 100
+     },
+     "stream": {
+      "fps": 0.2,
+      "p95FrameMs": 6666.4,
+      "maxFrameMs": 6666.4,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 2,
+      "blockingMs": 32230,
+      "scriptMs": 6187.5,
+      "layoutMs": 480.2,
+      "otherMs": 25689.3,
+      "busyPct": 100
+     },
+     "unmountMs": 1
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "bar",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 14628.7,
+     "mountLongestTaskMs": 11782,
+     "heapMB": 837,
+     "updateMs": 24718.2,
+     "pan": {
+      "fps": 0.1,
+      "p95FrameMs": 23549,
+      "maxFrameMs": 23549,
+      "slowFrames": 1,
+      "frames": 2,
+      "longTasks": 2,
+      "blockingMs": 48403,
+      "scriptMs": 2801,
+      "layoutMs": 0.5,
+      "otherMs": 45773.6,
+      "busyPct": 100
+     },
+     "stream": {
+      "fps": 0.1,
+      "p95FrameMs": 15582.8,
+      "maxFrameMs": 15582.8,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 1,
+      "blockingMs": 15531,
+      "scriptMs": 3093.7,
+      "layoutMs": 0.4,
+      "otherMs": 12517.6,
+      "busyPct": 100
+     },
+     "unmountMs": 6.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "bar",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 3751.2,
+     "mountLongestTaskMs": 3748,
+     "heapMB": 164.3,
+     "updateMs": 3691.3,
+     "pan": {
+      "fps": 0.3,
+      "p95FrameMs": 3749.9,
+      "maxFrameMs": 3749.9,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 2,
+      "blockingMs": 7644,
+      "scriptMs": 3756.6,
+      "layoutMs": 0,
+      "otherMs": 3991.1,
+      "busyPct": 100
+     },
+     "stream": {
+      "fps": 0.2,
+      "p95FrameMs": 4366.5,
+      "maxFrameMs": 4366.5,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 1,
+      "blockingMs": 4331,
+      "scriptMs": 4378.2,
+      "layoutMs": 0,
+      "otherMs": 14.2,
+      "busyPct": 99.6
+     },
+     "unmountMs": 0.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "bar",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 22574,
+     "mountLongestTaskMs": 21876,
+     "heapMB": 235.5,
+     "updateMs": 38321.9,
+     "pan": {
+      "fps": 0.1,
+      "p95FrameMs": 39048.4,
+      "maxFrameMs": 39048.4,
+      "slowFrames": 2,
+      "frames": 2,
+      "longTasks": 4,
+      "blockingMs": 103554,
+      "scriptMs": 737.2,
+      "layoutMs": 0,
+      "otherMs": 103025.1,
+      "busyPct": 100
+     },
+     "stream": {
+      "fps": 0,
+      "p95FrameMs": 20332.6,
+      "maxFrameMs": 20332.6,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 1,
+      "blockingMs": 20284,
+      "scriptMs": 892.7,
+      "layoutMs": 0,
+      "otherMs": 19461.8,
+      "busyPct": 100
+     },
+     "unmountMs": 11.2
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "bar",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 22795,
+     "mountLongestTaskMs": 125,
+     "heapMB": 0.1,
+     "updateMs": 37793.6,
+     "pan": {
+      "fps": 0,
+      "p95FrameMs": 37715.1,
+      "maxFrameMs": 37715.1,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 2,
+      "blockingMs": 77483,
+      "scriptMs": 261.8,
+      "layoutMs": 0,
+      "otherMs": 77323.9,
+      "busyPct": 100
+     },
+     "stream": {
+      "fps": 0,
+      "p95FrameMs": 22299.1,
+      "maxFrameMs": 22299.1,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 1,
+      "blockingMs": 22258,
+      "scriptMs": 121.6,
+      "layoutMs": 0,
+      "otherMs": 22201.5,
+      "busyPct": 100
+     },
+     "unmountMs": 1.9
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "scatter",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 18,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.4,
+     "updateMs": 16.9,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 257.4,
+      "layoutMs": 141.6,
+      "otherMs": 380,
+      "busyPct": 25.6
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 251.4,
+      "layoutMs": 3.7,
+      "otherMs": 927.3,
+      "busyPct": 38.8
+     },
+     "unmountMs": 13
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "scatter",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.3,
+     "updateMs": 15,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 291.5,
+      "layoutMs": 187.3,
+      "otherMs": 191.2,
+      "busyPct": 22
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 180,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 238.6,
+      "layoutMs": 91,
+      "otherMs": 97.5,
+      "busyPct": 14.1
+     },
+     "unmountMs": 12.3
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "scatter",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 18,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.4,
+     "updateMs": 17.4,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 284.5,
+      "layoutMs": 183.1,
+      "otherMs": 186.4,
+      "busyPct": 21.5
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 231.2,
+      "layoutMs": 91.2,
+      "otherMs": 98.2,
+      "busyPct": 13.8
+     },
+     "unmountMs": 12.9
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "scatter",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 73.9,
+     "mountLongestTaskMs": 57,
+     "heapMB": 0.7,
+     "updateMs": 50.2,
+     "pan": {
+      "fps": 59.3,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 33.4,
+      "slowFrames": 2,
+      "frames": 179,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 227.8,
+      "layoutMs": 141.3,
+      "otherMs": 1381.1,
+      "busyPct": 57.2
+     },
+     "stream": {
+      "fps": 40,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50,
+      "slowFrames": 59,
+      "frames": 120,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 106.9,
+      "layoutMs": 2.5,
+      "otherMs": 2892.3,
+      "busyPct": 99.2
+     },
+     "unmountMs": 14
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "scatter",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.7,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.4,
+     "updateMs": 16.8,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 416.3,
+      "layoutMs": 0,
+      "otherMs": 323.4,
+      "busyPct": 24.3
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 278.2,
+      "layoutMs": 0,
+      "otherMs": 914.1,
+      "busyPct": 39.1
+     },
+     "unmountMs": 10.3
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "scatter",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 26.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.1,
+     "updateMs": 16.9,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 623.3,
+      "layoutMs": 0,
+      "otherMs": 180.9,
+      "busyPct": 26.3
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1136.9,
+      "layoutMs": 0,
+      "otherMs": 299.4,
+      "busyPct": 47.2
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "scatter",
+   "points": 1000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 17.7,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 17,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 180,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 131.6,
+      "layoutMs": 0,
+      "otherMs": 331.8,
+      "busyPct": 15.3
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 204.5,
+      "layoutMs": 0,
+      "otherMs": 552.5,
+      "busyPct": 24.8
+     },
+     "unmountMs": 9.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 58.6,
+     "mountLongestTaskMs": 0,
+     "heapMB": 1.1,
+     "updateMs": 48.5,
+     "pan": {
+      "fps": 56.4,
+      "p95FrameMs": 33.3,
+      "maxFrameMs": 50,
+      "slowFrames": 9,
+      "frames": 170,
+      "longTasks": 1,
+      "blockingMs": 2,
+      "scriptMs": 392.6,
+      "layoutMs": 41.9,
+      "otherMs": 1048.1,
+      "busyPct": 48.1
+     },
+     "stream": {
+      "fps": 21.4,
+      "p95FrameMs": 50.1,
+      "maxFrameMs": 50.1,
+      "slowFrames": 65,
+      "frames": 65,
+      "longTasks": 2,
+      "blockingMs": 2,
+      "scriptMs": 603.9,
+      "layoutMs": 0.3,
+      "otherMs": 2428.1,
+      "busyPct": 99.6
+     },
+     "unmountMs": 13.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 22.2,
+     "mountLongestTaskMs": 0,
+     "heapMB": 1.5,
+     "updateMs": 20.2,
+     "pan": {
+      "fps": 53.7,
+      "p95FrameMs": 33.3,
+      "maxFrameMs": 83.4,
+      "slowFrames": 10,
+      "frames": 162,
+      "longTasks": 4,
+      "blockingMs": 55,
+      "scriptMs": 327.1,
+      "layoutMs": 123.8,
+      "otherMs": 473,
+      "busyPct": 30.4
+     },
+     "stream": {
+      "fps": 14.2,
+      "p95FrameMs": 83.4,
+      "maxFrameMs": 83.4,
+      "slowFrames": 42,
+      "frames": 43,
+      "longTasks": 42,
+      "blockingMs": 735,
+      "scriptMs": 388.6,
+      "layoutMs": 224.4,
+      "otherMs": 2325.1,
+      "busyPct": 94.4
+     },
+     "unmountMs": 13.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 22.3,
+     "mountLongestTaskMs": 0,
+     "heapMB": 1.5,
+     "updateMs": 19.8,
+     "pan": {
+      "fps": 53.7,
+      "p95FrameMs": 33.3,
+      "maxFrameMs": 83.3,
+      "slowFrames": 10,
+      "frames": 162,
+      "longTasks": 4,
+      "blockingMs": 42,
+      "scriptMs": 335.2,
+      "layoutMs": 126.2,
+      "otherMs": 462.3,
+      "busyPct": 30.3
+     },
+     "stream": {
+      "fps": 14.2,
+      "p95FrameMs": 83.4,
+      "maxFrameMs": 100.1,
+      "slowFrames": 42,
+      "frames": 43,
+      "longTasks": 42,
+      "blockingMs": 729,
+      "scriptMs": 401,
+      "layoutMs": 220.2,
+      "otherMs": 2316.8,
+      "busyPct": 94.5
+     },
+     "unmountMs": 13.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 254.2,
+     "mountLongestTaskMs": 235,
+     "heapMB": 1.8,
+     "updateMs": 227.7,
+     "pan": {
+      "fps": 47.7,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 200.1,
+      "slowFrames": 14,
+      "frames": 144,
+      "longTasks": 6,
+      "blockingMs": 436,
+      "scriptMs": 170.2,
+      "layoutMs": 35.5,
+      "otherMs": 2798,
+      "busyPct": 93
+     },
+     "stream": {
+      "fps": 4.7,
+      "p95FrameMs": 233.3,
+      "maxFrameMs": 233.3,
+      "slowFrames": 15,
+      "frames": 15,
+      "longTasks": 15,
+      "blockingMs": 2414,
+      "scriptMs": 26.5,
+      "layoutMs": 0.2,
+      "otherMs": 3149.9,
+      "busyPct": 99.7
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 60.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 1.6,
+     "updateMs": 53.5,
+     "pan": {
+      "fps": 56.7,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 50,
+      "slowFrames": 8,
+      "frames": 171,
+      "longTasks": 1,
+      "blockingMs": 2,
+      "scriptMs": 724.1,
+      "layoutMs": 0,
+      "otherMs": 1021.2,
+      "busyPct": 56.9
+     },
+     "stream": {
+      "fps": 21.1,
+      "p95FrameMs": 50.1,
+      "maxFrameMs": 50.1,
+      "slowFrames": 64,
+      "frames": 64,
+      "longTasks": 4,
+      "blockingMs": 9,
+      "scriptMs": 358.2,
+      "layoutMs": 0,
+      "otherMs": 2679.6,
+      "busyPct": 99.3
+     },
+     "unmountMs": 13.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 48.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.9,
+     "updateMs": 35.8,
+     "pan": {
+      "fps": 59,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.4,
+      "slowFrames": 3,
+      "frames": 178,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 973.4,
+      "layoutMs": 0,
+      "otherMs": 531.5,
+      "busyPct": 48.9
+     },
+     "stream": {
+      "fps": 32,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50,
+      "slowFrames": 83,
+      "frames": 97,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 974,
+      "layoutMs": 0,
+      "otherMs": 2075,
+      "busyPct": 99.3
+     },
+     "unmountMs": 11.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 22.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 21.4,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 219.5,
+      "layoutMs": 0,
+      "otherMs": 655.7,
+      "busyPct": 28.7
+     },
+     "stream": {
+      "fps": 58,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.4,
+      "slowFrames": 6,
+      "frames": 175,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 497,
+      "layoutMs": 0,
+      "otherMs": 2519.8,
+      "busyPct": 99.1
+     },
+     "unmountMs": 14
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "scatter",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 433.5,
+     "mountLongestTaskMs": 95,
+     "heapMB": 7.6,
+     "updateMs": 427.4,
+     "pan": {
+      "fps": 28,
+      "p95FrameMs": 50,
+      "maxFrameMs": 416.6,
+      "slowFrames": 58,
+      "frames": 85,
+      "longTasks": 7,
+      "blockingMs": 894,
+      "scriptMs": 674,
+      "layoutMs": 21.5,
+      "otherMs": 2756.3,
+      "busyPct": 99.8
+     },
+     "stream": {
+      "fps": 2.4,
+      "p95FrameMs": 416.7,
+      "maxFrameMs": 416.7,
+      "slowFrames": 8,
+      "frames": 8,
+      "longTasks": 8,
+      "blockingMs": 2919,
+      "scriptMs": 671.9,
+      "layoutMs": 0.3,
+      "otherMs": 2662.4,
+      "busyPct": 99.7
+     },
+     "unmountMs": 12.2
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "scatter",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 429,
+     "mountLongestTaskMs": 94,
+     "heapMB": 7.3,
+     "updateMs": 426.2,
+     "pan": {
+      "fps": 18.9,
+      "p95FrameMs": 183.3,
+      "maxFrameMs": 416.7,
+      "slowFrames": 55,
+      "frames": 57,
+      "longTasks": 6,
+      "blockingMs": 1144,
+      "scriptMs": 531.8,
+      "layoutMs": 181.4,
+      "otherMs": 2440.3,
+      "busyPct": 91.7
+     },
+     "stream": {
+      "fps": 2.4,
+      "p95FrameMs": 433.3,
+      "maxFrameMs": 433.3,
+      "slowFrames": 8,
+      "frames": 8,
+      "longTasks": 8,
+      "blockingMs": 2927,
+      "scriptMs": 685.9,
+      "layoutMs": 0.3,
+      "otherMs": 2648.8,
+      "busyPct": 99.4
+     },
+     "unmountMs": 13.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "scatter",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 1994.9,
+     "mountLongestTaskMs": 1960,
+     "heapMB": 11.4,
+     "updateMs": 2006,
+     "pan": {
+      "fps": 3.6,
+      "p95FrameMs": 1950,
+      "maxFrameMs": 1950,
+      "slowFrames": 11,
+      "frames": 11,
+      "longTasks": 12,
+      "blockingMs": 4501,
+      "scriptMs": 68.9,
+      "layoutMs": 3.5,
+      "otherMs": 5050.7,
+      "busyPct": 100
+     },
+     "stream": {
+      "fps": 0.5,
+      "p95FrameMs": 1983.3,
+      "maxFrameMs": 1983.3,
+      "slowFrames": 2,
+      "frames": 2,
+      "longTasks": 2,
+      "blockingMs": 3840,
+      "scriptMs": 24.2,
+      "layoutMs": 0.3,
+      "otherMs": 3918,
+      "busyPct": 99.6
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "scatter",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 490,
+     "mountLongestTaskMs": 461,
+     "heapMB": 14,
+     "updateMs": 469.9,
+     "pan": {
+      "fps": 15.5,
+      "p95FrameMs": 100,
+      "maxFrameMs": 450,
+      "slowFrames": 47,
+      "frames": 47,
+      "longTasks": 40,
+      "blockingMs": 1086,
+      "scriptMs": 1911.4,
+      "layoutMs": 0,
+      "otherMs": 1581.9,
+      "busyPct": 99.5
+     },
+     "stream": {
+      "fps": 2.2,
+      "p95FrameMs": 466.7,
+      "maxFrameMs": 466.7,
+      "slowFrames": 7,
+      "frames": 7,
+      "longTasks": 7,
+      "blockingMs": 2839,
+      "scriptMs": 3008.7,
+      "layoutMs": 0,
+      "otherMs": 190.4,
+      "busyPct": 99.9
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "scatter",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 345.6,
+     "mountLongestTaskMs": 218,
+     "heapMB": 25.8,
+     "updateMs": 334.8,
+     "pan": {
+      "fps": 44.8,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 266.7,
+      "slowFrames": 12,
+      "frames": 135,
+      "longTasks": 5,
+      "blockingMs": 719,
+      "scriptMs": 939.6,
+      "layoutMs": 0,
+      "otherMs": 2313.8,
+      "busyPct": 97.8
+     },
+     "stream": {
+      "fps": 3.1,
+      "p95FrameMs": 350,
+      "maxFrameMs": 350,
+      "slowFrames": 10,
+      "frames": 10,
+      "longTasks": 10,
+      "blockingMs": 2745,
+      "scriptMs": 1034.3,
+      "layoutMs": 0,
+      "otherMs": 2217.9,
+      "busyPct": 99.3
+     },
+     "unmountMs": 13.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "scatter",
+   "points": 100000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 219.2,
+     "mountLongestTaskMs": 0,
+     "heapMB": 0.1,
+     "updateMs": 223,
+     "pan": {
+      "fps": 49.4,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 216.6,
+      "slowFrames": 11,
+      "frames": 149,
+      "longTasks": 5,
+      "blockingMs": 417,
+      "scriptMs": 423.9,
+      "layoutMs": 0,
+      "otherMs": 1886.5,
+      "busyPct": 71.3
+     },
+     "stream": {
+      "fps": 4.7,
+      "p95FrameMs": 233.3,
+      "maxFrameMs": 233.3,
+      "slowFrames": 15,
+      "frames": 15,
+      "longTasks": 15,
+      "blockingMs": 2408,
+      "scriptMs": 478.2,
+      "layoutMs": 0,
+      "otherMs": 2690.4,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "scatter",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 4058.3,
+     "mountLongestTaskMs": 2780,
+     "heapMB": 72.8,
+     "updateMs": 4026.2,
+     "pan": {
+      "fps": 0.2,
+      "p95FrameMs": 4033.3,
+      "maxFrameMs": 4033.3,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 2,
+      "blockingMs": 7933,
+      "scriptMs": 2762.4,
+      "layoutMs": 0.5,
+      "otherMs": 5272.3,
+      "busyPct": 99.9
+     },
+     "stream": {
+      "fps": 0.2,
+      "p95FrameMs": 4049.9,
+      "maxFrameMs": 4049.9,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 1,
+      "blockingMs": 4015,
+      "scriptMs": 2793.3,
+      "layoutMs": 0.3,
+      "otherMs": 1272.7,
+      "busyPct": 99.7
+     },
+     "unmountMs": 12.9
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "scatter",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 4028.6,
+     "mountLongestTaskMs": 2751,
+     "heapMB": 72.8,
+     "updateMs": 4035.1,
+     "pan": {
+      "fps": 0.3,
+      "p95FrameMs": 3999.9,
+      "maxFrameMs": 3999.9,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 2,
+      "blockingMs": 7932,
+      "scriptMs": 2739.9,
+      "layoutMs": 0.5,
+      "otherMs": 5293.9,
+      "busyPct": 99.9
+     },
+     "stream": {
+      "fps": 0.2,
+      "p95FrameMs": 4083.1,
+      "maxFrameMs": 4083.1,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 1,
+      "blockingMs": 4039,
+      "scriptMs": 2816.2,
+      "layoutMs": 0.4,
+      "otherMs": 1274.3,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "scatter",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 19973.1,
+     "mountLongestTaskMs": 19826,
+     "heapMB": 104.9,
+     "updateMs": 20055,
+     "pan": {
+      "fps": 0.1,
+      "p95FrameMs": 19782.5,
+      "maxFrameMs": 19782.5,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 2,
+      "blockingMs": 39484,
+      "scriptMs": 140,
+      "layoutMs": 0.8,
+      "otherMs": 39460,
+      "busyPct": 100
+     },
+     "stream": {
+      "fps": 0.1,
+      "p95FrameMs": 19682.6,
+      "maxFrameMs": 19682.6,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 1,
+      "blockingMs": 19638,
+      "scriptMs": 102.7,
+      "layoutMs": 0.4,
+      "otherMs": 19589.7,
+      "busyPct": 99.9
+     },
+     "unmountMs": 7.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "scatter",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 4667,
+     "mountLongestTaskMs": 4634,
+     "heapMB": 137.6,
+     "updateMs": 4513.4,
+     "pan": {
+      "fps": 0.2,
+      "p95FrameMs": 4566.5,
+      "maxFrameMs": 4566.5,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 2,
+      "blockingMs": 9003,
+      "scriptMs": 4536.4,
+      "layoutMs": 0,
+      "otherMs": 4568.5,
+      "busyPct": 99.9
+     },
+     "stream": {
+      "fps": 0.2,
+      "p95FrameMs": 4533.1,
+      "maxFrameMs": 4533.1,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 1,
+      "blockingMs": 4497,
+      "scriptMs": 4514.9,
+      "layoutMs": 0,
+      "otherMs": 33.7,
+      "busyPct": 99.8
+     },
+     "unmountMs": 14
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "scatter",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 5075.9,
+     "mountLongestTaskMs": 3982,
+     "heapMB": 254.6,
+     "updateMs": 5724.3,
+     "pan": {
+      "fps": 0.4,
+      "p95FrameMs": 4816.5,
+      "maxFrameMs": 4816.5,
+      "slowFrames": 2,
+      "frames": 2,
+      "longTasks": 3,
+      "blockingMs": 13790,
+      "scriptMs": 1800.6,
+      "layoutMs": 0,
+      "otherMs": 12184.1,
+      "busyPct": 100
+     },
+     "stream": {
+      "fps": 0.2,
+      "p95FrameMs": 6116.4,
+      "maxFrameMs": 6116.4,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 1,
+      "blockingMs": 6070,
+      "scriptMs": 1079.1,
+      "layoutMs": 0,
+      "otherMs": 5043.1,
+      "busyPct": 99.6
+     },
+     "unmountMs": 13.5
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "scatter",
+   "points": 1000000,
+   "charts": 1,
+   "runs": [
+    {
+     "mountMs": 3939.2,
+     "mountLongestTaskMs": 3607,
+     "heapMB": 0,
+     "updateMs": 4563.7,
+     "pan": {
+      "fps": 0.2,
+      "p95FrameMs": 4899.8,
+      "maxFrameMs": 4899.8,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 2,
+      "blockingMs": 9081,
+      "scriptMs": 653.9,
+      "layoutMs": 0,
+      "otherMs": 8528.3,
+      "busyPct": 99.9
+     },
+     "stream": {
+      "fps": 0.3,
+      "p95FrameMs": 3566.5,
+      "maxFrameMs": 3566.5,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 1,
+      "blockingMs": 3513,
+      "scriptMs": 331.5,
+      "layoutMs": 0,
+      "otherMs": 3232.8,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "line",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 55.1,
+     "mountLongestTaskMs": 0,
+     "heapMB": 4.4,
+     "updateMs": 26.9,
+     "pan": {
+      "fps": 58,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.5,
+      "slowFrames": 6,
+      "frames": 175,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 776.1,
+      "layoutMs": 182.8,
+      "otherMs": 1159.5,
+      "busyPct": 69.6
+     },
+     "stream": {
+      "fps": 44.1,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50,
+      "slowFrames": 47,
+      "frames": 133,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 748.5,
+      "layoutMs": 102.4,
+      "otherMs": 2177.8,
+      "busyPct": 99.7
+     },
+     "unmountMs": 13
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "line",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 40.7,
+     "mountLongestTaskMs": 0,
+     "heapMB": 4.5,
+     "updateMs": 18.5,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 938.1,
+      "layoutMs": 227,
+      "otherMs": 406.7,
+      "busyPct": 51.6
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1212.6,
+      "layoutMs": 156.9,
+      "otherMs": 403,
+      "busyPct": 58.2
+     },
+     "unmountMs": 13.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "line",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 31.5,
+     "mountLongestTaskMs": 0,
+     "heapMB": 4.8,
+     "updateMs": 20,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 872.8,
+      "layoutMs": 202.2,
+      "otherMs": 378.2,
+      "busyPct": 47.6
+     },
+     "stream": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1262.7,
+      "layoutMs": 159.5,
+      "otherMs": 419.8,
+      "busyPct": 60.6
+     },
+     "unmountMs": 13.1
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "line",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 1386.6,
+     "mountLongestTaskMs": 822,
+     "heapMB": 5.3,
+     "updateMs": 126.5,
+     "pan": {
+      "fps": 23.7,
+      "p95FrameMs": 83.3,
+      "maxFrameMs": 116.7,
+      "slowFrames": 71,
+      "frames": 72,
+      "longTasks": 10,
+      "blockingMs": 356,
+      "scriptMs": 451.4,
+      "layoutMs": 102.5,
+      "otherMs": 2607.5,
+      "busyPct": 99.5
+     },
+     "stream": {
+      "fps": 8,
+      "p95FrameMs": 166.6,
+      "maxFrameMs": 200,
+      "slowFrames": 25,
+      "frames": 25,
+      "longTasks": 25,
+      "blockingMs": 1842,
+      "scriptMs": 162,
+      "layoutMs": 18.1,
+      "otherMs": 2941.7,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "line",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 76.5,
+     "mountLongestTaskMs": 0,
+     "heapMB": 5.1,
+     "updateMs": 40.5,
+     "pan": {
+      "fps": 53.4,
+      "p95FrameMs": 33.3,
+      "maxFrameMs": 50.1,
+      "slowFrames": 17,
+      "frames": 161,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2039.1,
+      "layoutMs": 0,
+      "otherMs": 939.7,
+      "busyPct": 97.3
+     },
+     "stream": {
+      "fps": 32.8,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50.1,
+      "slowFrames": 79,
+      "frames": 99,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1343.8,
+      "layoutMs": 0,
+      "otherMs": 1677.4,
+      "busyPct": 99.7
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "line",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 108.2,
+     "mountLongestTaskMs": 90,
+     "heapMB": 9.6,
+     "updateMs": 51.3,
+     "pan": {
+      "fps": 49.7,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.5,
+      "slowFrames": 31,
+      "frames": 150,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2404.9,
+      "layoutMs": 0,
+      "otherMs": 649.9,
+      "busyPct": 99.3
+     },
+     "stream": {
+      "fps": 27.4,
+      "p95FrameMs": 50,
+      "maxFrameMs": 50.1,
+      "slowFrames": 83,
+      "frames": 83,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2353.4,
+      "layoutMs": 0,
+      "otherMs": 690,
+      "busyPct": 99.2
+     },
+     "unmountMs": 14.2
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "line",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 40.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.1,
+     "updateMs": 17.6,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 180,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 244.6,
+      "layoutMs": 0,
+      "otherMs": 1023.7,
+      "busyPct": 41.8
+     },
+     "stream": {
+      "fps": 59,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 33.4,
+      "slowFrames": 3,
+      "frames": 178,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 330.5,
+      "layoutMs": 0,
+      "otherMs": 2571.8,
+      "busyPct": 95.3
+     },
+     "unmountMs": 13.3
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "line",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 66.5,
+     "mountLongestTaskMs": 0,
+     "heapMB": 8.2,
+     "updateMs": 43,
+     "pan": {
+      "fps": 45.8,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.4,
+      "slowFrames": 43,
+      "frames": 139,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 787.7,
+      "layoutMs": 155.4,
+      "otherMs": 2123.6,
+      "busyPct": 99.5
+     },
+     "stream": {
+      "fps": 38.5,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50,
+      "slowFrames": 64,
+      "frames": 116,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1255.3,
+      "layoutMs": 71,
+      "otherMs": 1702.6,
+      "busyPct": 99.7
+     },
+     "unmountMs": 13
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "line",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 40.1,
+     "mountLongestTaskMs": 0,
+     "heapMB": 8,
+     "updateMs": 28.8,
+     "pan": {
+      "fps": 59.7,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 33.3,
+      "slowFrames": 1,
+      "frames": 180,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1287.7,
+      "layoutMs": 212.6,
+      "otherMs": 446.6,
+      "busyPct": 63.9
+     },
+     "stream": {
+      "fps": 55.4,
+      "p95FrameMs": 33.3,
+      "maxFrameMs": 33.4,
+      "slowFrames": 14,
+      "frames": 168,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2238.9,
+      "layoutMs": 143.8,
+      "otherMs": 331.1,
+      "busyPct": 88.7
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "line",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 40.8,
+     "mountLongestTaskMs": 0,
+     "heapMB": 8,
+     "updateMs": 27.9,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1293.3,
+      "layoutMs": 212.1,
+      "otherMs": 462,
+      "busyPct": 64.7
+     },
+     "stream": {
+      "fps": 55.4,
+      "p95FrameMs": 33.3,
+      "maxFrameMs": 33.4,
+      "slowFrames": 14,
+      "frames": 167,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2174.2,
+      "layoutMs": 138.9,
+      "otherMs": 354.8,
+      "busyPct": 87.7
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "line",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 1404.5,
+     "mountLongestTaskMs": 838,
+     "heapMB": 8.8,
+     "updateMs": 143.3,
+     "pan": {
+      "fps": 8.2,
+      "p95FrameMs": 133.4,
+      "maxFrameMs": 133.4,
+      "slowFrames": 25,
+      "frames": 25,
+      "longTasks": 26,
+      "blockingMs": 1853,
+      "scriptMs": 227.4,
+      "layoutMs": 41.5,
+      "otherMs": 2922.9,
+      "busyPct": 99.6
+     },
+     "stream": {
+      "fps": 8.1,
+      "p95FrameMs": 133.4,
+      "maxFrameMs": 133.4,
+      "slowFrames": 25,
+      "frames": 25,
+      "longTasks": 25,
+      "blockingMs": 1809,
+      "scriptMs": 340.6,
+      "layoutMs": 16.7,
+      "otherMs": 2748,
+      "busyPct": 99.2
+     },
+     "unmountMs": 13.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "line",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 66.7,
+     "mountLongestTaskMs": 0,
+     "heapMB": 4.2,
+     "updateMs": 34.8,
+     "pan": {
+      "fps": 25.5,
+      "p95FrameMs": 50.1,
+      "maxFrameMs": 66.7,
+      "slowFrames": 70,
+      "frames": 77,
+      "longTasks": 2,
+      "blockingMs": 12,
+      "scriptMs": 1833.2,
+      "layoutMs": 0,
+      "otherMs": 1216.1,
+      "busyPct": 99.4
+     },
+     "stream": {
+      "fps": 40.2,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.4,
+      "slowFrames": 60,
+      "frames": 122,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1700.8,
+      "layoutMs": 0,
+      "otherMs": 1341,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "line",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 180.8,
+     "mountLongestTaskMs": 166,
+     "heapMB": 54.6,
+     "updateMs": 131,
+     "pan": {
+      "fps": 37.7,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50,
+      "slowFrames": 65,
+      "frames": 113,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2237.8,
+      "layoutMs": 0,
+      "otherMs": 813.9,
+      "busyPct": 99.3
+     },
+     "stream": {
+      "fps": 7.6,
+      "p95FrameMs": 150,
+      "maxFrameMs": 150.1,
+      "slowFrames": 23,
+      "frames": 23,
+      "longTasks": 23,
+      "blockingMs": 1866,
+      "scriptMs": 2865.6,
+      "layoutMs": 0,
+      "otherMs": 175.1,
+      "busyPct": 99.6
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "line",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 43.2,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.1,
+     "updateMs": 24.1,
+     "pan": {
+      "fps": 58.3,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.3,
+      "slowFrames": 5,
+      "frames": 176,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 371.5,
+      "layoutMs": 0,
+      "otherMs": 2314.3,
+      "busyPct": 88
+     },
+     "stream": {
+      "fps": 51.4,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.4,
+      "slowFrames": 26,
+      "frames": 155,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 805.9,
+      "layoutMs": 0,
+      "otherMs": 2212.3,
+      "busyPct": 99.3
+     },
+     "unmountMs": 13.9
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "area",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 64.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 5,
+     "updateMs": 27.7,
+     "pan": {
+      "fps": 57.4,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.4,
+      "slowFrames": 8,
+      "frames": 173,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 767.5,
+      "layoutMs": 140.6,
+      "otherMs": 1293.8,
+      "busyPct": 72.1
+     },
+     "stream": {
+      "fps": 37.3,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.4,
+      "slowFrames": 69,
+      "frames": 113,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 660.4,
+      "layoutMs": 82.4,
+      "otherMs": 2300,
+      "busyPct": 99.8
+     },
+     "unmountMs": 12.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "area",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 36.8,
+     "mountLongestTaskMs": 0,
+     "heapMB": 5.1,
+     "updateMs": 19.5,
+     "pan": {
+      "fps": 59.7,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 33.4,
+      "slowFrames": 1,
+      "frames": 180,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1004.8,
+      "layoutMs": 179.5,
+      "otherMs": 356.9,
+      "busyPct": 50.6
+     },
+     "stream": {
+      "fps": 57.4,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.4,
+      "slowFrames": 8,
+      "frames": 173,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1789.3,
+      "layoutMs": 178.3,
+      "otherMs": 428.8,
+      "busyPct": 78.6
+     },
+     "unmountMs": 14.1
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "area",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 37.5,
+     "mountLongestTaskMs": 0,
+     "heapMB": 5.1,
+     "updateMs": 20.3,
+     "pan": {
+      "fps": 59.7,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.4,
+      "slowFrames": 1,
+      "frames": 180,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1023.9,
+      "layoutMs": 182.1,
+      "otherMs": 367.6,
+      "busyPct": 51.6
+     },
+     "stream": {
+      "fps": 58,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.4,
+      "slowFrames": 6,
+      "frames": 176,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1741.2,
+      "layoutMs": 177.6,
+      "otherMs": 429,
+      "busyPct": 76.7
+     },
+     "unmountMs": 13.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "area",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 1502.4,
+     "mountLongestTaskMs": 963,
+     "heapMB": 5.9,
+     "updateMs": 255.6,
+     "pan": {
+      "fps": 16.9,
+      "p95FrameMs": 116.7,
+      "maxFrameMs": 250,
+      "slowFrames": 51,
+      "frames": 51,
+      "longTasks": 15,
+      "blockingMs": 760,
+      "scriptMs": 352.8,
+      "layoutMs": 57.7,
+      "otherMs": 2840.9,
+      "busyPct": 99.6
+     },
+     "stream": {
+      "fps": 4.8,
+      "p95FrameMs": 233.3,
+      "maxFrameMs": 233.3,
+      "slowFrames": 15,
+      "frames": 15,
+      "longTasks": 15,
+      "blockingMs": 2325,
+      "scriptMs": 120,
+      "layoutMs": 10.4,
+      "otherMs": 2986.4,
+      "busyPct": 99.7
+     },
+     "unmountMs": 10.9
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "area",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 83.7,
+     "mountLongestTaskMs": 52,
+     "heapMB": 5.4,
+     "updateMs": 47.2,
+     "pan": {
+      "fps": 45.4,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50.1,
+      "slowFrames": 38,
+      "frames": 137,
+      "longTasks": 1,
+      "blockingMs": 8,
+      "scriptMs": 2057.5,
+      "layoutMs": 0,
+      "otherMs": 992.7,
+      "busyPct": 99.6
+     },
+     "stream": {
+      "fps": 25.4,
+      "p95FrameMs": 50.1,
+      "maxFrameMs": 66.7,
+      "slowFrames": 77,
+      "frames": 77,
+      "longTasks": 1,
+      "blockingMs": 13,
+      "scriptMs": 1221.8,
+      "layoutMs": 0,
+      "otherMs": 1830.5,
+      "busyPct": 99.9
+     },
+     "unmountMs": 5.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "area",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 107.9,
+     "mountLongestTaskMs": 91,
+     "heapMB": 10,
+     "updateMs": 53.9,
+     "pan": {
+      "fps": 42.5,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50.1,
+      "slowFrames": 49,
+      "frames": 129,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2331.9,
+      "layoutMs": 0,
+      "otherMs": 730,
+      "busyPct": 99.4
+     },
+     "stream": {
+      "fps": 22.9,
+      "p95FrameMs": 50.1,
+      "maxFrameMs": 66.7,
+      "slowFrames": 69,
+      "frames": 69,
+      "longTasks": 4,
+      "blockingMs": 11,
+      "scriptMs": 2189.2,
+      "layoutMs": 0,
+      "otherMs": 830,
+      "busyPct": 99.2
+     },
+     "unmountMs": 13.2
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "area",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 47.5,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.1,
+     "updateMs": 24.9,
+     "pan": {
+      "fps": 58.7,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.4,
+      "slowFrames": 4,
+      "frames": 176,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 229,
+      "layoutMs": 0,
+      "otherMs": 1244.8,
+      "busyPct": 48.6
+     },
+     "stream": {
+      "fps": 50.7,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.4,
+      "slowFrames": 28,
+      "frames": 152,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 307.8,
+      "layoutMs": 0,
+      "otherMs": 2694.8,
+      "busyPct": 99.3
+     },
+     "unmountMs": 14
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "area",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 73.1,
+     "mountLongestTaskMs": 0,
+     "heapMB": 8,
+     "updateMs": 43,
+     "pan": {
+      "fps": 40.4,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50,
+      "slowFrames": 58,
+      "frames": 122,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 737.3,
+      "layoutMs": 120.5,
+      "otherMs": 2201.3,
+      "busyPct": 99.7
+     },
+     "stream": {
+      "fps": 29.2,
+      "p95FrameMs": 49.9,
+      "maxFrameMs": 50,
+      "slowFrames": 88,
+      "frames": 88,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1047.1,
+      "layoutMs": 55.8,
+      "otherMs": 1916.4,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "area",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 44.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 8.6,
+     "updateMs": 33.5,
+     "pan": {
+      "fps": 58.7,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.4,
+      "slowFrames": 4,
+      "frames": 177,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1671.5,
+      "layoutMs": 201.6,
+      "otherMs": 456.5,
+      "busyPct": 76.5
+     },
+     "stream": {
+      "fps": 49.4,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.4,
+      "slowFrames": 32,
+      "frames": 149,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2448.3,
+      "layoutMs": 137.7,
+      "otherMs": 317,
+      "busyPct": 95.5
+     },
+     "unmountMs": 14
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "area",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 46.7,
+     "mountLongestTaskMs": 0,
+     "heapMB": 8.6,
+     "updateMs": 31,
+     "pan": {
+      "fps": 58.3,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.4,
+      "slowFrames": 5,
+      "frames": 176,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1760,
+      "layoutMs": 204.7,
+      "otherMs": 468.4,
+      "busyPct": 80.1
+     },
+     "stream": {
+      "fps": 49.7,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.4,
+      "slowFrames": 31,
+      "frames": 150,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2414.7,
+      "layoutMs": 137.4,
+      "otherMs": 353.4,
+      "busyPct": 95.3
+     },
+     "unmountMs": 12.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "area",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 1458.8,
+     "mountLongestTaskMs": 913,
+     "heapMB": 9.1,
+     "updateMs": 257.7,
+     "pan": {
+      "fps": 4.5,
+      "p95FrameMs": 233.4,
+      "maxFrameMs": 233.4,
+      "slowFrames": 14,
+      "frames": 14,
+      "longTasks": 15,
+      "blockingMs": 2580,
+      "scriptMs": 146.7,
+      "layoutMs": 20.7,
+      "otherMs": 3193.6,
+      "busyPct": 99.8
+     },
+     "stream": {
+      "fps": 4.5,
+      "p95FrameMs": 250.1,
+      "maxFrameMs": 250.1,
+      "slowFrames": 14,
+      "frames": 14,
+      "longTasks": 14,
+      "blockingMs": 2363,
+      "scriptMs": 225.7,
+      "layoutMs": 10.2,
+      "otherMs": 2856.8,
+      "busyPct": 99.3
+     },
+     "unmountMs": 12.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "area",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 80.8,
+     "mountLongestTaskMs": 57,
+     "heapMB": 4.1,
+     "updateMs": 42.9,
+     "pan": {
+      "fps": 17.2,
+      "p95FrameMs": 83.4,
+      "maxFrameMs": 100,
+      "slowFrames": 50,
+      "frames": 52,
+      "longTasks": 32,
+      "blockingMs": 724,
+      "scriptMs": 1866,
+      "layoutMs": 0,
+      "otherMs": 1203.5,
+      "busyPct": 99.7
+     },
+     "stream": {
+      "fps": 33.8,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.4,
+      "slowFrames": 79,
+      "frames": 102,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1552,
+      "layoutMs": 0,
+      "otherMs": 1459.4,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13.9
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "area",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 194.4,
+     "mountLongestTaskMs": 176,
+     "heapMB": 54.6,
+     "updateMs": 156.4,
+     "pan": {
+      "fps": 30.3,
+      "p95FrameMs": 50,
+      "maxFrameMs": 66.6,
+      "slowFrames": 82,
+      "frames": 92,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 2136.1,
+      "layoutMs": 0,
+      "otherMs": 952.7,
+      "busyPct": 99.6
+     },
+     "stream": {
+      "fps": 7.3,
+      "p95FrameMs": 150,
+      "maxFrameMs": 150,
+      "slowFrames": 23,
+      "frames": 23,
+      "longTasks": 23,
+      "blockingMs": 1976,
+      "scriptMs": 2919.1,
+      "layoutMs": 0,
+      "otherMs": 226.1,
+      "busyPct": 99.8
+     },
+     "unmountMs": 13.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "area",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 47.9,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.1,
+     "updateMs": 28.7,
+     "pan": {
+      "fps": 55.3,
+      "p95FrameMs": 33.3,
+      "maxFrameMs": 33.4,
+      "slowFrames": 14,
+      "frames": 166,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 376.6,
+      "layoutMs": 0,
+      "otherMs": 2640,
+      "busyPct": 99.1
+     },
+     "stream": {
+      "fps": 45.4,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.4,
+      "slowFrames": 44,
+      "frames": 137,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 760.8,
+      "layoutMs": 0,
+      "otherMs": 2269.9,
+      "busyPct": 99.8
+     },
+     "unmountMs": 4.3
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "bar",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 130,
+     "mountLongestTaskMs": 93,
+     "heapMB": 9.2,
+     "updateMs": 93.7,
+     "pan": {
+      "fps": 38.8,
+      "p95FrameMs": 66.7,
+      "maxFrameMs": 83.3,
+      "slowFrames": 45,
+      "frames": 117,
+      "longTasks": 10,
+      "blockingMs": 166,
+      "scriptMs": 1733.4,
+      "layoutMs": 190.8,
+      "otherMs": 1174,
+      "busyPct": 99.8
+     },
+     "stream": {
+      "fps": 12.9,
+      "p95FrameMs": 83.4,
+      "maxFrameMs": 100,
+      "slowFrames": 39,
+      "frames": 39,
+      "longTasks": 39,
+      "blockingMs": 1047,
+      "scriptMs": 1891.7,
+      "layoutMs": 47.7,
+      "otherMs": 1087.9,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13.3
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "bar",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 127.3,
+     "mountLongestTaskMs": 119,
+     "heapMB": 12.6,
+     "updateMs": 84.5,
+     "pan": {
+      "fps": 45.1,
+      "p95FrameMs": 50,
+      "maxFrameMs": 83.3,
+      "slowFrames": 31,
+      "frames": 136,
+      "longTasks": 7,
+      "blockingMs": 91,
+      "scriptMs": 2343.5,
+      "layoutMs": 272.2,
+      "otherMs": 403.9,
+      "busyPct": 97.8
+     },
+     "stream": {
+      "fps": 13.3,
+      "p95FrameMs": 100,
+      "maxFrameMs": 116.7,
+      "slowFrames": 41,
+      "frames": 41,
+      "longTasks": 41,
+      "blockingMs": 1013,
+      "scriptMs": 2906.3,
+      "layoutMs": 114,
+      "otherMs": 84.3,
+      "busyPct": 99.7
+     },
+     "unmountMs": 6.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "bar",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 120.8,
+     "mountLongestTaskMs": 113,
+     "heapMB": 11.8,
+     "updateMs": 85.6,
+     "pan": {
+      "fps": 45.1,
+      "p95FrameMs": 50,
+      "maxFrameMs": 99.9,
+      "slowFrames": 30,
+      "frames": 136,
+      "longTasks": 6,
+      "blockingMs": 112,
+      "scriptMs": 2363.5,
+      "layoutMs": 268.3,
+      "otherMs": 416.7,
+      "busyPct": 98.4
+     },
+     "stream": {
+      "fps": 13.7,
+      "p95FrameMs": 83.4,
+      "maxFrameMs": 100.1,
+      "slowFrames": 42,
+      "frames": 42,
+      "longTasks": 42,
+      "blockingMs": 934,
+      "scriptMs": 2877.8,
+      "layoutMs": 114.7,
+      "otherMs": 73.5,
+      "busyPct": 99.7
+     },
+     "unmountMs": 13.5
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "bar",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 1500.1,
+     "mountLongestTaskMs": 854,
+     "heapMB": 18.4,
+     "updateMs": 275.7,
+     "pan": {
+      "fps": 17.8,
+      "p95FrameMs": 100.1,
+      "maxFrameMs": 266.6,
+      "slowFrames": 51,
+      "frames": 54,
+      "longTasks": 23,
+      "blockingMs": 751,
+      "scriptMs": 818.7,
+      "layoutMs": 91.1,
+      "otherMs": 2385.4,
+      "busyPct": 99.2
+     },
+     "stream": {
+      "fps": 3.7,
+      "p95FrameMs": 283.4,
+      "maxFrameMs": 283.4,
+      "slowFrames": 12,
+      "frames": 12,
+      "longTasks": 12,
+      "blockingMs": 2675,
+      "scriptMs": 611.1,
+      "layoutMs": 14.6,
+      "otherMs": 2670,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "bar",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 172.1,
+     "mountLongestTaskMs": 143,
+     "heapMB": 7.5,
+     "updateMs": 113,
+     "pan": {
+      "fps": 11.1,
+      "p95FrameMs": 116.7,
+      "maxFrameMs": 116.7,
+      "slowFrames": 34,
+      "frames": 34,
+      "longTasks": 35,
+      "blockingMs": 1360,
+      "scriptMs": 2820.3,
+      "layoutMs": 0,
+      "otherMs": 354.1,
+      "busyPct": 99.9
+     },
+     "stream": {
+      "fps": 10.1,
+      "p95FrameMs": 116.7,
+      "maxFrameMs": 116.7,
+      "slowFrames": 31,
+      "frames": 31,
+      "longTasks": 31,
+      "blockingMs": 1502,
+      "scriptMs": 2511.3,
+      "layoutMs": 0,
+      "otherMs": 588.4,
+      "busyPct": 99.9
+     },
+     "unmountMs": 7.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "bar",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 136.7,
+     "mountLongestTaskMs": 95,
+     "heapMB": 10.2,
+     "updateMs": 90,
+     "pan": {
+      "fps": 32,
+      "p95FrameMs": 66.6,
+      "maxFrameMs": 83.4,
+      "slowFrames": 65,
+      "frames": 97,
+      "longTasks": 7,
+      "blockingMs": 122,
+      "scriptMs": 2589.3,
+      "layoutMs": 0,
+      "otherMs": 524.1,
+      "busyPct": 99.6
+     },
+     "stream": {
+      "fps": 14.6,
+      "p95FrameMs": 83.3,
+      "maxFrameMs": 83.4,
+      "slowFrames": 44,
+      "frames": 44,
+      "longTasks": 44,
+      "blockingMs": 803,
+      "scriptMs": 1660,
+      "layoutMs": 0,
+      "otherMs": 1381.4,
+      "busyPct": 99.5
+     },
+     "unmountMs": 2.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "bar",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 59.4,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.1,
+     "updateMs": 44.3,
+     "pan": {
+      "fps": 53,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 83.3,
+      "slowFrames": 11,
+      "frames": 160,
+      "longTasks": 2,
+      "blockingMs": 69,
+      "scriptMs": 207.2,
+      "layoutMs": 0,
+      "otherMs": 1423,
+      "busyPct": 53.2
+     },
+     "stream": {
+      "fps": 23.9,
+      "p95FrameMs": 50.1,
+      "maxFrameMs": 66.7,
+      "slowFrames": 72,
+      "frames": 72,
+      "longTasks": 19,
+      "blockingMs": 29,
+      "scriptMs": 248.2,
+      "layoutMs": 0,
+      "otherMs": 2779.5,
+      "busyPct": 99.8
+     },
+     "unmountMs": 11.2
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 720.3,
+     "mountLongestTaskMs": 520,
+     "heapMB": 60.5,
+     "updateMs": 639.9,
+     "pan": {
+      "fps": 7.9,
+      "p95FrameMs": 150,
+      "maxFrameMs": 666.6,
+      "slowFrames": 23,
+      "frames": 24,
+      "longTasks": 24,
+      "blockingMs": 2450,
+      "scriptMs": 2434.6,
+      "layoutMs": 39.9,
+      "otherMs": 1204.9,
+      "busyPct": 99.7
+     },
+     "stream": {
+      "fps": 1.6,
+      "p95FrameMs": 633.3,
+      "maxFrameMs": 633.3,
+      "slowFrames": 5,
+      "frames": 5,
+      "longTasks": 5,
+      "blockingMs": 2785,
+      "scriptMs": 2067.6,
+      "layoutMs": 6.5,
+      "otherMs": 969.5,
+      "busyPct": 99.4
+     },
+     "unmountMs": 13.9
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 775.6,
+     "mountLongestTaskMs": 754,
+     "heapMB": 86.5,
+     "updateMs": 874.3,
+     "pan": {
+      "fps": 6.9,
+      "p95FrameMs": 500,
+      "maxFrameMs": 766.7,
+      "slowFrames": 20,
+      "frames": 21,
+      "longTasks": 21,
+      "blockingMs": 2581,
+      "scriptMs": 2568,
+      "layoutMs": 80.1,
+      "otherMs": 1005.8,
+      "busyPct": 99.8
+     },
+     "stream": {
+      "fps": 1.4,
+      "p95FrameMs": 816.6,
+      "maxFrameMs": 816.6,
+      "slowFrames": 5,
+      "frames": 5,
+      "longTasks": 5,
+      "blockingMs": 3369,
+      "scriptMs": 3534.3,
+      "layoutMs": 79.3,
+      "otherMs": 14.7,
+      "busyPct": 99.8
+     },
+     "unmountMs": 14.1
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 739.5,
+     "mountLongestTaskMs": 718,
+     "heapMB": 86.5,
+     "updateMs": 744.1,
+     "pan": {
+      "fps": 7.1,
+      "p95FrameMs": 433.4,
+      "maxFrameMs": 716.6,
+      "slowFrames": 22,
+      "frames": 22,
+      "longTasks": 23,
+      "blockingMs": 2597,
+      "scriptMs": 2680.6,
+      "layoutMs": 98.3,
+      "otherMs": 987.7,
+      "busyPct": 99.9
+     },
+     "stream": {
+      "fps": 1.3,
+      "p95FrameMs": 800,
+      "maxFrameMs": 800,
+      "slowFrames": 4,
+      "frames": 4,
+      "longTasks": 4,
+      "blockingMs": 2830,
+      "scriptMs": 2959.6,
+      "layoutMs": 65.6,
+      "otherMs": 13.9,
+      "busyPct": 99.4
+     },
+     "unmountMs": 12.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 4063.8,
+     "mountLongestTaskMs": 2207,
+     "heapMB": 158.4,
+     "updateMs": 2092.8,
+     "pan": {
+      "fps": 2.2,
+      "p95FrameMs": 2033.2,
+      "maxFrameMs": 2033.2,
+      "slowFrames": 6,
+      "frames": 7,
+      "longTasks": 7,
+      "blockingMs": 4799,
+      "scriptMs": 908.1,
+      "layoutMs": 14.1,
+      "otherMs": 4248.4,
+      "busyPct": 99.7
+     },
+     "stream": {
+      "fps": 0.5,
+      "p95FrameMs": 1883.3,
+      "maxFrameMs": 1883.3,
+      "slowFrames": 2,
+      "frames": 2,
+      "longTasks": 2,
+      "blockingMs": 3621,
+      "scriptMs": 819.8,
+      "layoutMs": 2.4,
+      "otherMs": 2902.1,
+      "busyPct": 99.8
+     },
+     "unmountMs": 13.9
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 1001.8,
+     "mountLongestTaskMs": 844,
+     "heapMB": 43.7,
+     "updateMs": 872.8,
+     "pan": {
+      "fps": 1.4,
+      "p95FrameMs": 850,
+      "maxFrameMs": 850,
+      "slowFrames": 5,
+      "frames": 5,
+      "longTasks": 6,
+      "blockingMs": 4150,
+      "scriptMs": 3374.9,
+      "layoutMs": 0,
+      "otherMs": 1095.4,
+      "busyPct": 100
+     },
+     "stream": {
+      "fps": 1.2,
+      "p95FrameMs": 850,
+      "maxFrameMs": 850,
+      "slowFrames": 4,
+      "frames": 4,
+      "longTasks": 4,
+      "blockingMs": 3164,
+      "scriptMs": 2779.6,
+      "layoutMs": 0,
+      "otherMs": 596.4,
+      "busyPct": 99.6
+     },
+     "unmountMs": 1.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 830.3,
+     "mountLongestTaskMs": 239,
+     "heapMB": 60.6,
+     "updateMs": 806.8,
+     "pan": {
+      "fps": 16.2,
+      "p95FrameMs": 66.7,
+      "maxFrameMs": 699.9,
+      "slowFrames": 49,
+      "frames": 49,
+      "longTasks": 5,
+      "blockingMs": 1852,
+      "scriptMs": 1133.4,
+      "layoutMs": 0,
+      "otherMs": 2631.6,
+      "busyPct": 99.9
+     },
+     "stream": {
+      "fps": 1.3,
+      "p95FrameMs": 766.6,
+      "maxFrameMs": 766.6,
+      "slowFrames": 4,
+      "frames": 4,
+      "longTasks": 4,
+      "blockingMs": 2846,
+      "scriptMs": 661.7,
+      "layoutMs": 0,
+      "otherMs": 2393.6,
+      "busyPct": 99.7
+     },
+     "unmountMs": 8.8
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 520.6,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.1,
+     "updateMs": 696,
+     "pan": {
+      "fps": 39.1,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 683.3,
+      "slowFrames": 20,
+      "frames": 118,
+      "longTasks": 3,
+      "blockingMs": 1301,
+      "scriptMs": 355.3,
+      "layoutMs": 0,
+      "otherMs": 3376.8,
+      "busyPct": 99.7
+     },
+     "stream": {
+      "fps": 2,
+      "p95FrameMs": 500,
+      "maxFrameMs": 500,
+      "slowFrames": 7,
+      "frames": 7,
+      "longTasks": 7,
+      "blockingMs": 3108,
+      "scriptMs": 175.6,
+      "layoutMs": 0,
+      "otherMs": 3287.6,
+      "busyPct": 99.4
+     },
+     "unmountMs": 14.1
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "scatter",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 149,
+     "mountLongestTaskMs": 0,
+     "heapMB": 5.6,
+     "updateMs": 118.2,
+     "pan": {
+      "fps": 29.5,
+      "p95FrameMs": 50,
+      "maxFrameMs": 116.6,
+      "slowFrames": 68,
+      "frames": 89,
+      "longTasks": 7,
+      "blockingMs": 222,
+      "scriptMs": 886.2,
+      "layoutMs": 785.1,
+      "otherMs": 1474.2,
+      "busyPct": 99.9
+     },
+     "stream": {
+      "fps": 9,
+      "p95FrameMs": 116.7,
+      "maxFrameMs": 116.7,
+      "slowFrames": 28,
+      "frames": 28,
+      "longTasks": 28,
+      "blockingMs": 1679,
+      "scriptMs": 641.6,
+      "layoutMs": 1.6,
+      "otherMs": 2464.4,
+      "busyPct": 99.4
+     },
+     "unmountMs": 14
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "scatter",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 42.2,
+     "mountLongestTaskMs": 0,
+     "heapMB": 6.5,
+     "updateMs": 31.3,
+     "pan": {
+      "fps": 36.6,
+      "p95FrameMs": 50,
+      "maxFrameMs": 83.4,
+      "slowFrames": 57,
+      "frames": 111,
+      "longTasks": 4,
+      "blockingMs": 94,
+      "scriptMs": 985.2,
+      "layoutMs": 1024.3,
+      "otherMs": 822.2,
+      "busyPct": 92.4
+     },
+     "stream": {
+      "fps": 13.2,
+      "p95FrameMs": 83.4,
+      "maxFrameMs": 83.4,
+      "slowFrames": 39,
+      "frames": 40,
+      "longTasks": 39,
+      "blockingMs": 823,
+      "scriptMs": 627.6,
+      "layoutMs": 95.3,
+      "otherMs": 2230.1,
+      "busyPct": 94.9
+     },
+     "unmountMs": 13.9
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "scatter",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 43.1,
+     "mountLongestTaskMs": 0,
+     "heapMB": 6.5,
+     "updateMs": 26.6,
+     "pan": {
+      "fps": 36.3,
+      "p95FrameMs": 50,
+      "maxFrameMs": 83.4,
+      "slowFrames": 59,
+      "frames": 110,
+      "longTasks": 4,
+      "blockingMs": 99,
+      "scriptMs": 1003.1,
+      "layoutMs": 1017.2,
+      "otherMs": 843.2,
+      "busyPct": 93.4
+     },
+     "stream": {
+      "fps": 13,
+      "p95FrameMs": 83.4,
+      "maxFrameMs": 116.7,
+      "slowFrames": 40,
+      "frames": 40,
+      "longTasks": 39,
+      "blockingMs": 876,
+      "scriptMs": 680.6,
+      "layoutMs": 94.3,
+      "otherMs": 2188.7,
+      "busyPct": 94.2
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "scatter",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 1319.3,
+     "mountLongestTaskMs": 785,
+     "heapMB": 6.4,
+     "updateMs": 366.9,
+     "pan": {
+      "fps": 15.5,
+      "p95FrameMs": 100,
+      "maxFrameMs": 366.6,
+      "slowFrames": 47,
+      "frames": 47,
+      "longTasks": 39,
+      "blockingMs": 986,
+      "scriptMs": 514.3,
+      "layoutMs": 528.8,
+      "otherMs": 2375.6,
+      "busyPct": 99.8
+     },
+     "stream": {
+      "fps": 2.8,
+      "p95FrameMs": 366.7,
+      "maxFrameMs": 366.7,
+      "slowFrames": 9,
+      "frames": 9,
+      "longTasks": 9,
+      "blockingMs": 2758,
+      "scriptMs": 113.7,
+      "layoutMs": 0.9,
+      "otherMs": 3111.8,
+      "busyPct": 99.7
+     },
+     "unmountMs": 14.2
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "scatter",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 164.5,
+     "mountLongestTaskMs": 58,
+     "heapMB": 6.7,
+     "updateMs": 136.6,
+     "pan": {
+      "fps": 35.9,
+      "p95FrameMs": 50,
+      "maxFrameMs": 116.7,
+      "slowFrames": 54,
+      "frames": 109,
+      "longTasks": 8,
+      "blockingMs": 247,
+      "scriptMs": 1875.6,
+      "layoutMs": 0,
+      "otherMs": 1270.6,
+      "busyPct": 99.7
+     },
+     "stream": {
+      "fps": 8.4,
+      "p95FrameMs": 133.3,
+      "maxFrameMs": 133.3,
+      "slowFrames": 26,
+      "frames": 26,
+      "longTasks": 26,
+      "blockingMs": 1772,
+      "scriptMs": 552,
+      "layoutMs": 0,
+      "otherMs": 2543,
+      "busyPct": 99.6
+     },
+     "unmountMs": 13.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "scatter",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 290,
+     "mountLongestTaskMs": 250,
+     "heapMB": 43.6,
+     "updateMs": 182.2,
+     "pan": {
+      "fps": 31.3,
+      "p95FrameMs": 66.6,
+      "maxFrameMs": 166.7,
+      "slowFrames": 63,
+      "frames": 95,
+      "longTasks": 9,
+      "blockingMs": 350,
+      "scriptMs": 2715,
+      "layoutMs": 0,
+      "otherMs": 505.1,
+      "busyPct": 99.5
+     },
+     "stream": {
+      "fps": 6.1,
+      "p95FrameMs": 166.7,
+      "maxFrameMs": 166.7,
+      "slowFrames": 19,
+      "frames": 19,
+      "longTasks": 19,
+      "blockingMs": 2154,
+      "scriptMs": 2635.9,
+      "layoutMs": 0,
+      "otherMs": 479.7,
+      "busyPct": 99.2
+     },
+     "unmountMs": 13.5
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "scatter",
+   "points": 1000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 60.8,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2,
+     "updateMs": 31.4,
+     "pan": {
+      "fps": 58.7,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 50.1,
+      "slowFrames": 3,
+      "frames": 177,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 388.4,
+      "layoutMs": 0,
+      "otherMs": 869.5,
+      "busyPct": 41.3
+     },
+     "stream": {
+      "fps": 33.1,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50.1,
+      "slowFrames": 81,
+      "frames": 101,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 751.7,
+      "layoutMs": 0,
+      "otherMs": 2324.3,
+      "busyPct": 99.9
+     },
+     "unmountMs": 0.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 969,
+     "mountLongestTaskMs": 237,
+     "heapMB": 21.2,
+     "updateMs": 930.1,
+     "pan": {
+      "fps": 9.9,
+      "p95FrameMs": 100,
+      "maxFrameMs": 933.3,
+      "slowFrames": 30,
+      "frames": 30,
+      "longTasks": 31,
+      "blockingMs": 2380,
+      "scriptMs": 737.9,
+      "layoutMs": 39.5,
+      "otherMs": 3175.7,
+      "busyPct": 99.9
+     },
+     "stream": {
+      "fps": 1.1,
+      "p95FrameMs": 933.4,
+      "maxFrameMs": 933.4,
+      "slowFrames": 4,
+      "frames": 4,
+      "longTasks": 4,
+      "blockingMs": 3481,
+      "scriptMs": 818.5,
+      "layoutMs": 1.1,
+      "otherMs": 2866.3,
+      "busyPct": 99.4
+     },
+     "unmountMs": 13.5
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 215,
+     "mountLongestTaskMs": 188,
+     "heapMB": 34.3,
+     "updateMs": 181.2,
+     "pan": {
+      "fps": 9.3,
+      "p95FrameMs": 650,
+      "maxFrameMs": 666.7,
+      "slowFrames": 28,
+      "frames": 28,
+      "longTasks": 5,
+      "blockingMs": 1844,
+      "scriptMs": 584.3,
+      "layoutMs": 116.5,
+      "otherMs": 2351.7,
+      "busyPct": 95.6
+     },
+     "stream": {
+      "fps": 1.8,
+      "p95FrameMs": 666.7,
+      "maxFrameMs": 666.7,
+      "slowFrames": 6,
+      "frames": 6,
+      "longTasks": 7,
+      "blockingMs": 3637,
+      "scriptMs": 863.2,
+      "layoutMs": 127.3,
+      "otherMs": 3007.2,
+      "busyPct": 99.9
+     },
+     "unmountMs": 14.1
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 208.3,
+     "mountLongestTaskMs": 181,
+     "heapMB": 34.3,
+     "updateMs": 191.8,
+     "pan": {
+      "fps": 7.2,
+      "p95FrameMs": 666.7,
+      "maxFrameMs": 816.7,
+      "slowFrames": 22,
+      "frames": 22,
+      "longTasks": 9,
+      "blockingMs": 2067,
+      "scriptMs": 627.3,
+      "layoutMs": 119.2,
+      "otherMs": 2438.2,
+      "busyPct": 98.4
+     },
+     "stream": {
+      "fps": 1.7,
+      "p95FrameMs": 700,
+      "maxFrameMs": 700,
+      "slowFrames": 6,
+      "frames": 6,
+      "longTasks": 7,
+      "blockingMs": 3853,
+      "scriptMs": 990.7,
+      "layoutMs": 138.2,
+      "otherMs": 3092.3,
+      "busyPct": 100
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 5464.5,
+     "mountLongestTaskMs": 3522,
+     "heapMB": 29.8,
+     "updateMs": 3375.9,
+     "pan": {
+      "fps": 0.3,
+      "p95FrameMs": 3399.9,
+      "maxFrameMs": 3399.9,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 2,
+      "blockingMs": 6889,
+      "scriptMs": 99.7,
+      "layoutMs": 2.8,
+      "otherMs": 6889.6,
+      "busyPct": 99.9
+     },
+     "stream": {
+      "fps": 0.3,
+      "p95FrameMs": 3599.8,
+      "maxFrameMs": 3599.8,
+      "slowFrames": 1,
+      "frames": 1,
+      "longTasks": 1,
+      "blockingMs": 3556,
+      "scriptMs": 93.5,
+      "layoutMs": 1.2,
+      "otherMs": 3513.2,
+      "busyPct": 99.7
+     },
+     "unmountMs": 10.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 1213.9,
+     "mountLongestTaskMs": 221,
+     "heapMB": 36.3,
+     "updateMs": 1104.7,
+     "pan": {
+      "fps": 4.9,
+      "p95FrameMs": 1099.9,
+      "maxFrameMs": 1099.9,
+      "slowFrames": 15,
+      "frames": 15,
+      "longTasks": 16,
+      "blockingMs": 3365,
+      "scriptMs": 1385.6,
+      "layoutMs": 0,
+      "otherMs": 2790.7,
+      "busyPct": 99.9
+     },
+     "stream": {
+      "fps": 0.9,
+      "p95FrameMs": 1183.3,
+      "maxFrameMs": 1183.3,
+      "slowFrames": 3,
+      "frames": 3,
+      "longTasks": 3,
+      "blockingMs": 3267,
+      "scriptMs": 423.6,
+      "layoutMs": 0,
+      "otherMs": 3001.3,
+      "busyPct": 99.7
+     },
+     "unmountMs": 13.5
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 681.3,
+     "mountLongestTaskMs": 356,
+     "heapMB": 64.7,
+     "updateMs": 621.1,
+     "pan": {
+      "fps": 6.6,
+      "p95FrameMs": 483.3,
+      "maxFrameMs": 483.3,
+      "slowFrames": 19,
+      "frames": 20,
+      "longTasks": 21,
+      "blockingMs": 2478,
+      "scriptMs": 2268.2,
+      "layoutMs": 0,
+      "otherMs": 1303.4,
+      "busyPct": 99.7
+     },
+     "stream": {
+      "fps": 1.8,
+      "p95FrameMs": 583.4,
+      "maxFrameMs": 583.4,
+      "slowFrames": 6,
+      "frames": 6,
+      "longTasks": 6,
+      "blockingMs": 3106,
+      "scriptMs": 1473.5,
+      "layoutMs": 0,
+      "otherMs": 1936.8,
+      "busyPct": 99.6
+     },
+     "unmountMs": 13.7
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 316.8,
+     "mountLongestTaskMs": 83,
+     "heapMB": 2.1,
+     "updateMs": 297.3,
+     "pan": {
+      "fps": 45.4,
+      "p95FrameMs": 33.5,
+      "maxFrameMs": 300,
+      "slowFrames": 16,
+      "frames": 137,
+      "longTasks": 6,
+      "blockingMs": 602,
+      "scriptMs": 783.2,
+      "layoutMs": 0,
+      "otherMs": 2535.2,
+      "busyPct": 99.8
+     },
+     "stream": {
+      "fps": 3.4,
+      "p95FrameMs": 300.1,
+      "maxFrameMs": 300.1,
+      "slowFrames": 11,
+      "frames": 11,
+      "longTasks": 11,
+      "blockingMs": 2661,
+      "scriptMs": 706.2,
+      "layoutMs": 0,
+      "otherMs": 2512.2,
+      "busyPct": 99.5
+     },
+     "unmountMs": 14
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-canvas",
+   "chart": "line",
+   "points": 100000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 108.4,
+     "mountLongestTaskMs": 84,
+     "heapMB": 40.9,
+     "updateMs": 77.3,
+     "pan": {
+      "fps": 42.8,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 33.4,
+      "slowFrames": 52,
+      "frames": 129,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 931,
+      "layoutMs": 147.8,
+      "otherMs": 1982.4,
+      "busyPct": 99.6
+     },
+     "stream": {
+      "fps": 15,
+      "p95FrameMs": 66.7,
+      "maxFrameMs": 83.3,
+      "slowFrames": 46,
+      "frames": 46,
+      "longTasks": 46,
+      "blockingMs": 738,
+      "scriptMs": 2286.1,
+      "layoutMs": 29.6,
+      "otherMs": 766.3,
+      "busyPct": 99.9
+     },
+     "unmountMs": 7.4
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-svg",
+   "chart": "line",
+   "points": 100000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 85.4,
+     "mountLongestTaskMs": 78,
+     "heapMB": 40.8,
+     "updateMs": 61.2,
+     "pan": {
+      "fps": 60,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "slowFrames": 0,
+      "frames": 181,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1539.5,
+      "layoutMs": 204.9,
+      "otherMs": 428.5,
+      "busyPct": 70.8
+     },
+     "stream": {
+      "fps": 18.8,
+      "p95FrameMs": 66.7,
+      "maxFrameMs": 66.8,
+      "slowFrames": 57,
+      "frames": 57,
+      "longTasks": 50,
+      "blockingMs": 169,
+      "scriptMs": 2926.9,
+      "layoutMs": 48.6,
+      "otherMs": 67.7,
+      "busyPct": 99.7
+     },
+     "unmountMs": 13.9
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-auto",
+   "chart": "line",
+   "points": 100000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 87.3,
+     "mountLongestTaskMs": 79,
+     "heapMB": 41.4,
+     "updateMs": 65.1,
+     "pan": {
+      "fps": 59,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 33.4,
+      "slowFrames": 3,
+      "frames": 178,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 1476.7,
+      "layoutMs": 211.1,
+      "otherMs": 360.3,
+      "busyPct": 67.2
+     },
+     "stream": {
+      "fps": 18.8,
+      "p95FrameMs": 66.7,
+      "maxFrameMs": 66.7,
+      "slowFrames": 57,
+      "frames": 57,
+      "longTasks": 53,
+      "blockingMs": 163,
+      "scriptMs": 2919.7,
+      "layoutMs": 49.1,
+      "otherMs": 81.9,
+      "busyPct": 99.6
+     },
+     "unmountMs": 7.5
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "jafari-webgl",
+   "chart": "line",
+   "points": 100000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 1383.6,
+     "mountLongestTaskMs": 793,
+     "heapMB": 41.5,
+     "updateMs": 165.9,
+     "pan": {
+      "fps": 8.2,
+      "p95FrameMs": 133.4,
+      "maxFrameMs": 133.4,
+      "slowFrames": 25,
+      "frames": 25,
+      "longTasks": 26,
+      "blockingMs": 1866,
+      "scriptMs": 305.5,
+      "layoutMs": 40.9,
+      "otherMs": 2845.8,
+      "busyPct": 99.8
+     },
+     "stream": {
+      "fps": 6.1,
+      "p95FrameMs": 166.8,
+      "maxFrameMs": 166.8,
+      "slowFrames": 19,
+      "frames": 19,
+      "longTasks": 19,
+      "blockingMs": 2129,
+      "scriptMs": 1014.5,
+      "layoutMs": 14.1,
+      "otherMs": 2076.6,
+      "busyPct": 99.5
+     },
+     "unmountMs": 13.2
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "chartjs",
+   "chart": "line",
+   "points": 100000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 81.9,
+     "mountLongestTaskMs": 62,
+     "heapMB": 3.8,
+     "updateMs": 59.7,
+     "pan": {
+      "fps": 36.1,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 66.6,
+      "slowFrames": 68,
+      "frames": 109,
+      "longTasks": 1,
+      "blockingMs": 4,
+      "scriptMs": 1661.9,
+      "layoutMs": 0,
+      "otherMs": 1389.5,
+      "busyPct": 99.6
+     },
+     "stream": {
+      "fps": 25.6,
+      "p95FrameMs": 50.1,
+      "maxFrameMs": 50.1,
+      "slowFrames": 78,
+      "frames": 78,
+      "longTasks": 1,
+      "blockingMs": 0,
+      "scriptMs": 2084.3,
+      "layoutMs": 0,
+      "otherMs": 983.7,
+      "busyPct": 99.8
+     },
+     "unmountMs": 10.6
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "echarts",
+   "chart": "line",
+   "points": 100000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 944.6,
+     "mountLongestTaskMs": 919,
+     "heapMB": 501.8,
+     "updateMs": 1115.3,
+     "pan": {
+      "fps": 23.6,
+      "p95FrameMs": 66.6,
+      "maxFrameMs": 83.4,
+      "slowFrames": 72,
+      "frames": 72,
+      "longTasks": 9,
+      "blockingMs": 102,
+      "scriptMs": 2534.4,
+      "layoutMs": 0,
+      "otherMs": 588,
+      "busyPct": 99.6
+     },
+     "stream": {
+      "fps": 1,
+      "p95FrameMs": 1133.3,
+      "maxFrameMs": 1133.3,
+      "slowFrames": 4,
+      "frames": 4,
+      "longTasks": 4,
+      "blockingMs": 3753,
+      "scriptMs": 3920.8,
+      "layoutMs": 0,
+      "otherMs": 37,
+      "busyPct": 99.7
+     },
+     "unmountMs": 13.1
+    }
+   ]
+  },
+  {
+   "condition": "normal",
+   "variant": "uplot",
+   "chart": "line",
+   "points": 100000,
+   "charts": 24,
+   "runs": [
+    {
+     "mountMs": 72.3,
+     "mountLongestTaskMs": 0,
+     "heapMB": 2.4,
+     "updateMs": 43.7,
+     "pan": {
+      "fps": 50.4,
+      "p95FrameMs": 33.4,
+      "maxFrameMs": 50.1,
+      "slowFrames": 28,
+      "frames": 152,
+      "longTasks": 0,
+      "blockingMs": 0,
+      "scriptMs": 796,
+      "layoutMs": 0,
+      "otherMs": 2258.7,
+      "busyPct": 99.6
+     },
+     "stream": {
+      "fps": 23.3,
+      "p95FrameMs": 50.1,
+      "maxFrameMs": 66.6,
+      "slowFrames": 71,
+      "frames": 71,
+      "longTasks": 2,
+      "blockingMs": 17,
+      "scriptMs": 1895.6,
+      "layoutMs": 0,
+      "otherMs": 1179.3,
+      "busyPct": 99.9
+     },
+     "unmountMs": 2.6
+    }
+   ]
+  }
+ ],
+ "leak": [
+  {
+   "variant": "jafari-canvas",
+   "chart": "line",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.7,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-svg",
+   "chart": "line",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.7,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-auto",
+   "chart": "line",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.7,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-webgl",
+   "chart": "line",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.4,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "chartjs",
+   "chart": "line",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.5,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "echarts",
+   "chart": "line",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.9,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "uplot",
+   "chart": "line",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.4,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-canvas",
+   "chart": "area",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.5,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-svg",
+   "chart": "area",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 1,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-auto",
+   "chart": "area",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 1,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-webgl",
+   "chart": "area",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.8,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "chartjs",
+   "chart": "area",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.4,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "echarts",
+   "chart": "area",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.8,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "uplot",
+   "chart": "area",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.4,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-canvas",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 1,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-svg",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.5,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-auto",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.7,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-webgl",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.3,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "chartjs",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.5,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "echarts",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.9,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "uplot",
+   "chart": "bar",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.4,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-canvas",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.5,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-svg",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.5,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-auto",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.8,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-webgl",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.6,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "chartjs",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.4,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "echarts",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.9,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "uplot",
+   "chart": "scatter",
+   "points": 10000,
+   "charts": 1,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.4,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-canvas",
+   "chart": "line",
+   "points": 1000,
+   "charts": 24,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.3,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-svg",
+   "chart": "line",
+   "points": 1000,
+   "charts": 24,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.3,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-auto",
+   "chart": "line",
+   "points": 1000,
+   "charts": 24,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "jafari-webgl",
+   "chart": "line",
+   "points": 1000,
+   "charts": 24,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.5,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "chartjs",
+   "chart": "line",
+   "points": 1000,
+   "charts": 24,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.2,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "echarts",
+   "chart": "line",
+   "points": 1000,
+   "charts": 24,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.3,
+     "domNodesAfter": 0
+    }
+   ]
+  },
+  {
+   "variant": "uplot",
+   "chart": "line",
+   "points": 1000,
+   "charts": 24,
+   "cycles": 20,
+   "runs": [
+    {
+     "retainedMB": 0.3,
+     "domNodesAfter": 0
+    }
+   ]
+  }
+ ],
+ "bundles": [
+  {
+   "app": "Jafari Charts: LineChart (React external)",
+   "minKB": 125.1,
+   "gzipKB": 46.1,
+   "lazyGzipKB": 9,
+   "note": "library only; the app already ships React"
+  },
+  {
+   "app": "Jafari Charts: LineChart + React 19",
+   "minKB": 341.5,
+   "gzipKB": 112,
+   "lazyGzipKB": 8.9,
+   "note": "everything a non-React page would add"
+  },
+  {
+   "app": "Chart.js: line (tree-shaken registration)",
+   "minKB": 149.9,
+   "gzipKB": 52.2,
+   "lazyGzipKB": 0,
+   "note": ""
+  },
+  {
+   "app": "Chart.js: chart.js/auto",
+   "minKB": 201.7,
+   "gzipKB": 68.4,
+   "lazyGzipKB": 0,
+   "note": "every controller, scale and plugin"
+  },
+  {
+   "app": "ECharts: line (echarts/core, tree-shaken)",
+   "minKB": 481.4,
+   "gzipKB": 161.2,
+   "lazyGzipKB": 0,
+   "note": ""
+  },
+  {
+   "app": "ECharts: full import",
+   "minKB": 1090.4,
+   "gzipKB": 358,
+   "lazyGzipKB": 0,
+   "note": "every chart type and component"
+  },
+  {
+   "app": "uPlot: line",
+   "minKB": 49.9,
+   "gzipKB": 21.6,
+   "lazyGzipKB": 0,
+   "note": "whole library (no tree shaking); its small stylesheet not included"
+  }
+ ]
+}

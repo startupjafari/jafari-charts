@@ -238,9 +238,9 @@ export const funnelChart: ChartDoc = {
           name: 'texts',
           type: 'Partial<FunnelTexts>',
           description: {
-            en: 'Overrides for `stage`, `ofFirst`, `ofPrevious`, `dropOff` (built in for en, ru, kk).',
-            ru: 'Переопределения текстов `stage`, `ofFirst`, `ofPrevious`, `dropOff` (встроены для en, ru, kk).',
-            kk: '`stage`, `ofFirst`, `ofPrevious`, `dropOff` мәтіндерін қайта анықтау (en, ru, kk үшін кірістірілген).',
+            en: 'Deprecated, removed in 2.0: use `messages` with the same keys (`stage`, `ofFirst`, `ofPrevious`, `dropOff`).',
+            ru: 'Устарел, будет удалён в 2.0: используйте `messages` с теми же ключами (`stage`, `ofFirst`, `ofPrevious`, `dropOff`).',
+            kk: 'Ескірген, 2.0 нұсқасында алынып тасталады: сол кілттермен `messages` қолданыңыз (`stage`, `ofFirst`, `ofPrevious`, `dropOff`).',
           },
         },
         {

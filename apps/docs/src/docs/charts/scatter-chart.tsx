@@ -27,6 +27,10 @@ export const scatterChart: ChartDoc = {
           <code>renderer="auto"</code> the chart draws on a canvas above 75 000 points — the
           crossover measured for scatter plots.
         </p>
+        <p>
+          <code>BubbleChart</code> is the same chart with a required <code>sizeKey</code>: a thin
+          alias for code that reads better with the name.
+        </p>
       </>
     ),
     ru: (
@@ -42,6 +46,10 @@ export const scatterChart: ChartDoc = {
           быстрым даже на 100 000 точек. С <code>renderer="auto"</code> диаграмма переходит на
           canvas, когда точек больше 75 000, — это порог, измеренный для точечных диаграмм.
         </p>
+        <p>
+          <code>BubbleChart</code> — та же диаграмма с обязательным <code>sizeKey</code>: тонкий
+          псевдоним для кода, который с таким именем читается лучше.
+        </p>
       </>
     ),
     kk: (
@@ -56,6 +64,10 @@ export const scatterChart: ChartDoc = {
           Меңзер астындағы элементті табу үшін k-d ағашы қолданылады, сондықтан 100 000 нүктеде де
           меңзерді апару жылдам жұмыс істейді. <code>renderer="auto"</code> болғанда нүкте саны 75
           000-нан асса, диаграмма canvas-қа ауысады — бұл нүктелік диаграммалар үшін өлшенген шек.
+        </p>
+        <p>
+          <code>BubbleChart</code> — міндетті <code>sizeKey</code> пропы бар дәл сол диаграмма: осы
+          атаумен оқылуы жақсырақ код үшін жұқа бүркеншік ат.
         </p>
       </>
     ),

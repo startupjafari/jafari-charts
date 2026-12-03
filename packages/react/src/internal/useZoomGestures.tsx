@@ -1,17 +1,18 @@
+import { type Rect } from '@startupjafari/charts-core';
 import {
   clampDomain,
   isFullDomain,
   panDomain,
   wheelZoomFactor,
   zoomDomain,
-  type Rect,
   type ZoomLimits,
-} from '@startupjafari/charts-core';
+} from '@startupjafari/charts-core/internal';
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import type { SurfaceHandlers } from '../components/ChartView';
 import { useStoreSelector } from '../hooks/useStoreSelector';
 import { useChart, type InteractionState } from '../providers/ChartContext';
 import type { ChartRoot } from './useChartRoot';
+import { emitZoom } from './zoomEvents';
 
 export type Domain = readonly [number, number];
 type Point = { x: number; y: number };
@@ -35,8 +36,12 @@ export interface ZoomAxis {
   step?: number;
   /** Whether the view is narrowed (default: `domain` differs from `bounds`). */
   zoomed?: boolean;
-  /** Receives the next domain; `null` = the full extent. */
-  set(domain: [number, number] | null): void;
+  /**
+   * Receives the next domain; `null` = the full extent. `instant` is true when the domain
+   * follows the pointer (drag, pinch, trackpad): a chart that animates its view should draw
+   * it at once; other changes (keyboard, wheel steps, brush, reset) may animate.
+   */
+  set(domain: [number, number] | null, instant?: boolean): void;
 }
 
 /** A finished brush selection, px (clamped to the plot). */
@@ -149,15 +154,20 @@ export function useZoomGestures(options: ZoomGestureOptions): ZoomGestures {
   const clampY = (y: number) => Math.min(plot.y + plot.height, Math.max(plot.y, y));
   const at = (s: AxisState, x: number, y: number) => (s.axis.dim === 'x' ? x : y);
   /** Applies a (linear) domain; the full extent becomes `null`. Unchanged domains are skipped. */
-  const apply = (s: AxisState, d: [number, number]) => {
+  /** Sets an axis domain and reports it to the chart's plugins. */
+  const setAxis = (axis: ZoomAxis, domain: [number, number] | null, instant = false) => {
+    axis.set(domain, instant);
+    emitZoom(store, { axis: axis.dim, domain, instant });
+  };
+  const apply = (s: AxisState, d: [number, number], instant = false) => {
     if (d[0] === s.current[0] && d[1] === s.current[1]) return;
-    s.axis.set(isFullDomain(d, s.limits.bounds, 1e-6) ? null : fromLin(s.axis, d));
+    setAxis(s.axis, isFullDomain(d, s.limits.bounds, 1e-6) ? null : fromLin(s.axis, d), instant);
   };
   const announce = (domains: readonly Domain[]) => {
     if (options.describe) store.setState({ announcement: options.describe(domains) });
   };
   const reset = (all: boolean) => {
-    for (const s of read()) if (all || s.axis.domain !== null) s.axis.set(null);
+    for (const s of read()) if (all || s.axis.domain !== null) setAxis(s.axis, null);
   };
   /** Pointer spread along the zoomed directions (pinch). */
   const spread = () => {
@@ -228,7 +238,11 @@ export function useZoomGestures(options: ZoomGestureOptions): ZoomGestures {
         const mx = (a.x + b.x) / 2 - r.left;
         const my = (a.y + b.y) / 2 - r.top;
         read().forEach((s, i) =>
-          apply(s, zoomDomain(p.domains[i] as Domain, valueAt(s, at(s, mx, my)), factor, s.limits)),
+          apply(
+            s,
+            zoomDomain(p.domains[i] as Domain, valueAt(s, at(s, mx, my)), factor, s.limits),
+            true,
+          ),
         );
         return true;
       }
@@ -244,6 +258,7 @@ export function useZoomGestures(options: ZoomGestureOptions): ZoomGestures {
         apply(
           s,
           panDomain(start, -(moved / pixelLength(s.axis)) * (start[1] - start[0]), s.limits),
+          true,
         );
       });
       return true;
@@ -266,17 +281,25 @@ export function useZoomGestures(options: ZoomGestureOptions): ZoomGestures {
               e.preventDefault();
               for (const s of panned) {
                 const span = s.current[1] - s.current[0];
-                apply(s, panDomain(s.current, (e.deltaX / pixelLength(s.axis)) * span, s.limits));
+                apply(
+                  s,
+                  panDomain(s.current, (e.deltaX / pixelLength(s.axis)) * span, s.limits),
+                  true,
+                );
               }
               return;
             }
             if (wheel === false || (wheel === 'ctrl' && !pinchGesture)) return;
             e.preventDefault();
             const factor = wheelZoomFactor(e.deltaY, e.deltaMode);
+            // Trackpad pinches come as a stream of small deltas and follow the fingers;
+            // mouse wheel notches (lines, or ±100 px) are steps that may animate.
+            const stream = e.deltaMode === 0 && Math.abs(e.deltaY) < 40;
             for (const s of st)
               apply(
                 s,
                 zoomDomain(s.current, valueAt(s, at(s, clampX(x), clampY(y))), factor, s.limits),
+                stream,
               );
           },
           onDoubleClick: () => reset(false),

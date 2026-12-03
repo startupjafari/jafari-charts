@@ -1,11 +1,5 @@
-import {
-  enterState,
-  markComplexity,
-  transitionMarks,
-  tween,
-  type EasingFunction,
-  type Mark,
-} from '@startupjafari/charts-core';
+import { tween, type EasingFunction, type Mark } from '@startupjafari/charts-core';
+import { enterState, markComplexity, transitionMarks } from '@startupjafari/charts-core/internal';
 import { useRef, useState } from 'react';
 import { useIsomorphicLayoutEffect } from '../internal/env';
 
@@ -21,36 +15,45 @@ export interface TransitionOptions {
   sizeKey: string;
   /** Skip transitions above this many points (heavy animations are off by default). */
   maxComplexity: number;
+  /**
+   * Marks morph only when this value changes; other changes (zoom, pan, a chart that animates
+   * its own scales) are drawn as they are. `undefined`: every change morphs.
+   */
+  morphKey?: unknown;
 }
 
 /**
  * Animates between successive mark lists. Each data change plans one tween
  * (≈200 ms) and then stops — no work is scheduled while the chart is idle.
  * Pending frames are cancelled on unmount and when a new update arrives.
+ * Outside a tween the marks are returned as given (no extra render).
  */
 export function useMarkTransition(marks: Mark[], options: TransitionOptions): Mark[] {
-  const [display, setDisplay] = useState<Mark[]>(marks);
+  const [tweened, setTweened] = useState<Mark[] | null>(null);
   const shown = useRef<Mark[]>(marks);
   const wasReady = useRef(false);
   const lastSize = useRef(options.sizeKey);
-  const { enabled, initial, duration, easing, ready, sizeKey, maxComplexity } = options;
+  const lastMorph = useRef(options.morphKey);
+  const { enabled, initial, duration, easing, ready, sizeKey, maxComplexity, morphKey } = options;
 
   useIsomorphicLayoutEffect(() => {
     const snap = () => {
       shown.current = marks;
-      setDisplay(marks);
+      setTweened(null);
     };
     const firstReady = ready && !wasReady.current;
     wasReady.current = ready;
     const resized = lastSize.current !== sizeKey;
     lastSize.current = sizeKey;
+    const sameData = morphKey !== undefined && Object.is(lastMorph.current, morphKey);
+    lastMorph.current = morphKey;
 
     if (!ready || !enabled || duration <= 0 || markComplexity(marks) > maxComplexity) return snap();
     let from: Mark[];
     if (firstReady) {
       if (!initial) return snap();
       from = marks.map(enterState);
-    } else if (resized) {
+    } else if (resized || sameData) {
       return snap();
     } else {
       from = shown.current;
@@ -59,17 +62,17 @@ export function useMarkTransition(marks: Mark[], options: TransitionOptions): Ma
     if (plan.static) return snap();
     const start = plan.at(0);
     shown.current = start;
-    setDisplay(start);
+    setTweened(start);
     return tween({
       duration,
       easing,
       onUpdate: (t) => {
         const next = plan.at(t);
         shown.current = next;
-        setDisplay(next);
+        setTweened(t >= 1 ? null : next);
       },
     });
-  }, [marks, ready, enabled, sizeKey]);
+  }, [marks, ready, enabled, sizeKey, morphKey]);
 
-  return display;
+  return tweened ?? marks;
 }

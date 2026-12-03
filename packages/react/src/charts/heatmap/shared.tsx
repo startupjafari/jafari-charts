@@ -1,9 +1,5 @@
-import {
-  createTickFormat,
-  type ChartMessages,
-  type HeatmapBucket,
-  type HeatmapColorScale,
-} from '@startupjafari/charts-core';
+import { createTickFormat, type ChartMessages } from '@startupjafari/charts-core';
+import { type HeatmapBucket, type HeatmapColorScale } from '@startupjafari/charts-core/internal';
 import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import type { LegendOptions } from '../../components/ChartLegend';
 import { useChart, type SeriesInfo } from '../../providers/ChartContext';

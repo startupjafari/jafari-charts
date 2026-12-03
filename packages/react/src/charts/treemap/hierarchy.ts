@@ -2,9 +2,11 @@ import { access, toLabel, toNumber, type HierarchyInput } from '@startupjafari/c
 
 /** A node of hierarchical treemap data. */
 export interface TreemapDatum {
+  /** Name of the tile (labels, tooltip, breadcrumbs, `drilldownPath`). */
   name: string;
   /** Leaf value; parents sum their children. Zero, negative and missing values are ignored. */
   value?: number | null;
+  /** Child nodes; a node with children is a parent tile. */
   children?: readonly TreemapDatum[];
   /** Colour of a top-level category (overrides the palette). */
   color?: string;

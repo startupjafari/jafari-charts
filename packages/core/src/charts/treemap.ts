@@ -9,6 +9,7 @@ import type { Rect } from '../types';
 // Treemap chart model (layout via the squarified algorithm in ../algorithms/treemap)
 // ---------------------------------------------------------------------------------------------
 
+/** @internal */
 export interface TreemapModelSpec<N extends HierarchyInput = HierarchyInput> {
   width: number;
   height: number;
@@ -43,6 +44,7 @@ export interface TreemapModelSpec<N extends HierarchyInput = HierarchyInput> {
   formatValue?: (value: number) => string;
 }
 
+/** @internal */
 export interface TreemapBranch {
   /** Stable identity (name, de-duplicated with `#n`). */
   key: string;
@@ -55,6 +57,7 @@ export interface TreemapBranch {
   hidden: boolean;
 }
 
+/** @internal */
 export interface TreemapTile<N extends HierarchyInput = HierarchyInput> {
   /** Stable identity: names from the root joined by `/` (siblings de-duplicated). */
   key: string;
@@ -81,6 +84,7 @@ export interface TreemapTile<N extends HierarchyInput = HierarchyInput> {
   y1: number;
 }
 
+/** @internal */
 export interface TreemapModel<N extends HierarchyInput = HierarchyInput> {
   /** Laid-out tiles below the layout root, depth-first (largest first among siblings). */
   tiles: TreemapTile<N>[];
@@ -127,8 +131,13 @@ const SEP = '/';
 /** Width factor of semibold label text relative to the regular-weight estimate. */
 const BOLD = 1.1;
 
-/** De-duplicated child keys (`name`, `name#1`, …) so siblings with equal names stay distinct. */
-function childKeys(parentKey: string, kids: readonly { data: HierarchyInput }[]): string[] {
+/**
+ * De-duplicated child keys (`name`, `name#1`, …) so siblings with equal names stay distinct.
+ * Shared by the hierarchical charts (treemap, sunburst, tree) so paths address nodes alike.
+ *
+ * @internal
+ */
+export function childKeys(parentKey: string, kids: readonly { data: HierarchyInput }[]): string[] {
   const seen = new Map<string, number>();
   return kids.map((k) => {
     const name = k.data.name;
@@ -139,6 +148,7 @@ function childKeys(parentKey: string, kids: readonly { data: HierarchyInput }[])
   });
 }
 
+/** @internal */
 export function buildTreemapModel<N extends HierarchyInput>(
   spec: TreemapModelSpec<N>,
 ): TreemapModel<N> {

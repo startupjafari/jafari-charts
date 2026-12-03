@@ -1,6 +1,7 @@
 import { cancelFrame, requestFrame } from '../interaction/scheduler';
 import type { EasingFunction } from './easing';
 
+/** Linear interpolation between `a` (t = 0) and `b` (t = 1). */
 export function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
@@ -35,12 +36,17 @@ export function interpolateArray(
   return result;
 }
 
+/** Options of `tween`. */
 export interface TweenOptions {
+  /** Duration, ms. */
   duration: number;
+  /** Easing applied to the progress. */
   easing: EasingFunction;
   /** Called every frame with eased progress (0–1). */
   onUpdate: (t: number) => void;
+  /** Called once after the last update (not when cancelled). */
   onComplete?: () => void;
+  /** Delay before the first frame, ms. */
   delay?: number;
 }
 

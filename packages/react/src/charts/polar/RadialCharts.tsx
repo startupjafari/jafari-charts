@@ -1,10 +1,5 @@
-import {
-  buildGaugeModel,
-  buildRadialProgressModel,
-  formatAuto,
-  formatPercent,
-  type GaugeBand,
-} from '@startupjafari/charts-core';
+import { formatAuto, formatPercent, type GaugeBand } from '@startupjafari/charts-core';
+import { buildGaugeModel, buildRadialProgressModel } from '@startupjafari/charts-core/internal';
 import { seriesColor } from '@startupjafari/charts-themes';
 import { useMemo, type ReactElement, type ReactNode } from 'react';
 import type { TooltipOptions } from '../../components/ChartTooltip';
@@ -13,33 +8,45 @@ import { useChartRoot, type BaseChartProps } from '../../internal/useChartRoot';
 import type { ActiveItem, ChartAdapter, SeriesInfo } from '../../providers/ChartContext';
 import { CenterLabel } from './CenterLabel';
 
+/** One ring of a `RadialProgressChart`. */
 export interface ProgressItem {
+  /** Name of the ring (legend, tooltip, data table). */
   label: string;
+  /** Progress value, in the units of `max`. */
   value: number;
   /** Target for this ring (default 100). */
   max?: number;
+  /** Any CSS colour (default: the theme's series colour for this ring). */
   color?: string;
 }
 
+/** Props of `RadialProgressChart`: one ring (`value`) or several (`data`). */
 export interface RadialProgressChartProps extends BaseChartProps {
   /** Single ring shortcut. */
   value?: number;
+  /** Target of the single ring (default 100). */
   max?: number;
+  /** Name of the single ring (default: the localised "Value"). */
   label?: string;
+  /** Colour of the single ring. */
   color?: string;
   /** Several concentric rings, outermost first. */
   data?: readonly ProgressItem[];
-  /** Ring thickness, px. */
+  /** Ring thickness, px (default: scales with the size). */
   thickness?: number;
   /** Gap between rings, px. */
   gap?: number;
-  /** Full circle or a 270° arc. */
+  /** Full circle (default) or a 270° arc. */
   variant?: 'full' | 'arc';
   /** Centre text: defaults to the first ring's percentage. Pass `null` to hide. */
   centerValue?: ReactNode;
+  /** Text under the centre value (default: the label of a single ring). */
   centerLabel?: ReactNode;
+  /** Formats a ring's progress (default: `value / max` as a percentage). */
   valueFormatter?: (value: number, max: number) => string;
+  /** Tooltip (default: shown for two or more rings). */
   tooltip?: boolean | TooltipOptions;
+  /** Legend of the rings (default: shown for two or more rings). Not interactive. */
   legend?: boolean;
 }
 
@@ -183,18 +190,27 @@ export function RadialProgressChart(props: RadialProgressChartProps): ReactEleme
   );
 }
 
+/** Props of `GaugeChart`. */
 export interface GaugeChartProps extends BaseChartProps {
+  /** Current value. */
   value: number;
+  /** Start of the scale (default 0). */
   min?: number;
+  /** End of the scale (default 100). */
   max?: number;
   /** Coloured ranges, e.g. `[{ to: 50, color: 'var(--jc-negative)' }, { to: 80, color: 'var(--jc-warning)' }, { to: 100, color: 'var(--jc-positive)' }]`. */
   bands?: readonly GaugeBand[];
+  /** `semi` (default): a half circle; `arc`: 270°; `full`: a ring. */
   variant?: 'semi' | 'arc' | 'full';
   /** Show a needle over the band scale instead of a value arc. */
   needle?: boolean;
+  /** Colour of the value arc outside `bands` (default series 1); a band's colour wins. */
   color?: string;
+  /** Arc thickness, px (default: scales with the size). */
   thickness?: number;
+  /** Text under the value (default: the label of the band the value is in). */
   label?: ReactNode;
+  /** Formats the value and the scale labels. */
   valueFormatter?: (value: number) => string;
   /** Show min/max labels at the arc ends (default true for semi/arc). */
   scaleLabels?: boolean;

@@ -8,65 +8,156 @@
   },
   {
     "scenario": "core: base (scales, ticks, geometry, curves, data, formatting)",
-    "min KB": "28.6",
-    "gzip KB": "11.1",
+    "min KB": "31.9",
+    "gzip KB": "12.3",
     "budget KB": 15,
     "status": "ok"
   },
   {
     "scenario": "core: everything (incl. chart models)",
-    "min KB": "102.6",
-    "gzip KB": "39.0",
-    "budget KB": 39,
+    "min KB": "158.9",
+    "gzip KB": "59.2",
+    "budget KB": 60,
     "status": "ok"
   },
   {
     "scenario": "react layer: LineChart (core external)",
-    "min KB": "41.8",
-    "gzip KB": "15.8",
+    "min KB": "53.2",
+    "gzip KB": "20.0",
     "budget KB": 25,
     "status": "ok"
   },
   {
+    "scenario": "react layer: DrillDown (core external)",
+    "min KB": "18.9",
+    "gzip KB": "8.0",
+    "budget KB": 9,
+    "status": "ok"
+  },
+  {
     "scenario": "react layer: all components (core external)",
-    "min KB": "93.6",
-    "gzip KB": "31.6",
-    "budget KB": 32,
+    "min KB": "161.2",
+    "gzip KB": "55.3",
+    "budget KB": 56,
     "status": "ok"
   },
   {
     "scenario": "app: LineChart (React layer + core it needs)",
-    "min KB": "102.8",
-    "gzip KB": "37.6",
-    "budget KB": 38,
+    "min KB": "124.9",
+    "gzip KB": "46.0",
+    "budget KB": 47,
     "status": "ok"
   },
   {
     "scenario": "app: AreaChart + BarChart + Sparkline",
-    "min KB": "103.6",
-    "gzip KB": "37.9",
-    "budget KB": 38,
+    "min KB": "125.8",
+    "gzip KB": "46.3",
+    "budget KB": 47,
     "status": "ok"
   },
   {
     "scenario": "app: everything from @startupjafari/charts",
-    "min KB": "200.9",
-    "gzip KB": "71.0",
-    "budget KB": 71,
+    "min KB": "323.3",
+    "gzip KB": "114.3",
+    "budget KB": 116,
+    "status": "ok"
+  },
+  {
+    "scenario": "react layer: SunburstChart (core external)",
+    "min KB": "32.4",
+    "gzip KB": "12.1",
+    "budget KB": 13,
+    "status": "ok"
+  },
+  {
+    "scenario": "react layer: SankeyChart (core external)",
+    "min KB": "29.3",
+    "gzip KB": "11.0",
+    "budget KB": 11,
+    "status": "ok"
+  },
+  {
+    "scenario": "react layer: TreeChart (core external)",
+    "min KB": "28.9",
+    "gzip KB": "10.9",
+    "budget KB": 11,
+    "status": "ok"
+  },
+  {
+    "scenario": "react layer: NetworkChart (core external)",
+    "min KB": "37.9",
+    "gzip KB": "14.2",
+    "budget KB": 15,
+    "status": "ok"
+  },
+  {
+    "scenario": "react layer: GeoChart (core external)",
+    "min KB": "39.0",
+    "gzip KB": "14.6",
+    "budget KB": 15,
+    "status": "ok"
+  },
+  {
+    "scenario": "app: SunburstChart + SankeyChart + TreeChart + NetworkChart + GeoChart",
+    "min KB": "134.3",
+    "gzip KB": "48.3",
+    "budget KB": 50,
+    "status": "ok"
+  },
+  {
+    "scenario": "react layer: HistogramChart (core external)",
+    "min KB": "55.4",
+    "gzip KB": "20.9",
+    "budget KB": 22,
+    "status": "ok"
+  },
+  {
+    "scenario": "react layer: CandlestickChart (core external)",
+    "min KB": "55.7",
+    "gzip KB": "21.0",
+    "budget KB": 22,
+    "status": "ok"
+  },
+  {
+    "scenario": "react layer: TimelineChart + GanttChart (core external)",
+    "min KB": "40.1",
+    "gzip KB": "15.0",
+    "budget KB": 16,
+    "status": "ok"
+  },
+  {
+    "scenario": "app: TimelineChart (React layer + core it needs)",
+    "min KB": "97.9",
+    "gzip KB": "35.7",
+    "budget KB": 36,
+    "status": "ok"
+  },
+  {
+    "scenario": "vanilla: createChart (chart families lazy)",
+    "min KB": "4.2",
+    "gzip KB": "1.7",
+    "budget KB": 2,
     "status": "ok"
   },
   {
     "scenario": "canvas renderer (lazy chunk, core external)",
-    "min KB": "3.7",
-    "gzip KB": "1.7",
+    "min KB": "3.8",
+    "gzip KB": "1.8",
     "budget KB": 3,
     "status": "ok"
   },
   {
+    "scenario": "webgl renderer (lazy chunk, core + canvas external)",
+    "min KB": "19.1",
+    "gzip KB": "7.4",
+    "budget KB": 8,
+    "status": "ok"
+  },
+  {
     "scenario": "export module",
-    "min KB": "5.8",
-    "gzip KB": "2.5",
-    "budget KB": 4,
+    "min KB": "28.8",
+    "gzip KB": "11.5",
+    "budget KB": 12,
     "status": "ok"
   },
   {

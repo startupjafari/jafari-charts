@@ -87,7 +87,12 @@ const shared = {
   easing: 'cubic-bezier(0.2, 0, 0, 1)',
 };
 
-export const lightTheme: ThemeTokens = {
+/**
+ * Token values of the light mode. These are tokens, not a `Theme`: to customise a chart,
+ * pass overrides to `createTheme()`. Read-only: copy it (`{ ...lightTokens, grid: … }`)
+ * instead of writing into it.
+ */
+export const lightTokens: Readonly<ThemeTokens> = {
   ...shared,
   background: '#ffffff',
   surface: '#ffffff',
@@ -110,7 +115,8 @@ export const lightTheme: ThemeTokens = {
   tooltipShadow: '0 1px 2px rgba(15, 23, 42, 0.06), 0 6px 16px rgba(15, 23, 42, 0.08)',
 };
 
-export const darkTheme: ThemeTokens = {
+/** Token values of the dark mode (see `lightTokens`). */
+export const darkTokens: Readonly<ThemeTokens> = {
   ...shared,
   background: '#0f1115',
   surface: '#171a21',
@@ -131,6 +137,21 @@ export const darkTheme: ThemeTokens = {
   neutral: '#64748b',
   tooltipShadow: '0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 20px rgba(0, 0, 0, 0.35)',
 };
+
+/**
+ * Token values of the light mode.
+ *
+ * @deprecated Use `lightTokens` (same object). These are tokens, not a `Theme`, so the old
+ * name read wrong (`theme={lightTheme}` does not type-check). Removed in 2.0.
+ */
+export const lightTheme: Readonly<ThemeTokens> = lightTokens;
+
+/**
+ * Token values of the dark mode.
+ *
+ * @deprecated Use `darkTokens` (same object). Removed in 2.0.
+ */
+export const darkTheme: Readonly<ThemeTokens> = darkTokens;
 
 /** Maximum number of distinct categorical colours. Beyond this, colours repeat. */
 export const SERIES_COUNT = 8;

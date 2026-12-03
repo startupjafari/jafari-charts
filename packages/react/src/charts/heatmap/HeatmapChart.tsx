@@ -1,6 +1,5 @@
 import {
   access,
-  buildHeatmapModel,
   detectDimensionType,
   formatAuto,
   formatDate,
@@ -13,6 +12,7 @@ import {
   type DimensionType,
   type NumericKey,
 } from '@startupjafari/charts-core';
+import { buildHeatmapModel } from '@startupjafari/charts-core/internal';
 import { useMemo, type ReactElement, type ReactNode } from 'react';
 import type { DataTable } from '../../components/ChartA11y';
 import { ChartAxis } from '../../components/ChartAxis';
@@ -32,31 +32,41 @@ import {
   type ScaleItem,
 } from './shared';
 
+/** Payload of hover and click callbacks of a heatmap. */
 export interface HeatmapCellEvent<T> {
   /** First datum of the cell (`null` for an empty cell). */
   datum: T | null;
   /** Index of that datum in `data` (-1 for an empty cell). */
   index: number;
-  /** Raw x / y category values. */
+  /** Raw column category value. */
   x: AxisValue;
+  /** Raw row category value. */
   y: AxisValue;
-  /** Category labels as displayed. */
+  /** Column label as displayed. */
   xLabel: string;
+  /** Row label as displayed. */
   yLabel: string;
+  /** Column index (into the displayed columns). */
   xIndex: number;
+  /** Row index (into the displayed rows, top first). */
   yIndex: number;
   /** Cell value (duplicates summed); `null` when missing. */
   value: number | null;
 }
 
+/** Options of a heatmap's category axes. */
 export interface HeatmapAxisOptions {
+  /** Hide the axis labels (same as `false`). */
   hidden?: boolean;
   /** Longest a tick label may be before it is truncated, px. */
   maxLabelWidth?: number;
+  /** Axis title. */
   title?: string;
 }
 
+/** Props of `HeatmapChart`: a grid of categories coloured by value. */
 export interface HeatmapChartProps<T extends object> extends BaseChartProps {
+  /** One row per cell (long data); missing cells are drawn empty. */
   data: readonly T[];
   /** Field with the column category (strings, numbers or dates). */
   xKey: DimensionKey<T>;
@@ -80,7 +90,9 @@ export interface HeatmapChartProps<T extends object> extends BaseChartProps {
   midpoint?: number;
   /** Sequential hue (default: first series colour). */
   color?: string;
+  /** Diverging scale: colour of the most negative values (default: the negative token). */
   negativeColor?: string;
+  /** Diverging scale: colour of the most positive values (default: the positive token). */
   positiveColor?: string;
   /** Concrete colour ramp, low → high (hex/rgb colours are interpolated per step). */
   colors?: readonly string[];
@@ -88,24 +100,35 @@ export interface HeatmapChartProps<T extends object> extends BaseChartProps {
   emptyColor?: string;
   /** Value labels inside cells where they fit. */
   labels?: boolean;
+  /** Formats values in cells, tooltips, the legend and the data table. */
   valueFormatter?: (value: number) => string;
+  /** Formats column labels (axis, tooltip, data table). */
   xFormatter?: (value: AxisValue) => string;
+  /** Formats row labels (axis, tooltip, data table). */
   yFormatter?: (value: AxisValue) => string;
   /** Name of the value in tooltips (default "Value"). */
   valueLabel?: string;
   /** Gap between cells, px (default 2). */
   gap?: number;
+  /** Corner radius of the cells, px (default 3, at most a quarter of the cell). */
   cornerRadius?: number;
+  /** Column labels (bottom): `false` hides them. */
   xAxis?: boolean | HeatmapAxisOptions;
+  /** Row labels (left): `false` hides them. */
   yAxis?: boolean | HeatmapAxisOptions;
+  /** Tooltip of the active cell: `false` hides it. */
   tooltip?: boolean | TooltipOptions;
   /** Colour-scale legend. */
   legend?: boolean | Omit<LegendOptions, 'render' | 'interactive'>;
   /** Controlled active datum index. */
   activeIndex?: number | null;
+  /** Called when the active cell's datum changes (pointer, touch or keyboard). */
   onActiveIndexChange?: (index: number | null) => void;
+  /** Called when the active cell changes; `null` when the pointer leaves. */
   onHover?: (event: HeatmapCellEvent<T> | null) => void;
+  /** Called on a click, tap or Enter on a cell. */
   onClick?: (event: HeatmapCellEvent<T>) => void;
+  /** Extra SVG drawn above the cells, in chart pixels. */
   children?: ReactNode;
 }
 

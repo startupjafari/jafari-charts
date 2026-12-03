@@ -1,11 +1,10 @@
 import {
-  frameThrottle,
-  markComplexity,
   type CartesianFrame,
   type Mark,
   type Rect,
   type TextMark,
 } from '@startupjafari/charts-core';
+import { frameThrottle, markComplexity } from '@startupjafari/charts-core/internal';
 import {
   useCallback,
   useEffect,
@@ -17,12 +16,15 @@ import {
 } from 'react';
 import { useEvent } from '../hooks/useControllableState';
 import { useMarkTransition } from '../hooks/useMarkTransition';
+import { useDrillScene } from '../internal/drillScene';
+import { useRendererDecision } from '../internal/rendererChoice';
 import { publishSync, readSync, subscribeSync } from '../internal/sync';
 import { useStoreSelector } from '../hooks/useStoreSelector';
 import type { BaseChartProps, ChartRoot } from '../internal/useChartRoot';
 import { CanvasMarks } from '../primitives/CanvasMarks';
 import { MarkList, SeriesLayer } from '../primitives/SeriesLayer';
 import { TextLabels } from '../primitives/TextLabels';
+import { ChartPluginLayer } from '../plugins/host';
 import {
   ChartInstanceProvider,
   useChart,
@@ -38,17 +40,32 @@ import { ChartEmptyState, ChartErrorState, ChartLoadingState } from './ChartStat
 import { ChartStyles } from './ChartStyles';
 import { ChartTooltip, type TooltipOptions } from './ChartTooltip';
 
+/**
+ * Props of `ChartView`, the shell every chart renders into.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
+ */
 export interface ChartViewProps {
+  /** Result of `useChartRoot` for this chart. */
   root: ChartRoot;
+  /** The chart's own props (states, accessibility, class name, style). */
   base: BaseChartProps;
   /** Human-readable chart type for the accessible description ("Line chart"). */
   kind: string;
+  /** Marks, hit testing, tooltips and keyboard navigation of the chart type. */
   adapter: ChartAdapter;
+  /** Cartesian frame (scales, ticks), or null for other charts. */
   frame: CartesianFrame | null;
+  /** Plot rectangle, px. */
   plot: Rect;
+  /** Series for the legend and tooltips. */
   series: SeriesInfo[];
+  /** Called by the legend to show or hide a series. */
   toggleSeries: (id: string) => void;
+  /** Text marks drawn above the data (value labels). */
   labels?: readonly TextMark[];
+  /** Shows the empty state instead of the data. */
   empty: boolean;
   /** Static SVG drawn below the data marks (grid). */
   background?: ReactNode;
@@ -62,8 +79,11 @@ export interface ChartViewProps {
   html?: ReactNode;
   /** User primitives (`<ChartReferenceLine>` …), drawn above the data. */
   children?: ReactNode;
+  /** Tooltip options, or `false` for none. */
   tooltip: false | TooltipOptions;
+  /** Legend options, or `false` for none. */
   legend: false | LegendOptions;
+  /** Content of the visually hidden data table. */
   table?: DataTable;
   /** Dim static marks while an item is active (bars, slices). */
   dimOnActive?: boolean;
@@ -71,9 +91,16 @@ export interface ChartViewProps {
   clip?: boolean;
   /** Point count above which `renderer="auto"` switches to canvas (from benchmarks). */
   canvasThreshold?: number;
+  /**
+   * Point count above which `renderer="auto"` switches to WebGL on a hardware GPU
+   * (default `WEBGL_THRESHOLD`).
+   */
+  webglThreshold?: number;
   /** Controlled active position (`null` = none). */
   activePosition?: number | null;
+  /** Called when the active item changes (pointer, touch, keyboard). */
   onActiveChange?: (item: ActiveItem | null) => void;
+  /** Called on a click, tap or Enter on an item. */
   onItemClick?: (item: ActiveItem) => void;
   /** Extra surface handlers (zoom / brush) — called before hover handling. */
   surfaceHandlers?: SurfaceHandlers;
@@ -85,15 +112,36 @@ export interface ChartViewProps {
   legendForSingle?: boolean;
   /** Controlled emphasis: the series with this id stays, others fade (`null` = none). */
   highlightedSeries?: string | null;
+  /**
+   * Marks morph from one render to the next only when this value changes (e.g. the data,
+   * not the zoom). Charts that animate their own scales pass a constant: after the entry
+   * animation their marks are drawn as given. Default: every change morphs.
+   */
+  morphKey?: unknown;
 }
 
+/**
+ * Extra handlers on the chart surface (zoom, pan, brush), called before hover handling.
+ * `x`/`y` are surface pixels. Returning `true` marks the event as handled: the default
+ * hover (or keyboard navigation) is skipped.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
+ */
 export interface SurfaceHandlers {
+  /** Pointer pressed on the surface. */
   onPointerDown?: (e: PointerEvent<SVGSVGElement>, x: number, y: number) => boolean | void;
+  /** Pointer moved over the surface. */
   onPointerMove?: (e: PointerEvent<SVGSVGElement>, x: number, y: number) => boolean | void;
+  /** Pointer released on the surface. */
   onPointerUp?: (e: PointerEvent<SVGSVGElement>, x: number, y: number) => void;
+  /** Wheel over the surface (a non-passive listener: may call `preventDefault`). */
   onWheel?: (e: WheelEvent, x: number, y: number) => void;
+  /** Double click on the surface. */
   onDoubleClick?: () => void;
+  /** Key pressed on the focused chart. */
   onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => boolean | void;
+  /** Marks the surface as zoomable (`touch-action: none`, so touch gestures reach the chart). */
   zoomable?: boolean;
 }
 
@@ -182,6 +230,9 @@ function ActiveLayer({ chartId }: { chartId: string }) {
 /**
  * Shared shell of every chart: container, layers (SVG or Canvas), interaction,
  * tooltip, legend, states and accessibility.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
  */
 export function ChartView(props: ChartViewProps) {
   const { root, base, adapter, frame, plot, series, empty, tooltip, legend } = props;
@@ -196,13 +247,14 @@ export function ChartView(props: ChartViewProps) {
 
   // Large scenes get their static and interactive layers promoted to compositor
   // layers, so hover repaints never re-rasterise thousands of data marks.
-  const heavy = markComplexity(adapter.marks) > HEAVY_SCENE;
-  const rendererChoice =
-    root.renderer === 'auto'
-      ? markComplexity(adapter.marks) > (props.canvasThreshold ?? Number.POSITIVE_INFINITY)
-        ? 'canvas'
-        : 'svg'
-      : root.renderer;
+  const complexity = markComplexity(adapter.marks);
+  const heavy = complexity > HEAVY_SCENE;
+  const renderer = useRendererDecision(
+    root.renderer,
+    complexity,
+    props.canvasThreshold,
+    props.webglThreshold,
+  );
 
   const instance = useMemo<ChartInstance>(
     () => ({
@@ -217,7 +269,7 @@ export function ChartView(props: ChartViewProps) {
       series,
       toggleSeries: props.toggleSeries,
       adapter,
-      renderer: rendererChoice,
+      renderer: renderer.name,
       reducedMotion: !root.animation.enabled,
     }),
     [
@@ -232,19 +284,35 @@ export function ChartView(props: ChartViewProps) {
       series,
       props.toggleSeries,
       adapter,
-      rendererChoice,
+      renderer.name,
       root.animation.enabled,
     ],
   );
 
+  // Inside a drill-down the chart publishes its scene, so the level change can morph it.
+  const layersRef = useRef<HTMLDivElement>(null);
+  const showContent = !empty && !base.error;
+  const activeMarks = useEvent((): readonly Mark[] => {
+    const active = store.getState().active;
+    return active ? adapter.activeMarks(active) : [];
+  });
+  const drill = useDrillScene(
+    adapter.marks,
+    layersRef,
+    root.ready && showContent && !base.loading,
+    activeMarks,
+  );
+
   const marks = useMarkTransition(adapter.marks, {
     enabled: root.animation.enabled,
-    initial: root.animation.initial,
+    // A level morphing in already shows its marks arriving: no entry animation of its own.
+    initial: root.animation.initial && !drill?.entering(),
     duration: root.animation.duration,
     easing: root.animation.easing,
     maxComplexity: root.animation.maxComplexity,
     ready: root.ready,
     sizeKey: `${width}x${height}`,
+    morphKey: props.morphKey,
   });
 
   const setActive = useCallback(
@@ -353,7 +421,7 @@ export function ChartView(props: ChartViewProps) {
     };
     el.addEventListener('wheel', listener, { passive: false });
     return () => el.removeEventListener('wheel', listener);
-  }, [onWheel, rendererChoice]);
+  }, [onWheel, renderer.raster]);
 
   const onPointerMove = (e: PointerEvent<SVGSVGElement>) => {
     if (handlers?.onPointerMove) {
@@ -430,7 +498,6 @@ export function ChartView(props: ChartViewProps) {
   ]
     .filter(Boolean)
     .join(' ');
-  const showContent = !empty && !base.error;
   const pad = 8; // markers on the plot edge must not be clipped
 
   const svgProps = {
@@ -459,6 +526,8 @@ export function ChartView(props: ChartViewProps) {
       data-jc-theme={root.themeMode}
       data-jc-scope={id}
       data-jc-loading={base.loading && !empty ? '' : undefined}
+      data-jc-renderer={renderer.name}
+      data-jc-renderer-reason={renderer.reason}
       style={{ ...root.themeStyle, ...base.style }}
       role="figure"
       aria-label={base.title ?? root.messages.chart}
@@ -476,6 +545,7 @@ export function ChartView(props: ChartViewProps) {
             role="img" are presentational. */}
         <div className="jc-frame" style={{ position: 'relative', height }}>
           <div
+            ref={layersRef}
             className="jc-layers"
             style={{ position: 'absolute', inset: 0 }}
             tabIndex={showContent ? 0 : -1}
@@ -485,8 +555,9 @@ export function ChartView(props: ChartViewProps) {
             onKeyDown={onKeyDown}
             onBlur={onBlur}
           >
+            {showContent ? <ChartPluginLayer layer="background" plugins={base.plugins} /> : null}
             {showContent ? (
-              rendererChoice === 'canvas' ? (
+              renderer.raster ? (
                 <>
                   <svg
                     className="jc-surface"
@@ -504,6 +575,8 @@ export function ChartView(props: ChartViewProps) {
                     height={height}
                     clip={props.clip === false ? undefined : inflate(plot, pad)}
                     themeKey={root.themeMode}
+                    renderer={renderer.raster}
+                    onFallback={renderer.fallback}
                   />
                   <svg {...svgProps} style={{ position: 'absolute', left: 0, top: 0 }}>
                     <ActiveLayer chartId={id} />
@@ -550,6 +623,7 @@ export function ChartView(props: ChartViewProps) {
               )
             ) : null}
             {showContent ? props.html : null}
+            {showContent ? <ChartPluginLayer layer="foreground" plugins={base.plugins} /> : null}
             {showContent && tooltip ? <ChartTooltip {...tooltip} /> : null}
           </div>
           {showContent ? props.controls : null}

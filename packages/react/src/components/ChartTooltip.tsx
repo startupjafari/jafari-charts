@@ -9,6 +9,7 @@ import {
 } from '../providers/ChartContext';
 import { SeriesKey } from './SeriesKey';
 
+/** Tooltip options (`tooltip` prop of charts). */
 export interface TooltipOptions {
   /** `shared`: every series at the active position; `item`: only the series under the pointer. */
   mode?: 'shared' | 'item';

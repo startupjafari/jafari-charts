@@ -16,6 +16,7 @@ benchmarks/results/*.raw.json
 !.env.example
 *.log
 benchmarks/.size-tmp/
+benchmarks/compare/.size-tmp/
 packages/charts/README.md
 
 # Output of screenshot scripts run with a URL in place of the file path
@@ -25,3 +26,4 @@ packages/charts/README.md
 # Release tarballs (pnpm pack output for GitHub releases)
 /release/
 release/
+benchmarks/results/partial.json

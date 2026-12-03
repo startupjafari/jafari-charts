@@ -9,22 +9,24 @@
 
 ## Commands
 
-| Task                              | Command                                      |
-| --------------------------------- | -------------------------------------------- |
-| Install                           | `pnpm install`                               |
-| Site: docs + playground (one app) | `pnpm dev` → http://localhost:5180           |
-| Unit + component + SSR tests      | `pnpm test` (`pnpm test:watch`)              |
-| Coverage                          | `pnpm test:coverage`                         |
-| E2E / visual / a11y               | `pnpm test:e2e`                              |
-| Docs site E2E / a11y              | `pnpm test:e2e:docs`                         |
-| Docs site visual baselines        | `pnpm test:visual:docs` (`…:update`, Docker) |
-| Type check                        | `pnpm typecheck`                             |
-| Lint / format                     | `pnpm lint`, `pnpm format`                   |
-| Build packages                    | `pnpm build`                                 |
-| Bundle budgets                    | `pnpm size` (after `pnpm build`)             |
-| Package contents                  | `pnpm pack:check`                            |
-| Benchmarks                        | `pnpm bench`                                 |
-| Everything CI runs                | `pnpm check`                                 |
+| Task                                 | Command                                      |
+| ------------------------------------ | -------------------------------------------- |
+| Install                              | `pnpm install`                               |
+| Site: docs + playground (one app)    | `pnpm dev` → http://localhost:5180           |
+| Unit + component + SSR tests         | `pnpm test` (`pnpm test:watch`)              |
+| Coverage                             | `pnpm test:coverage`                         |
+| E2E / visual / a11y                  | `pnpm test:e2e`                              |
+| Docs site E2E / a11y                 | `pnpm test:e2e:docs`                         |
+| Docs site visual baselines           | `pnpm test:visual:docs` (`…:update`, Docker) |
+| Type check                           | `pnpm typecheck`                             |
+| Lint / format                        | `pnpm lint`, `pnpm format`                   |
+| Build packages                       | `pnpm build`                                 |
+| Bundle budgets                       | `pnpm size` (after `pnpm build`)             |
+| Package contents                     | `pnpm pack:check`                            |
+| Benchmarks                           | `pnpm bench`                                 |
+| vs Chart.js, ECharts, uPlot          | `pnpm bench:compare` (Docker, `--quick`)     |
+| Performance targets (exit 1 on miss) | `pnpm bench:targets` (Docker)                |
+| Everything CI runs                   | `pnpm check`                                 |
 
 Tests and dev servers resolve workspace packages to their TypeScript sources
 (`@startupjafari/source` export condition), so no build is needed while developing.
@@ -35,13 +37,17 @@ Tests and dev servers resolve workspace packages to their TypeScript sources
 ```
 packages/core     math core (scales, geometry, layout, data, chart models)
 packages/themes   tokens, CSS stylesheet, createTheme
-packages/canvas   Canvas 2D renderer
+packages/canvas   Canvas 2D renderer + the renderer contract (MarkRenderer, RendererModule)
+packages/webgl    WebGL2 renderer (lazy; Canvas 2D fallback layer)
 packages/react    React components (ChartView shell, primitives, charts)
-packages/export   SVG/PNG/WebP/CSV export
+packages/export   SVG/PNG/WebP/PDF/CSV/JSON export
 packages/charts   @startupjafari/charts umbrella
+packages/vue      Vue 3 component (mounts the React charts via createChart)
+packages/svelte   Svelte action (mounts the React charts via createChart)
 apps/docs         the site: documentation, chart builder and the playground scenes
                   (src/lab, `#/playground/<scene>`: fixtures for e2e/visual/bench)
 benchmarks        size and performance scripts, committed results
+benchmarks/compare  Benchmark Lab: one page per library, harness, runner (COMPARE.md)
 tests/e2e         Playwright tests
 scripts           build helpers (vite-lib, size, pack-check, screenshots)
 ```
@@ -58,13 +64,20 @@ scripts           build helpers (vite-lib, size, pack-check, screenshots)
 
 ## Releasing
 
-The six packages in `packages/*` share one version. Apps and benchmarks are private.
+The nine packages in `packages/*` share one version. Apps and benchmarks are private. The
+Vue and Svelte adapters (`packages/vue`, `packages/svelte`) were added after 1.0.0: configure
+npm trusted publishing for them before their first release.
 
 1. Bump `version` in every `packages/*/package.json` (and the root/apps for
-   consistency); move the `[Unreleased]` notes in `CHANGELOG.md` under the new
-   version with the date and update the compare links at the bottom.
+   consistency); move the `[Unreleased]` notes in `CHANGELOG.md` under
+   `## [x.y.z] - YYYY-MM-DD`, add the `[x.y.z]: …/compare/vPREV...vx.y.z` link and point
+   `[Unreleased]` at `compare/vx.y.z...HEAD` (`node scripts/release.mjs notes vx.y.z`
+   prints the release body; the workflow refuses to publish without the dated section
+   and its link). Check the version in the README status line.
 2. Verify from a clean tree: `pnpm release:check` (clean, format, lint, types,
-   tests, build, size budgets, `pack:check` with the consumer smoke test).
+   tests, build, size budgets, `pack:check`: tarball contents, then a consumer project
+   that installs the tarballs and server-renders from them and type-checks every subpath
+   with `moduleResolution` node16 and bundler, once with React 19 and once with 18).
 3. Commit `chore(release): x.y.z`, push it and wait for CI. Then tag and push the tag:
 
    ```bash
@@ -72,14 +85,15 @@ The six packages in `packages/*` share one version. Apps and benchmarks are priv
    ```
 
    The **Release** workflow (`.github/workflows/release.yml`) checks that the tag matches
-   every package version, runs `pnpm release:check`, packs with pnpm (rewriting
-   `workspace:*` and applying `publishConfig.exports`, which drops the
-   `@startupjafari/source` condition), publishes the tarballs with npm in dependency order
-   with provenance (versions already on npm are skipped, so a failed run can be re-run)
-   and creates the GitHub release from the `CHANGELOG.md` section. Running the workflow by
+   every package version and has its `CHANGELOG.md` section, runs `pnpm release:check`,
+   packs with pnpm (rewriting `workspace:*` and applying `publishConfig.exports`, which
+   drops the `@startupjafari/source` condition), publishes the tarballs with npm in
+   dependency order with provenance (versions already on npm are skipped, so a failed run
+   can be re-run; a prerelease such as `1.1.0-beta.1` goes to the `next` dist-tag) and
+   creates the GitHub release from the `CHANGELOG.md` section and its compare link. Running the workflow by
    hand, or a pull request touching it, does everything except publishing.
 
-   npm credentials: configure npm trusted publishing for each of the six packages
+   npm credentials: configure npm trusted publishing for each of the nine packages
    (package settings → Trusted Publisher → GitHub Actions, repository
    `startupjafari/jafari-charts`, workflow `release.yml`); until then the workflow uses the
    `NPM_TOKEN` secret (a granular token with read and write access to `@startupjafari`):
@@ -98,6 +112,29 @@ The six packages in `packages/*` share one version. Apps and benchmarks are priv
    app.
 
 ## Progress log
+
+### 2026-12-03 — release 1.0.0 prepared
+
+- Branch `release/v1.0.0`: smooth motion steps 1–3 (cartesian charts animate the view,
+  ticks flow, hidden series fade, values carried over by x or label) and `DrillDown`
+  with the morph between levels (any chart into any chart, to any depth).
+- One documented breaking change since 0.1.0 (API-REVIEW-1.0.md item 1): the core lists
+  its public API explicitly and the 130 `@internal` engine names (chart models, layout,
+  motion, transitions, zoom glue) moved to `@startupjafari/charts-core/internal`, outside
+  semver and not re-exported by `@startupjafari/charts/core`. Otherwise additions,
+  read-only constants, the removed `Orientation` type and deprecations (all in
+  `CHANGELOG.md` 1.0.0, checked against `git diff v0.1.0`). StudentHub imports nothing
+  from the core. Type-level note: `ChartMessages` gained the required
+  `drilldown` and `drillLevel`; `messages` overrides are `Partial`, so only a complete
+  custom `ChartMessages` object needs them. Recorded in `CHANGELOG.md` 1.0.0 and on the
+  docs Installation page ("Upgrading from 0.1").
+- Docs: README, ROADMAP (Phases 8–9; steps 4–5 of smooth motion — canvas render loop and
+  minimap — deferred to "After 1.0") and the site's status notes now state the 1.0
+  stability promise (Semantic Versioning for the public API) in en/ru/kk; the site counts
+  20 chart types plus `DrillDown`.
+- Remaining for the release (owner): bump the six packages to 1.0.0, run
+  `pnpm release:check`, refresh the docs visual baselines that show the version (Docker),
+  tag `v1.0.0`.
 
 ### 2026-11-27 — release 0.1.0 prepared
 

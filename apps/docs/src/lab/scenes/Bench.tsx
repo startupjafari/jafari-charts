@@ -68,12 +68,29 @@ function makeData(n: number, seed = 1, start = Date.UTC(2020, 0, 1)): Row[] {
   return out;
 }
 
-type ChartProps = { data: Row[]; renderer: Renderer; animation: false };
+type ChartProps = {
+  data: Row[];
+  renderer: Renderer;
+  animation: false;
+  /** Visible x window (the `pan` step); absent otherwise. */
+  xDomain?: readonly [number, number];
+  /** Read only new rows on appends (`?incremental=1`). */
+  incremental?: boolean;
+};
 const CHARTS: Record<string, ComponentType<ChartProps>> = {
   line: (p) => <LineChart {...p} xKey="t" series={[{ key: 'a' }, { key: 'b' }]} height={260} />,
   area: (p) => <AreaChart {...p} xKey="t" yKey="a" height={260} />,
   bar: (p) => <BarChart {...p} xKey="t" yKey="a" height={260} />,
-  scatter: (p) => <ScatterChart {...p} xKey="a" yKey="b" height={260} />,
+  scatter: ({ data, renderer, animation }) => (
+    <ScatterChart
+      data={data}
+      renderer={renderer}
+      animation={animation}
+      xKey="a"
+      yKey="b"
+      height={260}
+    />
+  ),
 };
 
 interface BenchConfig {
@@ -81,11 +98,13 @@ interface BenchConfig {
   points: number;
   count: number;
   renderer: Renderer;
+  incremental?: boolean;
 }
 
 function readConfig(): BenchConfig {
   const params = new URLSearchParams(location.search);
   return {
+    ...(params.get('incremental') === '1' ? { incremental: true } : {}),
     chart: params.get('chart') ?? 'line',
     points: Number(params.get('points') ?? 365),
     count: Number(params.get('charts') ?? 1),
@@ -104,7 +123,7 @@ declare global {
 }
 
 type ChartType = 'line' | 'area' | 'bar' | 'scatter';
-type RendererChoice = 'svg' | 'canvas' | 'auto';
+type RendererChoice = 'svg' | 'canvas' | 'webgl' | 'auto';
 /** The test's steps, in the order the full run takes them. */
 type StepId = 'mount' | 'update' | 'stream' | 'hover' | 'resize' | 'unmount';
 type StepState = 'pending' | 'running' | 'done';
@@ -211,7 +230,9 @@ const TEXT: L<BenchText> = {
     rendererNotes: {
       svg: 'Vector drawing, sharp at any zoom. Best up to about 10,000 points.',
       canvas: 'Pixel drawing, faster on big data: tens of thousands of points and more.',
-      auto: 'The library picks SVG or Canvas by the amount of data.',
+      webgl:
+        'Drawing on the graphics card, for the largest data on a hardware GPU; falls back to Canvas without WebGL2.',
+      auto: 'The library picks SVG, Canvas or WebGL by the amount of data and the graphics card.',
     },
     runTitle: 'Run the test',
     runLead: 'Six steps one after another; usually a couple of seconds.',
@@ -311,7 +332,9 @@ const TEXT: L<BenchText> = {
     rendererNotes: {
       svg: 'Векторная отрисовка, чёткая при любом масштабе. Лучше всего до ~10 000 точек.',
       canvas: 'Растровая отрисовка, быстрее на больших данных: десятки тысяч точек и больше.',
-      auto: 'Библиотека сама выберет SVG или Canvas по объёму данных.',
+      webgl:
+        'Отрисовка на видеокарте — для самых больших данных на аппаратной видеокарте; без WebGL2 переходит на Canvas.',
+      auto: 'Библиотека сама выберет SVG, Canvas или WebGL по объёму данных и видеокарте.',
     },
     runTitle: 'Запустите тест',
     runLead: 'Шесть шагов подряд; обычно это пара секунд.',
@@ -424,7 +447,9 @@ const TEXT: L<BenchText> = {
     rendererNotes: {
       svg: 'Векторлық сызу, кез келген масштабта анық. Шамамен 10 000 нүктеге дейін ең жақсы.',
       canvas: 'Растрлық сызу, үлкен деректерде жылдамырақ: ондаған мың нүкте және одан көп.',
-      auto: 'Кітапхана деректер көлеміне қарай SVG немесе Canvas таңдайды.',
+      webgl:
+        'Видеокартада сызу — аппараттық видеокартадағы ең үлкен деректер үшін; WebGL2 болмаса, Canvas-қа ауысады.',
+      auto: 'Кітапхана деректер көлеміне және видеокартаға қарай SVG, Canvas немесе WebGL таңдайды.',
     },
     runTitle: 'Сынақты іске қосыңыз',
     runLead: 'Қатарынан алты қадам; әдетте бір-екі секунд.',
@@ -524,25 +549,71 @@ const isChartType = (v: string): v is ChartType =>
  * page's own state (progress, results) changes during a run and must not re-render the
  * charts being timed.
  */
-const BenchRunner = memo(function BenchRunner({ chart, points, count, renderer }: BenchConfig) {
+const BenchRunner = memo(function BenchRunner({
+  chart,
+  points,
+  count,
+  renderer,
+  incremental,
+}: BenchConfig) {
   const text = useText(TEXT);
   const [mounted, setMounted] = useState(false);
   const [data, setData] = useState(() => makeData(points));
+  const dataRef = useRef(data);
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
   const [width, setWidth] = useState<number | null>(null);
+  const [xDomain, setXDomain] = useState<readonly [number, number] | null>(null);
   const Chart = CHARTS[chart] ?? (CHARTS.line as ComponentType<ChartProps>);
 
   useEffect(() => {
+    /** Time of each synchronous render and commit (no wait for the frame), for `renders`. */
+    const renders: number[] = [];
     const time = async (fn: () => void) => {
       const t0 = performance.now();
       flushSync(fn);
+      renders.push(performance.now() - t0);
       await frame();
       return performance.now() - t0;
     };
     const api: BenchApi = {
+      /** Render and commit times since the last call (the frame-free part of each step). */
+      renders: async () => renders.splice(0),
       mount: () => time(() => setMounted(true)),
       unmount: () => time(() => setMounted(false)),
-      /** Replaces the dataset (filter switching). */
-      update: (s = 2) => time(() => setData(makeData(points, s))),
+      /** Replaces the dataset (filter switching); the new rows are made before the timer. */
+      update: (s = 2) => {
+        const next = makeData(points, s);
+        return time(() => setData(next));
+      },
+      /**
+       * Live data: `count` new rows at the end of the dataset (the array is made before the
+       * timer, as an app would hold it); returns the time until the next frame.
+       */
+      append: async (count = 1) => {
+        const d = dataRef.current;
+        const last = d[d.length - 1] as Row;
+        const more = makeData(count, d.length + 7, last.t + 60_000);
+        const next = d.concat(more);
+        return time(() => setData(next));
+      },
+      /**
+       * Zooms the x axis to `fraction` of the data, then pans that window across it in
+       * `steps` frames; returns the time of every step (zoom first).
+       */
+      pan: async (fraction = 0.1, steps = 30) => {
+        const d = dataRef.current;
+        const t0 = (d[0] as Row).t;
+        const span = (d[d.length - 1] as Row).t - t0;
+        const w = span * fraction;
+        const lat: number[] = [];
+        for (let i = 0; i <= steps; i++) {
+          const a = t0 + ((span - w) * i) / steps;
+          lat.push(await time(() => setXDomain([a, a + w])));
+        }
+        return lat;
+      },
       /** Appends one point and drops the oldest (streaming). */
       stream: () =>
         time(() =>
@@ -593,7 +664,13 @@ const BenchRunner = memo(function BenchRunner({ chart, points, count, renderer }
         {mounted
           ? Array.from({ length: count }, (_, i) => (
               <div key={i} style={{ marginBottom: 8 }}>
-                <Chart data={data} renderer={renderer} animation={false} />
+                <Chart
+                  data={data}
+                  renderer={renderer}
+                  animation={false}
+                  {...(xDomain ? { xDomain } : {})}
+                  {...(incremental ? { incremental } : {})}
+                />
               </div>
             ))
           : null}
@@ -759,12 +836,12 @@ export function Bench() {
       maximumFractionDigits: v < 100 ? 1 : 0,
     });
   const rendererLabel = (r: string) =>
-    r === 'auto' ? text.auto : r === 'canvas' ? 'Canvas' : 'SVG';
+    r === 'auto' ? text.auto : r === 'canvas' ? 'Canvas' : r === 'webgl' ? 'WebGL' : 'SVG';
   const chartName = (c: string) =>
     // English keeps the scenario id ("line"); other languages name the chart type.
     lang === 'en' || !isChartType(c) ? c : text.chartTypes[c];
   const chartTypes = CHART_TYPES.map((value) => ({ value, label: text.chartTypes[value] }));
-  const renderers = (['svg', 'canvas', 'auto'] as const).map((value) => ({
+  const renderers = (['svg', 'canvas', 'webgl', 'auto'] as const).map((value) => ({
     value,
     label: rendererLabel(value),
   }));

@@ -5,7 +5,17 @@ export type {
   ChartProviderProps,
   AnimationOptions,
   Renderer,
+  RendererInput,
 } from '../providers/ChartProvider';
+export type {
+  MarkRenderer,
+  RendererModule,
+  RendererCreateOptions,
+  RenderOptions,
+  ColorResolver,
+} from '@startupjafari/charts-canvas';
+export { WEBGL_THRESHOLD } from '../internal/rendererChoice';
+export type { RendererDecision } from '../internal/rendererChoice';
 export { useChart, useOptionalChart } from '../providers/ChartContext';
 export type {
   ActiveItem,
@@ -32,6 +42,7 @@ export type { TooltipOptions } from '../components/ChartTooltip';
 export { ChartLegend } from '../components/ChartLegend';
 export type { LegendOptions } from '../components/ChartLegend';
 export { SeriesKey } from '../components/SeriesKey';
+export type { SeriesKeyProps } from '../components/SeriesKey';
 export {
   ChartReferenceLine,
   ChartReferenceArea,
@@ -66,3 +77,11 @@ export { useChartRoot } from '../internal/useChartRoot';
 export type { BaseChartProps, ChartRoot } from '../internal/useChartRoot';
 export { useReducedMotion } from '../hooks/useReducedMotion';
 export { useStoreSelector } from '../hooks/useStoreSelector';
+export { definePlugin } from '../plugins/types';
+export type {
+  ChartPlugin,
+  ChartPluginLayerProps,
+  ChartHoverEvent,
+  ChartClickEvent,
+  ChartZoomEvent,
+} from '../plugins/types';

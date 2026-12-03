@@ -1,6 +1,6 @@
 {
   "name": "@startupjafari/charts-core",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "author": "Mehman Jafari",
   "license": "MIT",
   "type": "module",
@@ -8,9 +8,10 @@
   "keywords": [
     "charts",
     "data-visualization",
+    "scales",
+    "geometry",
+    "layout",
     "svg",
-    "canvas",
-    "react",
     "typescript"
   ],
   "description": "Framework-independent math core of Jafari Charts: scales, geometry, layout, data processing.",
@@ -30,6 +31,12 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./internal": {
+      "@startupjafari/source": "./src/internal.ts",
+      "types": "./dist/internal.d.ts",
+      "import": "./dist/internal.js",
+      "default": "./dist/internal.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
@@ -40,8 +47,11 @@
     "README.md",
     "LICENSE"
   ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/dts-extensions.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "publishConfig": {
@@ -51,6 +61,11 @@
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js",
         "default": "./dist/index.js"
+      },
+      "./internal": {
+        "types": "./dist/internal.d.ts",
+        "import": "./dist/internal.js",
+        "default": "./dist/internal.js"
       },
       "./package.json": "./package.json"
     }

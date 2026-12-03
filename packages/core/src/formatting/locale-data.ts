@@ -5,13 +5,18 @@
  * Kazakh formatting (matching full-ICU CLDR output), or English otherwise.
  */
 
+/** A formatter as `getNumberFormat` and `getDateFormat` return it (`Intl` or a fallback). */
 export interface Formatter<V> {
   format(value: V): string;
 }
 
 const missing = new Map<string, boolean>();
 
-/** True when Intl has no real data for the locale's language (root-locale output). */
+/**
+ * True when Intl has no real data for the locale's language (root-locale output).
+ *
+ * @internal
+ */
 export function lacksIntlData(locale: string): boolean {
   const lang = locale.toLowerCase().split(/[-_]/)[0] ?? locale;
   let result = missing.get(lang);
@@ -74,7 +79,11 @@ const KK_COMPACT: Array<[number, string]> = [
   [1e3, 'мың'],
 ];
 
-/** Kazakh date formatting for the option combinations charts use (CLDR `kk` patterns). */
+/**
+ * Kazakh date formatting for the option combinations charts use (CLDR `kk` patterns).
+ *
+ * @internal
+ */
 export function kazakhDateFormat(
   options: Intl.DateTimeFormatOptions = {},
 ): Formatter<number | Date> {
@@ -144,6 +153,8 @@ export function kazakhDateFormat(
 /**
  * Kazakh number formatting: grouping and decimals as in `ru` (non-breaking
  * space, comma), percent without a space, compact suffixes мың/млн/млрд/трлн.
+ *
+ * @internal
  */
 export function kazakhNumberFormat(options: Intl.NumberFormatOptions = {}): Formatter<number> {
   const { notation, ...rest } = options;
@@ -177,7 +188,11 @@ export function kazakhNumberFormat(options: Intl.NumberFormatOptions = {}): Form
   return f;
 }
 
-/** Locale to hand to Intl, or the built-in formatter to use instead. */
+/**
+ * Locale to hand to Intl, or the built-in formatter to use instead.
+ *
+ * @internal
+ */
 export function resolveFormatLocale(locale: string): { builtin: 'kk' | null; locale: string } {
   if (!lacksIntlData(locale)) return { builtin: null, locale };
   const lang = locale.toLowerCase().split(/[-_]/)[0];

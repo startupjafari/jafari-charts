@@ -14,7 +14,7 @@ export default function Drilldown() {
         labelKey="course"
         valueKey="hours"
         drilldown
-        onDrilldown={setPath}
+        onDrilldownPathChange={setPath}
         height={340}
       />
       <output className="demo-output">

@@ -1,0 +1,72 @@
+{
+  "name": "@startupjafari/charts-vue",
+  "version": "1.0.0",
+  "author": "Mehman Jafari",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "vue",
+    "vue3",
+    "charts",
+    "data-visualization",
+    "svg",
+    "typescript"
+  ],
+  "description": "Vue 3 component for Jafari Charts (mounts the React implementation; no second renderer).",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/startupjafari/jafari-charts.git",
+    "directory": "packages/vue"
+  },
+  "homepage": "https://github.com/startupjafari/jafari-charts#readme",
+  "bugs": {
+    "url": "https://github.com/startupjafari/jafari-charts/issues"
+  },
+  "exports": {
+    ".": {
+      "@startupjafari/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/dts-extensions.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "peerDependencies": {
+    "@startupjafari/charts": "workspace:^",
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0",
+    "vue": "^3.3.0"
+  },
+  "devDependencies": {
+    "@startupjafari/charts": "workspace:*",
+    "@vue/test-utils": "^2.4.6",
+    "vue": "^3.5.0"
+  }
+}

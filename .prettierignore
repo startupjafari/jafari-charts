@@ -7,3 +7,4 @@ playwright-report
 storybook-static
 benchmarks/results
 tests/e2e/__screenshots__
+.claude

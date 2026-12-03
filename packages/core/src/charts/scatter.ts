@@ -17,7 +17,11 @@ import type { Extent, Margins } from '../types';
 // Scatter & bubble
 // ---------------------------------------------------------------------------------------------
 
-/** One group of points (a legend entry): drawn as one batched symbol mark per colour. */
+/**
+ * One group of points (a legend entry): drawn as one batched symbol mark per colour.
+ *
+ * @internal
+ */
 export interface ScatterGroupSpec {
   id: string;
   label: string;
@@ -36,6 +40,7 @@ export interface ScatterGroupSpec {
   visible?: boolean;
 }
 
+/** @internal */
 export interface ScatterAxisOptions extends ValueDomainOptions {
   scale?: 'linear' | 'log';
   format?: (value: number) => string;
@@ -48,6 +53,7 @@ export interface ScatterAxisOptions extends ValueDomainOptions {
   domain?: Extent;
 }
 
+/** @internal */
 export interface ScatterSpec {
   width: number;
   height: number;
@@ -77,7 +83,11 @@ export interface ScatterSpec {
   locale?: string;
 }
 
-/** A drawn point. `flat` indexes the model's flat point arrays. */
+/**
+ * A drawn point. `flat` indexes the model's flat point arrays.
+ *
+ * @internal
+ */
 export interface ScatterPoint {
   flat: number;
   /** Group index (into `spec.groups`). */
@@ -96,8 +106,10 @@ export interface ScatterPoint {
   color: string;
 }
 
+/** @internal */
 export type ScatterStep = 'next' | 'prev' | 'first' | 'last' | 'up' | 'down';
 
+/** @internal */
 export interface ScatterModel {
   frame: CartesianFrame;
   marks: Mark[];
@@ -156,6 +168,8 @@ function padExtent(extent: Extent, px: number, length: number, log: boolean): Ex
  * Lays out a scatter / bubble chart: both axes continuous (linear or log), one
  * batched symbol mark per group (and colour), and a k-d tree built lazily once
  * per layout for nearest-point hover in pixel space.
+ *
+ * @internal
  */
 export function buildScatterModel(spec: ScatterSpec): ScatterModel {
   const { width, height, groups } = spec;

@@ -1,10 +1,15 @@
 import { buildPath, drawSymbol, type SymbolShape } from '@startupjafari/charts-core';
 import type { SwatchKind } from '../providers/ChartContext';
 
+/** Props of `SeriesKey`. */
 export interface SeriesKeyProps {
+  /** CSS colour of the swatch. */
   color: string;
+  /** Swatch shape: a line, an area, a bar square, a point symbol or a slice dot. */
   kind: SwatchKind;
+  /** Marker shape of a point swatch (default circle). */
   symbol?: SymbolShape;
+  /** SVG dash array of a line swatch. */
   dash?: string;
   /** Tooltips use a short line key; legends mirror the mark shape. */
   variant?: 'legend' | 'tooltip';

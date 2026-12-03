@@ -415,3 +415,112 @@ describe('localised accessible description', () => {
     expect(description?.textContent).toMatch(/^Линейный график: 2 ряда, 8 точек данных\./);
   });
 });
+
+describe('incremental data', () => {
+  type Row = { t: number; a: number | null; b: number };
+  const rows = (from: number, count: number): Row[] =>
+    Array.from({ length: count }, (_, k) => {
+      const i = from + k;
+      return {
+        t: Date.UTC(2024, 0, 1) + i * 60_000,
+        a: i % 97 === 5 ? null : Math.sin(i / 9) * 50,
+        b: i % 13,
+      };
+    });
+  const paths = (container: HTMLElement) =>
+    Array.from(container.querySelectorAll('svg.jc-static .jc-series path'), (p) =>
+      p.getAttribute('d'),
+    );
+  const twoSeries = [{ key: 'a' }, { key: 'b' }] as const;
+
+  function compare(steps: Row[][]) {
+    const live = render(
+      <LineChart data={steps[0]!} xKey="t" series={twoSeries} animation={false} incremental />,
+    );
+    for (const data of steps.slice(1)) {
+      live.rerender(
+        <LineChart data={data} xKey="t" series={twoSeries} animation={false} incremental />,
+      );
+      const full = render(<LineChart data={data} xKey="t" series={twoSeries} animation={false} />);
+      expect(paths(live.container)).toEqual(paths(full.container));
+      expect(live.container.querySelector('table')?.textContent).toEqual(
+        full.container.querySelector('table')?.textContent,
+      );
+      full.unmount();
+    }
+    live.unmount();
+  }
+
+  it('draws appends exactly like a full read', () => {
+    let data = rows(0, 30);
+    const steps = [data];
+    for (let k = 0; k < 4; k++) steps.push((data = [...data, ...rows(data.length, 5)]));
+    compare(steps);
+  });
+
+  it('follows a sliding window (rows dropped at the start)', () => {
+    let data = rows(0, 40);
+    const steps = [data];
+    for (let k = 1; k < 6; k++) steps.push((data = [...data.slice(3), ...rows(40 + k * 3, 3)]));
+    compare(steps);
+  });
+
+  it('reads everything again when the update is not an append', () => {
+    const data = rows(0, 30);
+    const steps = [
+      data,
+      [...data, ...rows(10, 3)], // x goes back: unsorted
+      rows(100, 30), // different rows
+      [...rows(100, 30).slice(0, 10)], // new objects, shorter
+      [], // empty
+      rows(0, 20),
+    ];
+    compare(steps);
+  });
+
+  it('reads large appends only once and keeps their values across renders', () => {
+    let reads = 0;
+    // Rows that count how often their value is read.
+    const counted = (from: number, count: number) =>
+      rows(from, count).map((r) => ({
+        t: r.t,
+        get b() {
+          reads++;
+          return r.b;
+        },
+      }));
+    let data = counted(0, 5000);
+    const live = render(
+      <LineChart
+        data={data}
+        xKey="t"
+        yKey="b"
+        animation={false}
+        incremental
+        accessibilityTable={false}
+      />,
+    );
+    expect(reads).toBe(5000);
+    for (let k = 0; k < 30; k++) {
+      data = [...data.slice(50), ...counted(5000 + k * 50, 50)];
+      reads = 0;
+      live.rerender(
+        <LineChart
+          data={data}
+          xKey="t"
+          yKey="b"
+          animation={false}
+          incremental
+          accessibilityTable={false}
+        />,
+      );
+      expect(reads).toBe(50);
+    }
+    const full = render(
+      <LineChart data={data} xKey="t" yKey="b" animation={false} accessibilityTable={false} />,
+    );
+    expect(paths(live.container)).toEqual(paths(full.container));
+    full.unmount();
+    live.unmount();
+  });
+});
