@@ -13,8 +13,26 @@ import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { ChartStyles } from '../../components/ChartStyles';
 import { useControllableState } from '../../hooks/useControllableState';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { DrillSceneContext, type DrillScene, type DrillSceneHost } from '../../internal/drillScene';
 import { useIsomorphicLayoutEffect } from '../../internal/env';
 import { useChartConfig, type AnimationOptions } from '../../providers/ChartProvider';
+import {
+  area,
+  between,
+  center,
+  contains,
+  interiorPoint,
+  shapeAt,
+  dot,
+  mix,
+  pathOf,
+  plan as planMorph,
+  sceneShapes,
+  settle,
+  smooth,
+  type MorphPair,
+  type MorphShape,
+} from './morph';
 
 /** Drill-down strings; defaults come from the chart messages (en/ru/kk). */
 export type DrillDownTexts = Pick<ChartMessages, 'all' | 'back' | 'drilldown' | 'drillLevel'>;
@@ -86,7 +104,18 @@ export interface DrillDownProps<T extends object> {
   locale?: string;
   messages?: Partial<ChartMessages>;
   theme?: ThemeInput;
-  /** `false` disables the transition between levels; `duration` tunes it (default 320 ms). */
+  /**
+   * How levels change. `"morph"` (default): the clicked shape is cut into pieces that flow
+   * into the marks of the next level — a slice becomes the bars of its breakdown — and
+   * gather back on the way up; it works with any chart of the library. `"zoom"`: the next
+   * level grows out of the clicked point. Levels drawn without a chart (or still loading)
+   * always zoom.
+   */
+  transition?: 'morph' | 'zoom';
+  /**
+   * `false` disables the transition between levels; `duration` tunes it (default 760 ms for
+   * the morph, 320 ms for the zoom).
+   */
   animation?: boolean | AnimationOptions;
   className?: string;
   style?: CSSProperties;
@@ -100,6 +129,37 @@ interface Origin {
 }
 
 const DEFAULT_DURATION = 320;
+const MORPH_DURATION = 760;
+/** Share of the morph over which the pieces set off one after another. */
+const STAGGER = 0.32;
+/** Most marks a level may have to morph (larger scenes zoom). */
+const MAX_PIECES = 400;
+const MAX_SHAPES = 2000;
+/** How long a level may take to draw its chart before the morph gives way to the zoom. */
+const WAIT_MS = 450;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+interface MorphStart<T> {
+  dir: 'down' | 'up';
+  /** Shapes of the level being left, in stage pixels. */
+  shapes: MorphShape[];
+  /** Down: the clicked shape (null: none found; the pieces grow out of the origin). */
+  source: MorphShape | null;
+  /** Up: a point inside the shape of the new level the morph gathers into. */
+  point: Origin | null;
+  /** Up: the item it gathers into (found by datum index when the point misses). */
+  target: T | null;
+}
+
+const largest = (list: readonly MorphShape[]) =>
+  list.reduce<MorphShape | null>((a, s) => (!a || area(s.pts) > area(a.pts) ? s : a), null);
+
+let colorMix: boolean | undefined;
+const supportsColorMix = () =>
+  (colorMix ??=
+    typeof CSS !== 'undefined' &&
+    typeof CSS.supports === 'function' &&
+    CSS.supports('color', 'color-mix(in oklab, red 50%, blue)'));
 const EASING = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 const SEP = '\u0000';
 
@@ -132,7 +192,10 @@ export function DrillDown<T extends object>(props: DrillDownProps<T>) {
   const reducedMotion = useReducedMotion();
   const anim = props.animation ?? config.animation ?? true;
   const animate = anim !== false && !reducedMotion;
-  const duration = (typeof anim === 'object' ? anim.duration : undefined) ?? DEFAULT_DURATION;
+  const morphing = animate && (props.transition ?? 'morph') === 'morph';
+  const custom = typeof anim === 'object' ? anim.duration : undefined;
+  const duration = custom ?? DEFAULT_DURATION;
+  const morphDuration = custom ?? MORPH_DURATION;
 
   const [ids, setIds] = useControllableState<readonly string[]>(
     props.path,
@@ -214,30 +277,107 @@ export function DrillDown<T extends object>(props: DrillDownProps<T>) {
   const pointer = useRef<Origin | null>(null);
   /** Origin of the transition into each depth, so going up shrinks back into it. */
   const origins = useRef<Origin[]>([]);
+  /** A point inside the shape drilled into at each depth (to gather back into it). */
+  const inside = useRef<(Origin | null)[]>([]);
   /** The transition planned by the last navigation, played once the new level is drawn. */
   const planned = useRef<{
     from: string;
     dir: 'down' | 'up';
     origin: Origin | null;
     focus: boolean;
+    morph: MorphStart<T> | null;
   } | null>(null);
   const running = useRef<Animation[]>([]);
+  const overlayRef = useRef<SVGSVGElement>(null);
+  /** Scenes the charts of the level publish (normally one). */
+  const scenes = useRef(new Map<object, DrillScene>());
+  /** A morph waiting for the new level's chart to draw. */
+  const waiting = useRef<{ morph: MorphStart<T>; origin: Origin; timer: number } | null>(null);
+  const frame = useRef(0);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const tryStartRef = useRef<() => boolean>(() => false);
+  const [host] = useState<DrillSceneHost>(() => ({
+    publish(owner, scene) {
+      if (scene) scenes.current.set(owner, scene);
+      else scenes.current.delete(owner);
+      if (scene && waiting.current) tryStartRef.current();
+    },
+    entering: () => !!planned.current?.morph || !!waiting.current,
+  }));
   // Re-renders after every navigation, also when a controlled `path` does not follow it.
   const [, bump] = useState(0);
 
-  const center = (): Origin | null => {
+  const centerOf = (): Origin | null => {
     const el = stageRef.current;
     return el ? { x: el.clientWidth / 2, y: el.clientHeight / 2 } : null;
   };
 
-  const navigate = (next: readonly string[], nextDepth: number) => {
+  /** The scene drawn in the current level, if its chart published one. */
+  const currentScene = (): DrillScene | null => {
+    const level = levelRef.current;
+    if (!level) return null;
+    for (const scene of scenes.current.values()) {
+      if (level.contains(scene.element) && scene.element.isConnected) return scene;
+    }
+    return null;
+  };
+
+  /** Where a scene's origin sits on the stage. */
+  const offsetOf = (el: HTMLElement) => {
+    const stage = stageRef.current;
+    if (!stage) return { x: 0, y: 0 };
+    const a = el.getBoundingClientRect();
+    const b = stage.getBoundingClientRect();
+    return { x: a.left - b.left, y: a.top - b.top };
+  };
+
+  const navigate = (next: readonly string[], nextDepth: number, datum?: T) => {
     const dir = nextDepth > depth ? 'down' : 'up';
-    if (dir === 'down') origins.current[depth] = pointer.current ?? center() ?? { x: 0, y: 0 };
+    if (dir === 'down') origins.current[depth] = pointer.current ?? centerOf() ?? { x: 0, y: 0 };
     const origin =
-      dir === 'down' ? (origins.current[depth] ?? null) : (origins.current[nextDepth] ?? center());
+      dir === 'down'
+        ? (origins.current[depth] ?? null)
+        : (origins.current[nextDepth] ?? centerOf());
     const root = rootRef.current;
     const focus = !!root && root.contains(root.ownerDocument.activeElement);
-    planned.current = { from: levelKey, dir, origin, focus };
+    // Capture the shapes as drawn now: the level is replaced by a copy right after.
+    let morph: MorphStart<T> | null = null;
+    const scene = morphing ? currentScene() : null;
+    if (scene && typeof requestAnimationFrame === 'function') {
+      const o = offsetOf(scene.element);
+      const shapes = sceneShapes(scene.marks, o.x, o.y);
+      if (shapes.length && shapes.length <= MAX_SHAPES) {
+        let source: MorphShape | null = null;
+        if (dir === 'down') {
+          // The clicked shape: under the pointer, else the chart's active (focused) item.
+          // Mark indices mean different things in different charts, so they come last.
+          const p = pointer.current;
+          source = p ? shapeAt(shapes, p.x, p.y) : null;
+          for (const a of source ? [] : sceneShapes(scene.active() ?? [], o.x, o.y)) {
+            const q = interiorPoint(a.pts);
+            source = shapeAt(shapes, q.x, q.y);
+            if (source) break;
+          }
+          const index = datum ? items.indexOf(datum) : -1;
+          source ??= index >= 0 ? largest(shapes.filter((s) => s.index === index)) : null;
+          // Remember where the shape is: going back up gathers into whatever is drawn there.
+          inside.current[depth] = source
+            ? p && contains(source.pts, p.x, p.y)
+              ? p
+              : interiorPoint(source.pts)
+            : null;
+        }
+        morph = {
+          dir,
+          shapes,
+          source,
+          point: dir === 'up' ? (inside.current[nextDepth] ?? null) : null,
+          target: dir === 'up' ? (trail[nextDepth] ?? null) : null,
+        };
+      }
+    }
+    planned.current = { from: levelKey, dir, origin, focus, morph };
     if (animate) snapshot();
     bump((n) => n + 1);
     setIds(next.slice());
@@ -245,7 +385,7 @@ export function DrillDown<T extends object>(props: DrillDownProps<T>) {
 
   const drillInto = (item: T) => {
     if (!canDrill(item)) return;
-    navigate([...trail.map(idOf), idOf(item)], depth + 1);
+    navigate([...trail.map(idOf), idOf(item)], depth + 1, item);
   };
   const goTo = (target: number) => {
     const d = Math.max(0, Math.min(depth, Math.floor(target)));
@@ -287,8 +427,213 @@ export function DrillDown<T extends object>(props: DrillDownProps<T>) {
   const stopTransition = () => {
     for (const a of running.current) a.cancel();
     running.current = [];
+    if (frame.current) cancelAnimationFrame(frame.current);
+    frame.current = 0;
+    if (waiting.current) clearTimeout(waiting.current.timer);
+    waiting.current = null;
     ghostRef.current?.replaceChildren();
+    overlayRef.current?.replaceChildren();
+    const level = levelRef.current;
+    if (level) {
+      delete level.dataset.jcMorph;
+      level.style.opacity = '';
+    }
     if (stageRef.current) stageRef.current.style.overflow = '';
+  };
+
+  /** The level grows out of the origin while the copy of the old one fades through it. */
+  const zoom = (dir: 'down' | 'up', origin: Origin) => {
+    const level = levelRef.current;
+    const ghost = ghostRef.current;
+    const stage = stageRef.current;
+    if (!level || !stage) return;
+    const transformOrigin = `${origin.x}px ${origin.y}px`;
+    const grow = [
+      { opacity: 0, transform: 'scale(0.6)' },
+      { opacity: 1, transform: 'scale(1)' },
+    ];
+    const through = [
+      { opacity: 1, transform: 'scale(1)' },
+      { opacity: 0, transform: 'scale(1.4)' },
+    ];
+    const timing = { duration, easing: EASING };
+    level.style.transformOrigin = transformOrigin;
+    stage.style.overflow = 'hidden';
+    const enter = level.animate(dir === 'down' ? grow : through.slice().reverse(), timing);
+    const animations = [enter];
+    const copy = ghost?.firstElementChild as HTMLElement | null;
+    if (copy && typeof copy.animate === 'function') {
+      copy.style.transformOrigin = transformOrigin;
+      animations.push(
+        copy.animate(dir === 'down' ? through : grow.slice().reverse(), {
+          ...timing,
+          fill: 'forwards',
+        }),
+      );
+    }
+    running.current = animations;
+    enter.onfinish = () => {
+      if (running.current !== animations) return;
+      stopTransition();
+    };
+  };
+
+  /** Draws shapes into the overlay as they stand (the first frame, before the chart is in). */
+  const drawStill = (shapes: readonly MorphShape[]) => {
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+    overlay.replaceChildren(
+      ...shapes.map((s) => {
+        const el = document.createElementNS(SVG_NS, 'path');
+        el.setAttribute('d', pathOf(s.pts));
+        el.style.fill = s.color;
+        el.style.opacity = String(s.opacity);
+        return el;
+      }),
+    );
+  };
+
+  /** The morph could not run (no chart drawn in time, too many marks): zoom instead. */
+  const giveUp = (dir: 'down' | 'up', origin: Origin) => {
+    if (waiting.current) clearTimeout(waiting.current.timer);
+    waiting.current = null;
+    overlayRef.current?.replaceChildren();
+    const level = levelRef.current;
+    if (level) {
+      delete level.dataset.jcMorph;
+      level.style.opacity = '';
+    }
+    const copy = ghostRef.current?.firstElementChild as HTMLElement | null;
+    if (copy) delete copy.dataset.jcMorph;
+    zoom(dir, origin);
+  };
+
+  /** Starts the morph once the new level's chart has published its scene. */
+  const tryStart = (): boolean => {
+    const wait = waiting.current;
+    const level = levelRef.current;
+    const overlay = overlayRef.current;
+    if (!wait || !level || !overlay) return false;
+    const scene = currentScene();
+    if (!scene) return false;
+    const { morph, origin } = wait;
+    clearTimeout(wait.timer);
+    waiting.current = null;
+    const o = offsetOf(scene.element);
+    const now = sceneShapes(scene.marks, o.x, o.y);
+    let pairs: MorphPair[];
+    let faders: MorphShape[];
+    let pivot: MorphShape;
+    if (morph.dir === 'down') {
+      if (!now.length || now.length > MAX_PIECES) {
+        giveUp(morph.dir, origin);
+        return true;
+      }
+      const source = morph.source ?? dot(origin.x, origin.y, now[0]!.color);
+      pivot = source;
+      pairs = planMorph(source, now);
+      faders = morph.shapes.filter((s) => s !== source);
+    } else {
+      if (morph.shapes.length > MAX_PIECES || now.length > MAX_SHAPES) {
+        giveUp(morph.dir, origin);
+        return true;
+      }
+      const index = morph.target ? itemsRef.current.indexOf(morph.target) : -1;
+      const at = morph.point;
+      const target =
+        (at ? shapeAt(now, at.x, at.y) : null) ??
+        (index >= 0 ? largest(now.filter((s) => s.index === index)) : null) ??
+        dot(origin.x, origin.y, morph.shapes[0]!.color);
+      pivot = target;
+      pairs = planMorph(target, morph.shapes, true);
+      faders = now.filter((s) => s !== target);
+    }
+    play(morph.dir, pairs, faders, pivot);
+    return true;
+  };
+  tryStartRef.current = tryStart;
+
+  /** Runs the morph frame by frame in the overlay, then hands over to the chart. */
+  const play = (
+    dir: 'down' | 'up',
+    pairs: MorphPair[],
+    faders: MorphShape[],
+    pivot: MorphShape,
+  ) => {
+    const overlay = overlayRef.current!;
+    const level = levelRef.current!;
+    const total = morphDuration;
+    const mixOk = supportsColorMix();
+    const c = center(pivot.pts);
+    // Other marks drift away from the clicked one as they fade (and drift back on the way up).
+    const fadeEls = faders.map((s) => {
+      const el = document.createElementNS(SVG_NS, 'path');
+      el.setAttribute('d', pathOf(s.pts));
+      el.style.fill = s.color;
+      el.style.transformOrigin = `${c.x}px ${c.y}px`;
+      return el;
+    });
+    const pieceEls = pairs.map(() => document.createElementNS(SVG_NS, 'path'));
+    overlay.replaceChildren(...fadeEls, ...pieceEls);
+
+    const timing = (delay: number, length: number): KeyframeAnimationOptions => ({
+      duration: total * length,
+      delay: total * delay,
+      easing: EASING,
+      fill: 'both',
+    });
+    const animations: Animation[] = [
+      level.animate([{ opacity: 0 }, { opacity: 1 }], timing(0.3, 0.5)),
+    ];
+    const copy = ghostRef.current?.firstElementChild as HTMLElement | null;
+    if (copy && typeof copy.animate === 'function') {
+      animations.push(copy.animate([{ opacity: 1 }, { opacity: 0 }], timing(0, 0.45)));
+    }
+    level.style.opacity = '';
+    running.current = animations;
+
+    const render = (t: number) => {
+      for (let i = 0; i < faders.length; i++) {
+        const s = faders[i]!;
+        const k = dir === 'down' ? 1 - smooth(t / 0.5) : smooth((t - 0.45) / 0.55);
+        const el = fadeEls[i]!;
+        el.style.opacity = String(s.opacity * k);
+        el.style.transform = `scale(${1 + 0.08 * (1 - k)})`;
+      }
+      for (let i = 0; i < pairs.length; i++) {
+        const p = pairs[i]!;
+        const local = Math.max(0, Math.min(1, (t - p.delay * STAGGER) / (1 - STAGGER)));
+        // Pieces flying apart land with a small settle; gathering into one shape they do not.
+        const g = settle(local, dir === 'down' ? 1.1 : 0);
+        const k = smooth(local);
+        const el = pieceEls[i]!;
+        el.setAttribute('d', between(p.from, p.to, g));
+        el.style.fill = mix(p.fromColor, p.toColor, k, mixOk);
+        el.style.opacity = String(p.fromOpacity + (p.toOpacity - p.fromOpacity) * k);
+      }
+    };
+    let startAt = -1;
+    const step = (time: number) => {
+      if (startAt < 0) startAt = time;
+      const t = Math.min(1, (time - startAt) / total);
+      render(t);
+      if (t < 1) {
+        frame.current = requestAnimationFrame(step);
+        return;
+      }
+      frame.current = 0;
+      finish();
+    };
+    const finish = () => {
+      if (running.current !== animations) return;
+      stopTransition();
+      // Labels inside the marks come in once the marks are in place.
+      for (const el of level.querySelectorAll<SVGElement>('.jc-labels')) {
+        el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: EASING });
+      }
+    };
+    render(0);
+    frame.current = requestAnimationFrame(step);
   };
 
   // Play the planned transition once the new level is in the DOM (dropped when the level
@@ -311,41 +656,31 @@ export function DrillDown<T extends object>(props: DrillDownProps<T>) {
       ghost?.replaceChildren();
       return;
     }
-    const origin = plan.origin ?? center() ?? { x: 0, y: 0 };
-    const transformOrigin = `${origin.x}px ${origin.y}px`;
-    const grow = [
-      { opacity: 0, transform: 'scale(0.6)' },
-      { opacity: 1, transform: 'scale(1)' },
-    ];
-    const through = [
-      { opacity: 1, transform: 'scale(1)' },
-      { opacity: 0, transform: 'scale(1.4)' },
-    ];
-    const timing = { duration, easing: EASING };
-    level.style.transformOrigin = transformOrigin;
-    stage.style.overflow = 'hidden';
-    const enter = level.animate(plan.dir === 'down' ? grow : through.slice().reverse(), timing);
-    const animations = [enter];
-    const copy = ghost?.firstElementChild as HTMLElement | null;
-    if (copy && typeof copy.animate === 'function') {
-      copy.style.transformOrigin = transformOrigin;
-      animations.push(
-        copy.animate(plan.dir === 'down' ? through : grow.slice().reverse(), {
-          ...timing,
-          fill: 'forwards',
-        }),
-      );
+    const origin = plan.origin ?? centerOf() ?? { x: 0, y: 0 };
+    if (!plan.morph) {
+      zoom(plan.dir, origin);
+      return;
     }
-    running.current = animations;
-    enter.onfinish = () => {
-      if (running.current !== animations) return;
-      stopTransition();
+    // Morph: hide the marks of both levels (the overlay draws them) until the new chart is in.
+    level.dataset.jcMorph = '';
+    level.style.opacity = '0';
+    const copy = ghost?.firstElementChild as HTMLElement | null;
+    if (copy) copy.dataset.jcMorph = '';
+    drawStill(plan.morph.shapes);
+    const morph = plan.morph;
+    waiting.current = {
+      morph,
+      origin,
+      timer: window.setTimeout(() => giveUp(morph.dir, origin), WAIT_MS),
     };
+    tryStart();
   });
 
   useEffect(
     () => () => {
       for (const a of running.current) a.cancel();
+      if (frame.current) cancelAnimationFrame(frame.current);
+      if (waiting.current) clearTimeout(waiting.current.timer);
     },
     [],
   );
@@ -417,8 +752,24 @@ export function DrillDown<T extends object>(props: DrillDownProps<T>) {
           style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none' }}
         />
         <div ref={levelRef} key={levelKey} data-jc-depth={depth}>
-          {props.render(level)}
+          <DrillSceneContext.Provider value={host}>
+            {props.render(level)}
+          </DrillSceneContext.Provider>
         </div>
+        <svg
+          ref={overlayRef}
+          className="jc-morph"
+          width="100%"
+          height="100%"
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            overflow: 'visible',
+            pointerEvents: 'none',
+          }}
+        />
       </div>
       <div className="jc-sr-only" aria-live="polite" aria-atomic="true">
         {depth > 0 || state !== 'ready' ? announcement : ''}

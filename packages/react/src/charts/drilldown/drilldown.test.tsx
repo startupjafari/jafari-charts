@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { BarChart } from '../cartesian/charts';
@@ -225,5 +225,107 @@ describe('DrillDown', () => {
     );
     fireEvent.keyDown(bars, { key: 'Backspace' });
     expect(crumbs()).toEqual(['Все']);
+  });
+});
+
+describe('DrillDown morph', () => {
+  /** Frames run by hand; `animate` is a stub (jsdom has no Web Animations). */
+  function stubMotion() {
+    const frames = new Map<number, FrameRequestCallback>();
+    let id = 0;
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      frames.set(++id, cb);
+      return id;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (n: number) => frames.delete(n));
+    const animate = vi.fn(() => ({ cancel: () => {}, onfinish: null }) as unknown as Animation);
+    Element.prototype.animate = animate as unknown as Element['animate'];
+    const run = (time: number) =>
+      act(() => {
+        const due = [...frames.values()];
+        frames.clear();
+        for (const cb of due) cb(time);
+      });
+    return {
+      animate,
+      /** Runs frames at `from`, then well past the end of the morph. */
+      finish: () => {
+        run(1000);
+        run(1100);
+        run(5000);
+      },
+      restore: () => {
+        vi.unstubAllGlobals();
+        delete (Element.prototype as Partial<Element>).animate;
+      },
+    };
+  }
+
+  const charts = (transition?: 'morph' | 'zoom') => (
+    <DrillDown
+      data={university}
+      transition={transition}
+      render={({ items, depth, drill }) =>
+        depth === 0 ? (
+          <PieChart data={items} labelKey="name" valueKey="value" width={300} {...drill} />
+        ) : (
+          <BarChart data={items} xKey="name" yKey="value" width={300} {...drill} />
+        )
+      }
+    />
+  );
+  const level = () => document.querySelector<HTMLElement>('[data-jc-depth]')!;
+  const overlayPaths = () => document.querySelectorAll('.jc-morph path').length;
+
+  it('cuts the clicked slice into the bars of the next level and back', () => {
+    const motion = stubMotion();
+    try {
+      render(charts());
+      const pie = screen.getByRole('img');
+      act(() => pie.focus());
+      fireEvent.keyDown(pie, { key: 'ArrowRight' });
+      fireEvent.keyDown(pie, { key: 'Enter' });
+      expect(crumbs()).toEqual(['All', 'Engineering']);
+      // The overlay draws two pieces (one per bar) and the other slice fading out; the
+      // chart's own marks stay hidden until the pieces land.
+      expect(level().hasAttribute('data-jc-morph')).toBe(true);
+      expect(overlayPaths()).toBe(3);
+      motion.finish();
+      expect(level().hasAttribute('data-jc-morph')).toBe(false);
+      expect(overlayPaths()).toBe(0);
+
+      // Up: the bars gather back into the slice they came from.
+      fireEvent.keyDown(screen.getByRole('img'), { key: 'Backspace' });
+      expect(crumbs()).toEqual(['All']);
+      expect(level().hasAttribute('data-jc-morph')).toBe(true);
+      expect(overlayPaths()).toBe(3);
+      motion.finish();
+      expect(overlayPaths()).toBe(0);
+    } finally {
+      motion.restore();
+    }
+  });
+
+  it('zooms instead with transition="zoom" and for levels drawn without a chart', () => {
+    const motion = stubMotion();
+    try {
+      render(charts('zoom'));
+      const pie = screen.getByRole('img');
+      act(() => pie.focus());
+      fireEvent.keyDown(pie, { key: 'ArrowRight' });
+      fireEvent.keyDown(pie, { key: 'Enter' });
+      expect(crumbs()).toEqual(['All', 'Engineering']);
+      expect(level().hasAttribute('data-jc-morph')).toBe(false);
+      expect(overlayPaths()).toBe(0);
+      expect(motion.animate).toHaveBeenCalled();
+      cleanup();
+
+      render(<DrillDown data={university} render={(l) => <Buttons level={l} />} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Engineering' }));
+      expect(level().hasAttribute('data-jc-morph')).toBe(false);
+      expect(overlayPaths()).toBe(0);
+    } finally {
+      motion.restore();
+    }
   });
 });

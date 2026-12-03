@@ -49,18 +49,23 @@ const scenarios = {
   ],
   // Measured 3.2 KB (Dec 2026): path resolution, on-demand loading, breadcrumbs (shared
   // with the treemap), the level transition and the live region. Only apps importing it pay.
+  // 4 → 9 KB (Dec 2026, measured 8.0 KB): the morph between levels — scene marks flattened
+  // to outlines, cutting (arcs, rects, bands), hit testing, outline matching and the
+  // frame-by-frame player. It serves every chart, so no chart carries code of its own.
   'react layer: DrillDown (core external)': [
     use('DrillDown', '@startupjafari/charts-react'),
-    4,
+    9,
     CORE_EXTERNAL,
   ],
   // 30 → 32 KB: 2D scatter zoom/brush, calendar range selection, controlled drill-down.
   // 32 → 34 KB (Dec 2026, measured +2.0 KB): the cartesian motion driver (frame clock,
   // animated model, per-axis tick flow, label-width motion).
   // 34 → 36 KB (Dec 2026, measured +1.9 KB): the DrillDown component (see its row).
+  // 36 → 41 KB (Dec 2026, measured +4.2 KB): the DrillDown morph (see its row) and the
+  // scene that ChartView publishes to it.
   'react layer: all components (core external)': [
     all('@startupjafari/charts-react'),
-    36,
+    41,
     CORE_EXTERNAL,
   ],
   // Includes the stylesheet (~2.6 KB) and the Kazakh ICU fallback (~1.2 KB).
@@ -81,7 +86,8 @@ const scenarios = {
     42,
   ],
   // 75 → 77 KB (Dec 2026, measured +2.1 KB): DrillDown and its en/ru/kk strings.
-  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 77],
+  // 77 → 82 KB (Dec 2026, measured +4.2 KB): the DrillDown morph between any two charts.
+  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 82],
   'canvas renderer (lazy chunk, core external)': [
     all('@startupjafari/charts-canvas'),
     3,

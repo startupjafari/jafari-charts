@@ -17,6 +17,7 @@ import {
 } from 'react';
 import { useEvent } from '../hooks/useControllableState';
 import { useMarkTransition } from '../hooks/useMarkTransition';
+import { useDrillScene } from '../internal/drillScene';
 import { publishSync, readSync, subscribeSync } from '../internal/sync';
 import { useStoreSelector } from '../hooks/useStoreSelector';
 import type { BaseChartProps, ChartRoot } from '../internal/useChartRoot';
@@ -243,9 +244,24 @@ export function ChartView(props: ChartViewProps) {
     ],
   );
 
+  // Inside a drill-down the chart publishes its scene, so the level change can morph it.
+  const layersRef = useRef<HTMLDivElement>(null);
+  const showContent = !empty && !base.error;
+  const activeMarks = useEvent((): readonly Mark[] => {
+    const active = store.getState().active;
+    return active ? adapter.activeMarks(active) : [];
+  });
+  const drill = useDrillScene(
+    adapter.marks,
+    layersRef,
+    root.ready && showContent && !base.loading,
+    activeMarks,
+  );
+
   const marks = useMarkTransition(adapter.marks, {
     enabled: root.animation.enabled,
-    initial: root.animation.initial,
+    // A level morphing in already shows its marks arriving: no entry animation of its own.
+    initial: root.animation.initial && !drill?.entering(),
     duration: root.animation.duration,
     easing: root.animation.easing,
     maxComplexity: root.animation.maxComplexity,
@@ -437,7 +453,6 @@ export function ChartView(props: ChartViewProps) {
   ]
     .filter(Boolean)
     .join(' ');
-  const showContent = !empty && !base.error;
   const pad = 8; // markers on the plot edge must not be clipped
 
   const svgProps = {
@@ -483,6 +498,7 @@ export function ChartView(props: ChartViewProps) {
             role="img" are presentational. */}
         <div className="jc-frame" style={{ position: 'relative', height }}>
           <div
+            ref={layersRef}
             className="jc-layers"
             style={{ position: 'absolute', inset: 0 }}
             tabIndex={showContent ? 0 : -1}
