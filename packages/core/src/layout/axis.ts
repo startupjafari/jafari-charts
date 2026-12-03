@@ -16,6 +16,8 @@ export interface AxisTick {
   index?: number;
   /** A label wrapped onto several lines (`label` holds them joined by spaces). */
   lines?: string[];
+  /** Below 1 while the tick fades in or out with an animated scale (see `createTickFlow`). */
+  opacity?: number;
 }
 
 /** Line height of wrapped tick labels, em. */

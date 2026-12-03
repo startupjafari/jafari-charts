@@ -17,6 +17,7 @@ export * from './geometry/shapes';
 export * from './interpolation/curves';
 export * from './interpolation/easing';
 export * from './interpolation/tween';
+export * from './interpolation/motion';
 
 export * from './formatting/number';
 export * from './formatting/date';
@@ -28,6 +29,7 @@ export * from './data/columns';
 export * from './data/stack';
 export * from './data/downsample';
 export * from './data/group';
+export * from './data/morph';
 
 export * from './algorithms/search';
 export * from './algorithms/kdtree';
@@ -44,6 +46,7 @@ export * from './scene/draw';
 export * from './scene/transition';
 
 export * from './layout/axis';
+export * from './layout/tick-flow';
 export * from './layout/cartesian';
 export * from './layout/polar';
 export * from './charts/cartesian';
