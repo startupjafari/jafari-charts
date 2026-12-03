@@ -68,6 +68,16 @@ the public API; such changes are listed under "Changed" with a migration note.
   a plain verdict and a graded time for every step. Single steps stay one click away;
   the `window.__bench` harness and the `chart`/`points`/`charts`/`renderer` parameters
   are unchanged.
+- Packages: the React peer range is `^18.2.0 || ^19.0.0` (was `>=18.2.0`, which also
+  accepted untested future majors); every package declares `engines.node >=18`.
+
+### Fixed
+
+- Type declarations resolve with `moduleResolution: "node16"`/`"nodenext"`: relative
+  imports in the published `.d.ts` files now carry `.js` extensions (before, TypeScript
+  could not follow them and the imported types were lost).
+- The npm README of `@startupjafari/charts` links to the changelog, licence and docs on
+  GitHub instead of files that are not in the package.
 
 ## [0.1.0] - 2026-11-27
 

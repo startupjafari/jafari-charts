@@ -11,6 +11,7 @@ const families = [
   'heatmap',
   'funnel',
   'treemap',
+  'drilldown',
 ];
 
 export default defineConfig(

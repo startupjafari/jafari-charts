@@ -9,11 +9,19 @@
   ],
   "keywords": [
     "charts",
+    "chart",
+    "graph",
     "data-visualization",
+    "dashboard",
+    "react",
+    "react-component",
     "svg",
     "canvas",
-    "react",
-    "typescript"
+    "typescript",
+    "line-chart",
+    "bar-chart",
+    "pie-chart",
+    "drill-down"
   ],
   "description": "Jafari Charts — engineered for performance. Beautiful charts. Zero compromise.",
   "repository": {
@@ -61,10 +69,13 @@
     "README.md",
     "LICENSE"
   ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && node -e \"require('fs').copyFileSync('../themes/dist/styles.css','dist/styles.css')\"",
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/dts-extensions.mjs && node -e \"require('fs').copyFileSync('../themes/dist/styles.css','dist/styles.css')\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "prepack": "node -e \"require('fs').copyFileSync('../../README.md','README.md')\""
+    "prepack": "node ../../scripts/npm-readme.mjs"
   },
   "publishConfig": {
     "access": "public",
@@ -100,7 +111,7 @@
     "@startupjafari/charts-export": "workspace:*"
   },
   "peerDependencies": {
-    "react": ">=18.2.0",
-    "react-dom": ">=18.2.0"
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
   }
 }

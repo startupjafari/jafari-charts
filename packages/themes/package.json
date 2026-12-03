@@ -10,10 +10,10 @@
   "keywords": [
     "charts",
     "data-visualization",
-    "svg",
-    "canvas",
-    "react",
-    "typescript"
+    "themes",
+    "design-tokens",
+    "css-variables",
+    "dark-mode"
   ],
   "description": "Design tokens, light/dark themes and CSS variables for Jafari Charts.",
   "repository": {
@@ -43,8 +43,11 @@
     "README.md",
     "LICENSE"
   ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && node scripts/write-css.mjs",
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/dts-extensions.mjs && node scripts/write-css.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "publishConfig": {
