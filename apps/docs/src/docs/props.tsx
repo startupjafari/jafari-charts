@@ -99,12 +99,12 @@ export const BASE_PROPS: readonly PropDef[] = [
   },
   {
     name: 'renderer',
-    type: "'svg' | 'canvas' | 'auto'",
+    type: "'svg' | 'canvas' | 'webgl' | 'auto' | RendererModule",
     default: "'svg'",
     description: {
-      en: 'Rendering backend for data marks. Canvas is loaded lazily. `auto` switches to canvas only above a per-chart threshold measured in benchmarks.',
-      ru: 'Рендерер для меток данных. Canvas загружается лениво. `auto` переходит на canvas только выше порога, измеренного в бенчмарках для каждого типа диаграммы.',
-      kk: 'Деректер белгілерінің рендерері. Canvas кешіктіріліп жүктеледі. `auto` canvas-қа әр диаграмма түрі үшін бенчмаркта өлшенген шектен асқанда ғана ауысады.',
+      en: 'Rendering backend for data marks. Canvas and WebGL are loaded lazily; without WebGL2 (or after a lost GPU context) `webgl` falls back to canvas, so the chart is always complete. `auto` switches to canvas above a per-chart threshold measured in benchmarks, and to WebGL above `WEBGL_THRESHOLD` points when the GPU is hardware-accelerated. A custom renderer module (`{ name, isSupported, create }`, see `RendererModule`) draws the marks with your own code. The choice is visible in `data-jc-renderer` and `data-jc-renderer-reason` on the chart root.',
+      ru: 'Рендерер для меток данных. Canvas и WebGL загружаются лениво; без WebGL2 (или после потери контекста GPU) `webgl` переходит на canvas, поэтому диаграмма всегда отрисована полностью. `auto` переходит на canvas выше порога, измеренного в бенчмарках для каждого типа диаграммы, и на WebGL — выше `WEBGL_THRESHOLD` точек, если видеокарта аппаратная. Собственный модуль рендерера (`{ name, isSupported, create }`, см. `RendererModule`) рисует метки вашим кодом. Выбор виден в атрибутах `data-jc-renderer` и `data-jc-renderer-reason` корня диаграммы.',
+      kk: 'Деректер белгілерінің рендерері. Canvas пен WebGL кешіктіріліп жүктеледі; WebGL2 болмаса (немесе GPU контексі жоғалса) `webgl` canvas-қа ауысады, сондықтан диаграмма әрқашан толық салынады. `auto` әр диаграмма түрі үшін бенчмаркта өлшенген шектен асқанда canvas-қа, ал видеокарта аппараттық болса, `WEBGL_THRESHOLD` нүктеден асқанда WebGL-ге ауысады. Өз рендерер модуліңіз (`{ name, isSupported, create }`, `RendererModule` қараңыз) белгілерді сіздің кодыңызбен салады. Таңдау диаграмма түбіріндегі `data-jc-renderer` және `data-jc-renderer-reason` атрибуттарында көрінеді.',
     },
   },
   {

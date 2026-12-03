@@ -23,7 +23,8 @@ contributors; the user-facing API lives in the README and the docs site.
 ├── @startupjafari/charts-react  React adapter: ChartView shell, primitives, 20 chart components, DrillDown
 │   ├── @startupjafari/charts-core    math core (no deps)
 │   ├── @startupjafari/charts-themes  tokens, light/dark, CSS variables, stylesheet
-│   └── @startupjafari/charts-canvas  Canvas 2D renderer (loaded lazily)
+│   ├── @startupjafari/charts-canvas  Canvas 2D renderer + renderer contract (loaded lazily)
+│   └── @startupjafari/charts-webgl   WebGL2 renderer (loaded lazily, depends on canvas)
 └── @startupjafari/charts-export  SVG/PNG/WebP/CSV export (separate entry: @startupjafari/charts/export)
 ```
 
@@ -60,7 +61,9 @@ data (T[]) ──► columns (Float64Array per field, NaN = gap, sorted by x)
            ──► adapter (react: tooltip rows, keyboard moves, active marks)
            ──► ChartView (react): layers + interaction + a11y
                  • SVG renderer: SeriesLayer (batched <path>s), or
-                 • Canvas renderer: same marks via the same PathSink geometry
+                 • Canvas renderer: same marks via the same PathSink geometry, or
+                 • WebGL2 renderer: same geometry flattened into GPU buffers, or
+                 • a custom RendererModule (same MarkRenderer contract)
 ```
 
 ### Scene model
@@ -220,6 +223,76 @@ Canvas batches are flushed every 64 subpaths: Chromium's `closePath()` slows
 down with the number of closed subpaths already in the path (10 000 bars: 1 s →
 70 ms; 20 000 points: 172 → 107 ms).
 
+### Pluggable renderers
+
+The canvas layer draws through one contract (`@startupjafari/charts-canvas`,
+`contract.ts`): a `MarkRenderer` (`resize`, `render(marks, { clip, resolveColor })`,
+`clear`, `destroy`) created by a `RendererModule` (`name`, `isSupported()`,
+`create(canvas, { onFailure })`). `canvasRenderer` and `webglRenderer` are the built-in
+modules; the `renderer` prop and `ChartProvider` option take `'svg' | 'canvas' | 'webgl' |
+'auto'` or any module. `CanvasMarks` loads the module lazily (Canvas 2D for `'canvas'`,
+both packages for `'webgl'`), and every non-canvas renderer falls back to Canvas 2D on a
+fresh `<canvas>` when `isSupported()` is false, `create` throws or `onFailure` reports
+a lost context. The decision is on the chart root: `data-jc-renderer` (`svg`, `canvas`,
+`webgl` or the module name) and `data-jc-renderer-reason` (`requested`, `auto`,
+`auto:no-gpu`, `fallback:unsupported|create-failed|context-lost`).
+
+### WebGL2 renderer
+
+`@startupjafari/charts-webgl` reuses the core geometry: marks are written to a
+flattening `PathSink` (Béziers and arcs subdivided to 0.25 device px), so shapes are
+the SVG and Canvas shapes.
+
+- **Fills** (areas, bars, arcs, polygons): triangle fans counted into the stencil
+  buffer with nonzero winding, then one cover quad over the bounds — exactly canvas
+  `fill()` for any polygon, and same-style marks merge into one path as on canvas.
+- **Strokes** (lines, rules, rings): one instanced capsule (quad with round ends) per
+  segment — round joins and caps, like `lineJoin`/`lineCap = 'round'`; the stencil makes
+  overlapping capsules paint once. Dashes are split on the CPU per subpath.
+- **Symbols**: one triangle-fan template per shape and detail level, instanced per point
+  (`x, y, size, layer`). Opaque ringed batches (scatter points) draw the ring as the
+  symbol dilated by the ring width and depth-layer rings and fills per 64 points, which
+  reproduces the canvas paint order (rings then fills per batch) in two draw calls.
+- **Paint**: colours through the same CSS resolver as canvas (`var()`, `light-dark()`),
+  parsed to RGBA (unknown syntaxes are read back from a 1×1 canvas); linear gradients
+  of up to eight stops in the fragment shader; premultiplied blending.
+- **Fallback layer**: marks the GPU path does not draw (gradients with more than eight
+  stops, unknown mark types) are drawn by a `CanvasRenderer` on an offscreen canvas,
+  uploaded as a texture and composited in paint order.
+- Vertex data lives in growable `Float32Array` arenas uploaded once per frame into GPU
+  buffers that are kept and only grown. MSAA antialiasing; `preserveDrawingBuffer` so
+  exports and drill-down snapshots can read the pixels. On `webglcontextlost` the chart
+  switches to canvas; `destroy()` deletes buffers, texture, VAO and program. Browsers
+  keep about 16 live WebGL contexts per page: older ones are lost first and fall back.
+
+Measured in the Playwright container (Chromium, SwiftShader WebGL2 vs Skia Canvas 2D,
+900×360 px, main-thread time of `render()` / time until the pixels are ready):
+
+| scene                  | canvas cpu / total | webgl cpu / total |
+| ---------------------- | ------------------ | ----------------- |
+| scatter, 10 000 points | 10.1 / 36 ms       | 0.6 / 682 ms      |
+| scatter, 50 000        | 44.5 / 168 ms      | 2.8 / 3 421 ms    |
+| scatter, 100 000       | 84.0 / 361 ms      | 5.5 / 6 278 ms    |
+| scatter, 200 000       | 203 / 687 ms       | 9.0 / 21 885 ms   |
+| bars (rounded), 10 000 | 15.7 / 38 ms       | 17.9 / 827 ms     |
+| line, 20 000 points    | 0.5 / 464 ms       | 1.1 / 589 ms      |
+
+The main-thread cost of WebGL is 15–22× lower for point clouds, but a software
+rasteriser makes the frame itself 10–30× slower. Hence `renderer="auto"` uses WebGL
+only on a hardware GPU (`failIfMajorPerformanceCaveat` and no SwiftShader/llvmpipe in
+the renderer name; SwiftShader through ANGLE/Vulkan passes the caveat check) and above
+`WEBGL_THRESHOLD` = 50 000 points, where canvas already spends ~45 ms (three frames)
+on the main thread per draw and WebGL ~3 ms. Bars gain nothing on the CPU side (their
+rounded corners are flattened per bar), and line/area charts are downsampled to ~2
+points per pixel, so in practice `auto` moves only large scatter plots to WebGL. This
+machine has no GPU reachable from the container; GPU-side timings on real hardware
+remain to be measured with `pnpm bench` (which now includes `webgl` rows).
+
+WebGPU is not implemented: it would need a second shader language (WGSL), an async
+device/adapter set-up that does not fit the synchronous `create`/`render` contract
+without a loading state, and it could not be tested on real hardware here (the only
+browser the tests may run is headless Chromium in a container without a GPU).
+
 ## 8. Synchronised charts
 
 `syncId` connects charts through a tiny in-memory channel per group: the active
@@ -257,3 +330,5 @@ unused chart code; without it, 74 KB (documented in the README).
 | Tooltips enhance, never gate                         | Every value is also in the data table / keyboard announcements.                                                          |
 | Cartesian motion animates parameters, not marks      | A drag follows the pointer; axes and stacks stay consistent every frame; redirects keep momentum (Telegram-like feel).   |
 | Drill-down morph on the scene model, not per chart   | One implementation for all 20 charts; charts only publish their marks, so new charts morph for free.                     |
+| WebGL via stencil fills and instanced capsules       | Exact canvas fill rules for any polygon with the core geometry; no triangulator; one draw per style batch.               |
+| `auto` → WebGL only on a hardware GPU                | Measured: software WebGL is 10–30× slower per frame than Canvas 2D even though its main-thread cost is 15× lower.        |
