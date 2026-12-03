@@ -31,7 +31,7 @@ There is deliberately **no `@startupjafari/charts-svg` package yet**: the SVG re
 the React layer (React owns the DOM), and everything renderer-independent —
 path generation, mark batching, transitions — is already in the core. A separate
 package would only make sense for a framework-free SVG string renderer
-(server-side images, Vue/Svelte adapters); see ROADMAP "Later".
+(server-side images, Vue/Svelte adapters); see ROADMAP "After 1.0".
 
 Workspace packages resolve each other's **TypeScript sources** in development
 through the custom export condition `@startupjafari/source` (see `tsconfig.base.json`

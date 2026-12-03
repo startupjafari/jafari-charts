@@ -2,72 +2,131 @@
 
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
-[Semantic Versioning](https://semver.org/). Until 1.0 a minor version may change
-the public API; such changes are listed under "Changed" with a migration note.
+[Semantic Versioning](https://semver.org/): from 1.0.0 on, a breaking change to the public
+API comes only with a new major version and is listed under "Changed" or "Removed" with a
+migration note.
 
 ## [Unreleased]
 
 ### Added
 
-- Core: `createMotion`/`createDomainMotion` (redirectable additive animation with
-  momentum), `createTickFlow` (ticks that ride a moving scale and fade in and out),
-  `carryValues`/`carryCategories` (match old values to new data by x or label),
-  `cartesianDomains(spec)`, `CartesianSpec.view` (drawn domains and label column widths),
-  `AxisSpec.tickDomain`, `CartesianSeriesSpec.presence`, `AxisTick.opacity`,
-  `FrameOptions.labelWidths` and `CartesianFrame.labelWidths`.
-- React: `ChartView` `morphKey` — marks tween only when the key changes.
-- `DrillDown`: drill-down between charts — clicking an item shows its children as the
-  next level, drawn by `render` with any chart (`{...level.drill}` wires the clicks and
-  the loading/error states), to any depth. Breadcrumbs, a back button and Backspace go
-  back up; children nested in the data or loaded on demand (`loadChildren`, `isLeaf`,
-  with retry); controlled or uncontrolled `path`; `onLeafClick`; the new level grows out
-  of the clicked point; focus and a live region follow the level. Also as the
-  `@startupjafari/charts-react/drilldown` subpath. New messages `drilldown` and
-  `drillLevel` (en/ru/kk). Docs page with six examples.
+### Changed
+
+### Fixed
+
+## [1.0.0] - 2026-12-03
+
+The first stable release. From this version on the public API follows Semantic
+Versioning (see the README). There are **no breaking changes since 0.1.0**: existing code
+keeps compiling and working after the upgrade. What to expect:
+
+- Cartesian charts now animate zoom, pan, new data and hidden series differently (see
+  "Changed"); the `animation` prop and its options are unchanged, and
+  `animation={false}` still turns every animation off.
+- Type-level note: `ChartMessages` gained two required strings, `drilldown` and
+  `drillLevel`. Overrides passed to `messages` or `ChartProvider` are `Partial` and need
+  no change; only a variable you typed as a complete `ChartMessages` (for example a
+  locale of your own) must add the two strings.
+
+### Added
+
+#### Charts (`@startupjafari/charts`, `@startupjafari/charts-react`)
+
+- `DrillDown`: drill-down between charts. Clicking an item shows its children as the
+  next level, drawn by `render` with any chart (spread `{...level.drill}` into it to wire
+  the clicks and the loading and error states), to any depth. Breadcrumbs, a back button
+  and Backspace go back up; children are nested in the data or loaded on demand
+  (`loadChildren`, `isLeaf`, with retry); the path is controlled (`path` /
+  `onPathChange`) or uncontrolled (`defaultPath`); `onLeafClick` for items without
+  children; focus and a live region follow the level. Also available as the
+  `@startupjafari/charts-react/drilldown` subpath.
 - `DrillDown` morph (`transition`, default `"morph"`): the clicked shape is cut into one
-  piece per mark of the next level (sized like those marks: slices into thinner slices,
-  bars into thinner bars) and each piece flows into its mark, changing colour on the way;
-  going up the marks gather back into the shape they came from. Works with every chart:
-  charts publish their scene to the drill-down around them (`ChartView`), and the morph
-  runs on the scene marks flattened to outlines. The other marks drift away and fade;
-  levels without a chart, still loading, or over 400 marks fall back to `"zoom"` (the
-  previous transition). A level morphing in skips its own entry animation. Docs example
-  “Any chart at any level”.
-- Playground: the “Motion” scene — zoom presets and drag, live data, new data, hiding
+  piece per mark of the next level (slices into thinner slices, bars into thinner bars,
+  a slice into bars) and each piece flows into its mark, changing colour on the way;
+  going up, the marks gather back into the shape they came from. Works with every chart
+  of the library, with no chart-specific code. Levels without a chart, still loading, or
+  with more than 400 marks use `"zoom"` (the next level grows out of the clicked point).
+- `ChartView` `morphKey`: marks tween only when this key changes (for custom charts built
+  on `ChartView`).
+- Messages `drilldown` and `drillLevel` in en, ru and kk.
+
+#### Core (`@startupjafari/charts-core`)
+
+- `createMotion` / `createDomainMotion`: redirectable, additive animation that keeps its
+  momentum when the target changes mid-way (log domains move in log space).
+- `createTickFlow`: axis ticks that ride a moving scale and fade in and out
+  (`AxisTick.opacity`).
+- `carryValues` / `carryCategories`: match previous values to new data by x or by label.
+- `cartesianDomains(spec)`, `CartesianSpec.view` (drawn domains and label column widths
+  of an animating view), `AxisSpec.tickDomain`, `CartesianSeriesSpec.presence`,
+  `FrameOptions.labelWidths` and `CartesianFrame.labelWidths`.
+
+#### Documentation site and playground
+
+- Drill-down page with six examples, among them "Any chart at any level".
+- Kazakh (`#/kk/…`) as a third site language next to English and Russian, with browser
+  language detection; the playground interface is available in English, Russian and
+  Kazakh too.
+- The "Motion" playground scene: zoom presets and drag, live data, new data, hiding
   stacked and grouped series, a category window.
+- "Upgrading from 0.1" section on the Installation page.
+
+#### Tooling
+
+- Release workflow: pushing a `vX.Y.Z` tag checks the versions, runs
+  `pnpm release:check`, publishes the packages to npm with provenance and creates the
+  GitHub release from this changelog.
 
 ### Changed
 
-- Cartesian charts animate the view instead of the drawn shapes: drag, pinch and
-  trackpad pans move x with the pointer while the value axis glides to the visible data;
-  presets and keys animate both axes. Animations are redirected without restarting, so
-  quick successive changes keep their momentum. Axis ticks ride the moving scale and fade
-  in and out instead of jumping. A hidden series fades out while its stacked layer
-  collapses or its bar slot narrows, and the axis rescales with it. New data moves point
-  by point along x, so a live window slides instead of every point taking its
-  neighbour's value. The `animation={{ duration, easing }}` prop is unchanged.
-- Scatter charts draw zoom and pan at once; points still morph on data changes.
+#### Charts
 
-- Site: the playground is no longer a separate app on its own port. Its scenes live in
-  the documentation site under `#/playground/<scene>` (one dev server: `pnpm dev`);
-  former `?scene=` links are redirected. The e2e, visual and benchmark suites open the
-  scenes there.
-- Site: StudentHub's app shell — the sidebar (brand, search button, navigation with
-  collapsible playground scenes) and one full-width sticky site header of the same height
-  on every page: the page title and its context, and the language and theme at the right
-  end. Page search opens in a dialog (the sidebar button, `/` or Ctrl/⌘+K; arrows and
-  Enter). A page's own controls sit in the page as a toolbar under its lead; sections are
-  listed in the “On this page” rail (examples and performance included) instead of
-  in-page chips. Centred footer, balanced card grids, and a chart builder with the
-  preview beside a sticky settings card (Data, Appearance, Behaviour tabs), then metrics
-  and code.
-- Playground scenes: charts format numbers and dates in the site language; the scene's
-  own chart-locale select and the `?locale=` parameter are gone.
-- The benchmark scene is now the “Speed test”, written for visitors: pick a workload
+- Cartesian charts (line, area, bar and their stacked, grouped and combo forms) animate
+  the view instead of the drawn shapes. Drag, pinch and trackpad pans move x with the
+  pointer while the value axis glides to the visible data; presets, buttons and keys
+  animate both axes. Animations are redirected without restarting, so quick successive
+  changes keep their momentum. Axis ticks ride the moving scale and fade in and out
+  instead of jumping. A hidden series fades out while its stacked layer collapses or its
+  bar slot narrows, and the axis rescales with it. New data moves point by point along
+  x, so a live window slides instead of every point taking its neighbour's value. The
+  `animation={{ duration, easing }}` prop is unchanged.
+- Scatter charts draw zoom and pan at once; points still morph when the data or the
+  shown groups change.
+- The treemap's breadcrumbs are shared with `DrillDown` (same markup and styles).
+- Bundle sizes (`pnpm size`, gzip, consumer build): `LineChart` with everything it needs
+  41.3 KB (0.1.0: 37.6 KB), everything from `@startupjafari/charts` 81.2 KB (0.1.0:
+  71.0 KB); `DrillDown` alone is 8.0 KB with the core external.
+
+#### Documentation site and playground
+
+- Redesigned site in StudentHub's look (Tailwind CSS, Inter, StudentHub's buttons,
+  selects, segmented tabs and switches) with StudentHub's app shell: a sidebar (brand,
+  search button, navigation with collapsible playground scenes) and one full-width sticky
+  header of the same height on every page, with the page title, language and theme. Page
+  search opens in a dialog (the sidebar button, `/` or Ctrl/⌘+K). A page's own controls
+  sit in the page as a toolbar under its lead; sections are listed in the "On this page"
+  rail. The chart builder shows the preview beside a sticky settings card (Data,
+  Appearance, Behaviour tabs), then metrics and code.
+- The playground is no longer a separate app on its own port: its scenes live in the
+  documentation site under `#/playground/<scene>` (one dev server: `pnpm dev`); former
+  `?scene=` links are redirected.
+- Playground scenes format numbers and dates in the site language; the scene's own
+  chart-locale select and the `?locale=` parameter are gone.
+- The benchmark scene is now the "Speed test", written for visitors: pick a workload
   (four presets or fine-tuning), run one six-step test with its progress shown, and read
-  a plain verdict and a graded time for every step. Single steps stay one click away;
-  the `window.__bench` harness and the `chart`/`points`/`charts`/`renderer` parameters
-  are unchanged.
+  a plain verdict and a graded time for every step. The `window.__bench` harness and the
+  `chart`/`points`/`charts`/`renderer` parameters are unchanged.
+- The site reads the library version from `@startupjafari/charts`; status notes describe
+  the 1.0 stability promise.
+
+### Fixed
+
+- Docs: pressed example buttons keep AA contrast; the top bar and the chart-page tag stay
+  inside narrow widths.
+- Playground: contrast, landmarks and heading order of the chrome; phone layout of the
+  benchmark and overview scenes.
+- Tests: the hydration test unmounts its root, so no React work runs after jsdom is torn
+  down (a CI failure although every test passed).
 
 ## [0.1.0] - 2026-11-27
 
@@ -111,5 +170,6 @@ First public release.
 - `useChartCoordinates()` for custom primitives (data values → pixels).
 - SSR and hydration support; React 18.2+ and 19.
 
-[Unreleased]: https://github.com/startupjafari/jafari-charts/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/startupjafari/jafari-charts/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/startupjafari/jafari-charts/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/startupjafari/jafari-charts/releases/tag/v0.1.0

@@ -99,6 +99,24 @@ The six packages in `packages/*` share one version. Apps and benchmarks are priv
 
 ## Progress log
 
+### 2026-12-03 — release 1.0.0 prepared
+
+- Branch `release/v1.0.0`: smooth motion steps 1–3 (cartesian charts animate the view,
+  ticks flow, hidden series fade, values carried over by x or label) and `DrillDown`
+  with the morph between levels (any chart into any chart, to any depth).
+- No breaking changes since 0.1.0 (checked against `git diff v0.1.0`: only additions to
+  exports, props and types). Type-level note: `ChartMessages` gained the required
+  `drilldown` and `drillLevel`; `messages` overrides are `Partial`, so only a complete
+  custom `ChartMessages` object needs them. Recorded in `CHANGELOG.md` 1.0.0 and on the
+  docs Installation page ("Upgrading from 0.1").
+- Docs: README, ROADMAP (Phases 8–9; steps 4–5 of smooth motion — canvas render loop and
+  minimap — deferred to "After 1.0") and the site's status notes now state the 1.0
+  stability promise (Semantic Versioning for the public API) in en/ru/kk; the site counts
+  20 chart types plus `DrillDown`.
+- Remaining for the release (owner): bump the six packages to 1.0.0, run
+  `pnpm release:check`, refresh the docs visual baselines that show the version (Docker),
+  tag `v1.0.0`.
+
 ### 2026-11-27 — release 0.1.0 prepared
 
 - Repository moved to github.com/startupjafari/jafari-charts (history authored by

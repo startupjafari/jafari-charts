@@ -2,6 +2,12 @@
 
 Status legend: ✅ done · 🔄 in progress · ⏳ planned
 
+**1.0.0 (2026-12-03)** delivers Phases 1–6 and 8–9 below: 20 chart types plus `DrillDown`,
+SVG and Canvas renderers, themes, export, en/ru/kk, accessibility, SSR, and the
+documentation site with the playground. From 1.0 the public API follows Semantic
+Versioning (see the README). Phase 7 (StudentHub) is outside this repository; what is
+left after 1.0 is listed under "After 1.0".
+
 Each phase is "done" only when **all** of its criteria hold and `pnpm check`
 (lint, typecheck, unit/component/SSR tests, build, bundle budgets, pack check)
 passes.
@@ -77,12 +83,57 @@ StudentHub's own build: chart chunks 124.8 → 51.6 KB gzip, long tasks while ho
 107 ms → 0, hover p95 33.3 → 16.8 ms at 4× CPU slowdown. Report:
 `docs/reports/jafari-charts-migration.md` in StudentHub.
 
-Remaining: `0.1.0` is on npm (published 2026-11-27). In StudentHub, replace the temporary
-tarball install with `@startupjafari/charts@^0.1.0` (StudentHub's 7-day `minimumReleaseAge`
-allows it from 2026-12-04, or with an exception for `@startupjafari/*`) before the branch
-is merged.
+Remaining: `0.1.0` is on npm (published 2026-11-27); 1.0.0 is prepared on 2026-12-03. In
+StudentHub, replace the temporary tarball install with the npm release —
+`@startupjafari/charts@^1.0.0` once it is published (StudentHub's 7-day
+`minimumReleaseAge` allows a release seven days after publishing, or with an exception for
+`@startupjafari/*`) — before the branch is merged. Upgrading from 0.1 needs no code
+changes.
 
-## Later
+## Phase 8 — Smooth motion ✅ (1.0.0, steps 1–3 of 5)
+
+Cartesian charts feel continuous under direct manipulation, like Telegram's charts.
+
+1. ✅ Animate parameters instead of shapes: the x and value domains, each series'
+   presence and, after a data change, the values themselves (carried over by x or label);
+   redirectable motion that keeps its momentum; drag and pinch follow the pointer.
+2. ✅ Axis ticks ride the moving scale and fade in and out instead of jumping.
+3. ✅ Hidden series fade out while stacks collapse and grouped-bar slots narrow; the axis
+   rescales with them.
+4. ⏳ Deferred to after 1.0: a canvas render loop that draws animation frames outside
+   React.
+5. ⏳ Deferred to after 1.0: a minimap (overview strip with a draggable window) under
+   time-series charts.
+
+**Done criteria (steps 1–3):** the playground "Motion" scene covers zoom presets and
+drag, live data, new data, hiding stacked and grouped series and a category window; a
+settled chart schedules no frames; unit tests for motion, tick flow and value carrying;
+size budgets raised by the measured cost.
+
+## Phase 9 — Drill-down ✅ (1.0.0)
+
+`DrillDown`: any chart as a level of a hierarchy, to any depth — breadcrumbs, back
+button and Backspace, nested or on-demand children, controlled path. The clicked shape
+morphs into the marks of the next level (a slice becomes the bars of its breakdown) and
+gathers back on the way up, for every chart of the library through the shared scene
+model; levels without a chart, still loading or over 400 marks zoom instead.
+
+**Done criteria:** works with all 20 chart types without chart-specific code; keyboard,
+focus and live-region announcements follow the level; component tests for the
+drill-down and the morph geometry; docs page with examples in en/ru/kk.
+
+## After 1.0
+
+Deferred from 1.0:
+
+- Smooth motion step 4: canvas render loop for animation frames outside React.
+- Smooth motion step 5: minimap under time-series charts.
+- Load the `DrillDown` morph geometry as a lazy chunk, only if bundle reports show it
+  matters.
+- Phase 7: switch StudentHub from the tarball to the npm release and merge its branch.
+- A GPU-machine benchmark run to revisit the canvas thresholds.
+
+Ideas, not scheduled:
 
 - Framework-free SVG string renderer (`@startupjafari/charts-svg`) for server-side images.
 - OffscreenCanvas/worker rendering — only if benchmarks show main-thread benefit.

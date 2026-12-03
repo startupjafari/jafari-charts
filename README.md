@@ -6,14 +6,19 @@ A self-contained data visualisation library for React with its own math core,
 SVG and Canvas renderers and a consistent visual language. No third-party chart
 libraries — every scale, curve, layout and interaction is implemented here.
 
-> Status: `0.1.0`, the first public release. Until 1.0 a minor version may change
-> the API; see [CHANGELOG.md](CHANGELOG.md).
+> Status: **1.0, stable.** The packages follow [Semantic Versioning](https://semver.org/):
+> a breaking change to the public API — exported components, hooks, functions and types,
+> their props and options, the `--jc-*` CSS custom properties and the subpath entry points
+> — comes only with a new major version, with a migration note in
+> [CHANGELOG.md](CHANGELOG.md). Minor versions add features, patch versions fix bugs.
+> Rendering details (exact pixels, animation curves, the generated DOM and internal class
+> names) may be refined in any release. Upgrading from 0.1 needs no code changes.
 
 ## Install
 
 ```bash
-pnpm add @startupjafari/charts
-# react and react-dom (>= 18.2) are peer dependencies
+pnpm add @startupjafari/charts   # or: npm install @startupjafari/charts
+# react and react-dom (>= 18.2, 18 and 19 supported) are peer dependencies
 ```
 
 ## Quick start
@@ -48,7 +53,8 @@ must be numeric fields of your data type.
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `LineChart` · `AreaChart` · `BarChart` · `HorizontalBarChart` · `GroupedBarChart` · `StackedBarChart` · `DonutChart` · `PieChart` · `Sparkline` · `RadialProgressChart` | `HeatmapChart` · `RadarChart` · `ScatterChart` · `FunnelChart` · `TreemapChart` · `GaugeChart` | `WaterfallChart` · `ComboChart` · `CalendarHeatmap` · `StackedAreaChart` |
 
-All 20 chart types are implemented. See [ROADMAP.md](ROADMAP.md) for project status.
+All 20 chart types are implemented, plus `DrillDown`, which turns any of them into levels
+of a drill-down. See [ROADMAP.md](ROADMAP.md) for project status.
 
 ### Drill-down between charts
 
@@ -79,7 +85,7 @@ gather back on the way up — with any pair of charts, none of which knows about
 | `height` / `width`                                           | Surface height (default 280). Width follows the container unless fixed.                                                                                                                                                                                                 |
 | `theme`                                                      | `'auto'` (default, follows the app), `'light'`, `'dark'` or `createTheme({...})`.                                                                                                                                                                                       |
 | `locale`                                                     | `'en'`, `'ru'`, `'kk'` or any BCP 47 tag (Intl number/date formatting).                                                                                                                                                                                                 |
-| `animation`                                                  | `false` to disable, or `{ duration, easing, initial }`. Respects reduced motion.                                                                                                                                                                                        |
+| `animation`                                                  | `false` to disable, or `{ duration, easing, initial }`. Respects reduced motion. Cartesian charts animate the view (axes, stacks, values) on zoom, pan and data changes; other charts morph their shapes.                                                               |
 | `renderer`                                                   | `'svg'` (default), `'canvas'`, `'auto'`.                                                                                                                                                                                                                                |
 | `tooltip`, `legend`, `crosshair`, `grid`, `xAxis`, `yAxis`   | `false` to hide or an options object (see [Axes](#axes)).                                                                                                                                                                                                               |
 | `valueFormatter`, `xFormatter`                               | Custom formatting.                                                                                                                                                                                                                                                      |
@@ -92,7 +98,7 @@ gather back on the way up — with any pair of charts, none of which knows about
 | `highlightedSeries`                                          | Controlled emphasis of one series.                                                                                                                                                                                                                                      |
 | `loading`, `error`, `onRetry`, `emptyMessage`                | Data states without layout jumps.                                                                                                                                                                                                                                       |
 | `title`, `description`                                       | Accessible name and description.                                                                                                                                                                                                                                        |
-| `messages`                                                   | Override any built-in string (also funnel, treemap and heatmap texts) per chart or in `ChartProvider`.                                                                                                                                                                  |
+| `messages`                                                   | Override any built-in string (also funnel, treemap, heatmap and drill-down texts) per chart or in `ChartProvider`.                                                                                                                                                      |
 
 ### Axes
 
@@ -245,7 +251,8 @@ export default { experimental: { optimizePackageImports: ['@startupjafari/charts
 Measured with Next.js 15 (`LineChart` + `DonutChart` imported in a Server
 Component): 41 KB of route JS with the option, 74 KB without it. Each chart
 family is also available as a subpath (`@startupjafari/charts-react/cartesian`, `/pie`,
-`/radial`, `/scatter`, `/radar`, `/heatmap`, `/funnel`, `/treemap`, `/primitives`).
+`/radial`, `/scatter`, `/radar`, `/heatmap`, `/funnel`, `/treemap`, `/drilldown`,
+`/primitives`).
 
 ## Server rendering
 
@@ -264,10 +271,11 @@ Measured with `pnpm size` (consumer build, minified + gzip, React external):
 
 | Import                                                   | gzip    |
 | -------------------------------------------------------- | ------- |
-| Base core (scales, geometry, curves, data, formatting)   | 11.1 KB |
-| React layer for `LineChart` (core external)              | 15.5 KB |
-| `LineChart` total (React layer + all math it uses + CSS) | 36.5 KB |
-| Everything from `@startupjafari/charts` (20 charts)      | 69.9 KB |
+| Base core (scales, geometry, curves, data, formatting)   | 11.2 KB |
+| React layer for `LineChart` (core external)              | 17.9 KB |
+| `LineChart` total (React layer + all math it uses + CSS) | 41.3 KB |
+| `DrillDown` (core external)                              | 8.0 KB  |
+| Everything from `@startupjafari/charts` (all charts)     | 81.2 KB |
 | Canvas renderer (lazy chunk)                             | 1.7 KB  |
 | Export module (separate entry)                           | 2.5 KB  |
 
