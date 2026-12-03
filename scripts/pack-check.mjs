@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-const packages = ['core', 'themes', 'canvas', 'export', 'react', 'charts'];
+const packages = ['core', 'themes', 'canvas', 'webgl', 'export', 'react', 'charts'];
 const work = mkdtempSync(join(tmpdir(), 'jc-pack-'));
 const tarballs = {};
 const subpaths = []; // every JS subpath of every package (incl. charts-core/internal), for the type check

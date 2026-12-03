@@ -98,7 +98,7 @@ gather back on the way up — with any pair of charts, none of which knows about
 | `theme`                                                      | `'auto'` (default, follows the app), `'light'`, `'dark'` or `createTheme({...})`.                                                                                                                                                                                       |
 | `locale`                                                     | `'en'`, `'ru'`, `'kk'` or any BCP 47 tag (Intl number/date formatting).                                                                                                                                                                                                 |
 | `animation`                                                  | `false` to disable, or `{ duration, easing, initial }`. Respects reduced motion. Cartesian charts animate the view (axes, stacks, values) on zoom, pan and data changes; other charts morph their shapes.                                                               |
-| `renderer`                                                   | `'svg'` (default), `'canvas'`, `'auto'`.                                                                                                                                                                                                                                |
+| `renderer`                                                   | `'svg'` (default), `'canvas'`, `'webgl'` (falls back to canvas), `'auto'`, or a custom `RendererModule`.                                                                                                                                                                |
 | `tooltip`, `legend`, `crosshair`, `grid`, `xAxis`, `yAxis`   | `false` to hide or an options object (see [Axes](#axes)).                                                                                                                                                                                                               |
 | `valueFormatter`, `xFormatter`                               | Custom formatting.                                                                                                                                                                                                                                                      |
 | `hiddenSeries` / `onHiddenSeriesChange`                      | Controlled legend toggling.                                                                                                                                                                                                                                             |
@@ -314,7 +314,8 @@ No comparison with other libraries is claimed.
 | `@startupjafari/charts`        | Main package (React components + utilities)        |
 | `@startupjafari/charts-core`   | Framework-independent math core, zero dependencies |
 | `@startupjafari/charts-react`  | React adapter                                      |
-| `@startupjafari/charts-canvas` | Canvas 2D renderer                                 |
+| `@startupjafari/charts-canvas` | Canvas 2D renderer, renderer contract              |
+| `@startupjafari/charts-webgl`  | WebGL2 renderer (loaded lazily)                    |
 | `@startupjafari/charts-themes` | Tokens, themes, CSS                                |
 | `@startupjafari/charts-export` | SVG/PNG/WebP/CSV export                            |
 

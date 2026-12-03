@@ -5,9 +5,13 @@ export interface RenderMetrics {
   renderMs: number | null;
   /** Elements inside the chart preview. */
   domNodes: number | null;
-  /** Renderer actually used (detected from the DOM). */
-  renderer: 'svg' | 'canvas' | null;
+  /** Renderer actually used (the chart's `data-jc-renderer`: svg, canvas, webgl…). */
+  renderer: string | null;
 }
+
+const rendererOf = (el: HTMLElement) =>
+  el.querySelector('.jc-root')?.getAttribute('data-jc-renderer') ??
+  (el.querySelector('canvas') ? 'canvas' : 'svg');
 
 /**
  * Times a configuration change: `start()` is called in the event handler, the
@@ -39,7 +43,7 @@ export function useRenderMetrics(
         setMetrics((m) => ({
           renderMs: t0 === null ? m.renderMs : performance.now() - t0,
           domNodes: el ? el.querySelectorAll('*').length : null,
-          renderer: el ? (el.querySelector('canvas') ? 'canvas' : 'svg') : null,
+          renderer: el ? rendererOf(el) : null,
         }));
         startedAt.current = null;
       }, 0);
@@ -50,7 +54,7 @@ export function useRenderMetrics(
     };
   }, [commitKey, container]);
 
-  // The canvas module is a lazy chunk; refresh DOM-derived numbers once it has loaded.
+  // The canvas and WebGL modules are lazy chunks; refresh DOM-derived numbers once it has loaded.
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const el = container.current;
@@ -58,7 +62,7 @@ export function useRenderMetrics(
       setMetrics((m) => ({
         ...m,
         domNodes: el.querySelectorAll('*').length,
-        renderer: el.querySelector('canvas') ? 'canvas' : 'svg',
+        renderer: rendererOf(el),
       }));
     }, 400);
     return () => window.clearTimeout(timer);

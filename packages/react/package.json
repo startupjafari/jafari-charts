@@ -183,7 +183,8 @@
   "dependencies": {
     "@startupjafari/charts-core": "workspace:*",
     "@startupjafari/charts-themes": "workspace:*",
-    "@startupjafari/charts-canvas": "workspace:*"
+    "@startupjafari/charts-canvas": "workspace:*",
+    "@startupjafari/charts-webgl": "workspace:*"
   },
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0",

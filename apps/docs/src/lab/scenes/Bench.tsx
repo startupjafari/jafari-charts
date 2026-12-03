@@ -123,7 +123,7 @@ declare global {
 }
 
 type ChartType = 'line' | 'area' | 'bar' | 'scatter';
-type RendererChoice = 'svg' | 'canvas' | 'auto';
+type RendererChoice = 'svg' | 'canvas' | 'webgl' | 'auto';
 /** The test's steps, in the order the full run takes them. */
 type StepId = 'mount' | 'update' | 'stream' | 'hover' | 'resize' | 'unmount';
 type StepState = 'pending' | 'running' | 'done';
@@ -230,7 +230,9 @@ const TEXT: L<BenchText> = {
     rendererNotes: {
       svg: 'Vector drawing, sharp at any zoom. Best up to about 10,000 points.',
       canvas: 'Pixel drawing, faster on big data: tens of thousands of points and more.',
-      auto: 'The library picks SVG or Canvas by the amount of data.',
+      webgl:
+        'Drawing on the graphics card, for the largest data on a hardware GPU; falls back to Canvas without WebGL2.',
+      auto: 'The library picks SVG, Canvas or WebGL by the amount of data and the graphics card.',
     },
     runTitle: 'Run the test',
     runLead: 'Six steps one after another; usually a couple of seconds.',
@@ -330,7 +332,9 @@ const TEXT: L<BenchText> = {
     rendererNotes: {
       svg: 'Векторная отрисовка, чёткая при любом масштабе. Лучше всего до ~10 000 точек.',
       canvas: 'Растровая отрисовка, быстрее на больших данных: десятки тысяч точек и больше.',
-      auto: 'Библиотека сама выберет SVG или Canvas по объёму данных.',
+      webgl:
+        'Отрисовка на видеокарте — для самых больших данных на аппаратной видеокарте; без WebGL2 переходит на Canvas.',
+      auto: 'Библиотека сама выберет SVG, Canvas или WebGL по объёму данных и видеокарте.',
     },
     runTitle: 'Запустите тест',
     runLead: 'Шесть шагов подряд; обычно это пара секунд.',
@@ -443,7 +447,9 @@ const TEXT: L<BenchText> = {
     rendererNotes: {
       svg: 'Векторлық сызу, кез келген масштабта анық. Шамамен 10 000 нүктеге дейін ең жақсы.',
       canvas: 'Растрлық сызу, үлкен деректерде жылдамырақ: ондаған мың нүкте және одан көп.',
-      auto: 'Кітапхана деректер көлеміне қарай SVG немесе Canvas таңдайды.',
+      webgl:
+        'Видеокартада сызу — аппараттық видеокартадағы ең үлкен деректер үшін; WebGL2 болмаса, Canvas-қа ауысады.',
+      auto: 'Кітапхана деректер көлеміне және видеокартаға қарай SVG, Canvas немесе WebGL таңдайды.',
     },
     runTitle: 'Сынақты іске қосыңыз',
     runLead: 'Қатарынан алты қадам; әдетте бір-екі секунд.',
@@ -830,12 +836,12 @@ export function Bench() {
       maximumFractionDigits: v < 100 ? 1 : 0,
     });
   const rendererLabel = (r: string) =>
-    r === 'auto' ? text.auto : r === 'canvas' ? 'Canvas' : 'SVG';
+    r === 'auto' ? text.auto : r === 'canvas' ? 'Canvas' : r === 'webgl' ? 'WebGL' : 'SVG';
   const chartName = (c: string) =>
     // English keeps the scenario id ("line"); other languages name the chart type.
     lang === 'en' || !isChartType(c) ? c : text.chartTypes[c];
   const chartTypes = CHART_TYPES.map((value) => ({ value, label: text.chartTypes[value] }));
-  const renderers = (['svg', 'canvas', 'auto'] as const).map((value) => ({
+  const renderers = (['svg', 'canvas', 'webgl', 'auto'] as const).map((value) => ({
     value,
     label: rendererLabel(value),
   }));

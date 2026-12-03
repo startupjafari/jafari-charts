@@ -39,6 +39,31 @@ migration note.
   O(N) instead of O(M). Anything else is read in full, as before. The Motion playground's
   live chart uses it.
 
+- `renderer="webgl"`: a WebGL2 renderer in the new lazily loaded package
+  `@startupjafari/charts-webgl`. Lines, areas, bars, arcs, polygons and symbol batches are
+  drawn on the GPU from typed arrays (stencil fills with nonzero winding, instanced
+  capsule strokes with round joins, instanced symbols, linear gradients up to eight
+  stops), with GPU buffers reused between frames, HiDPI, clipping and context-loss
+  handling. Marks it cannot draw are painted by a Canvas 2D layer in paint order, so the
+  output is always complete; without WebGL2, when creation fails or after a lost context
+  the chart switches to `'canvas'`.
+- Custom renderers: `renderer` (chart prop and `ChartProvider` option) also accepts a
+  `RendererModule` (`{ name, isSupported, create }`) whose renderer implements
+  `MarkRenderer` (`resize`, `render`, `clear`, `destroy`). Both types come from
+  `@startupjafari/charts-canvas` and are re-exported (as types) by `@startupjafari/charts`.
+  The built-in modules are `canvasRenderer` (`@startupjafari/charts-canvas`) and
+  `webglRenderer` (`@startupjafari/charts-webgl`, pass it to skip the lazy load). New type
+  `RendererInput`.
+- `renderer="auto"` also picks WebGL above `WEBGL_THRESHOLD` (50 000) points when the
+  GPU is hardware-accelerated (software rasterisers keep canvas); `ChartView` takes
+  `webglThreshold`.
+- The chart root shows the renderer in use and why: `data-jc-renderer`
+  (`svg`/`canvas`/`webgl`/custom name) and `data-jc-renderer-reason` (`requested`,
+  `auto`, `auto:no-gpu`, `fallback:unsupported|create-failed|context-lost`).
+- `CanvasRenderer.destroy()` (the `MarkRenderer` contract); `CanvasMarks` takes
+  `renderer` and `onFallback`.
+- Docs: WebGL in the renderer props, the speed test and the playground.
+
 ### Changed
 
 - Large line and area charts: only the visible x window is decimated, on a bucket grid that
@@ -54,6 +79,10 @@ migration note.
   points to a 1 M-point line takes ~10× less time.
 - New data above 250 000 values (positions × series) is drawn at once instead of morphing
   point by point; domains, ticks and series presence still animate.
+- Types: `ChartInstance.renderer` (from `useChart()`) is now
+  `'svg' | 'canvas' | 'webgl' | (string & {})` — the effective renderer after `'auto'`
+  and fallbacks. Code that switches exhaustively over `'svg' | 'canvas'` needs a default
+  branch.
 
 ### Fixed
 

@@ -1,12 +1,22 @@
+import type { RendererModule } from '@startupjafari/charts-canvas';
 import type { ChartMessages, EasingFunction, EasingName, Locale } from '@startupjafari/charts-core';
 import type { ThemeInput } from '@startupjafari/charts-themes';
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 
 /**
- * Renderer of the data marks: `'svg'` (default), `'canvas'` (loaded lazily), or `'auto'`
- * (canvas only above a per-chart point count where it was measured to be faster).
+ * Renderer of the data marks: `'svg'` (default), `'canvas'` (loaded lazily), `'webgl'`
+ * (WebGL2, loaded lazily; falls back to canvas without WebGL2), or `'auto'` (canvas only
+ * above a per-chart point count where it was measured to be faster, WebGL above
+ * `WEBGL_THRESHOLD` points on a hardware-accelerated GPU).
  */
-export type Renderer = 'svg' | 'canvas' | 'auto';
+export type Renderer = 'svg' | 'canvas' | 'webgl' | 'auto';
+
+/**
+ * Value of the `renderer` prop and `ChartProvider` option: a built-in `Renderer` or a
+ * custom renderer module (see `RendererModule`). Define a custom module once, outside
+ * components: a new object on every render recreates the renderer.
+ */
+export type RendererInput = Renderer | RendererModule;
 
 /** Animation settings (`animation` prop of charts and `ChartProvider`). */
 export interface AnimationOptions {
@@ -28,8 +38,8 @@ export interface ChartConfig {
   theme?: ThemeInput;
   /** Default animation: `false` disables it, an object tunes it. */
   animation?: boolean | AnimationOptions;
-  /** Default renderer (`'svg'` when unset). */
-  renderer?: Renderer;
+  /** Default renderer (`'svg'` when unset): a `Renderer` name or a custom `RendererModule`. */
+  renderer?: RendererInput;
   /** Overrides of built-in strings; merged with those of an outer provider. */
   messages?: Partial<ChartMessages>;
   /** Inject the stylesheet automatically (default true). Disable when importing `styles.css`. */

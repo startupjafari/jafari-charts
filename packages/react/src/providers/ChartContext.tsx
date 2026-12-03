@@ -171,8 +171,11 @@ export interface ChartInstance {
    * new chart types).
    */
   adapter: ChartAdapter;
-  /** Renderer in use for the data marks. */
-  renderer: 'svg' | 'canvas';
+  /**
+   * Renderer in use for the data marks: `'svg'`, `'canvas'`, `'webgl'` or the `name` of a
+   * custom renderer module (after `'auto'` and any fallback were resolved).
+   */
+  renderer: 'svg' | 'canvas' | 'webgl' | (string & {});
   /** True when the user prefers reduced motion or animation is disabled. */
   reducedMotion: boolean;
 }

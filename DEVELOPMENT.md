@@ -35,7 +35,8 @@ Tests and dev servers resolve workspace packages to their TypeScript sources
 ```
 packages/core     math core (scales, geometry, layout, data, chart models)
 packages/themes   tokens, CSS stylesheet, createTheme
-packages/canvas   Canvas 2D renderer
+packages/canvas   Canvas 2D renderer + the renderer contract (MarkRenderer, RendererModule)
+packages/webgl    WebGL2 renderer (lazy; Canvas 2D fallback layer)
 packages/react    React components (ChartView shell, primitives, charts)
 packages/export   SVG/PNG/WebP/CSV export
 packages/charts   @startupjafari/charts umbrella

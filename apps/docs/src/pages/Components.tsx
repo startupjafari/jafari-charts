@@ -631,8 +631,12 @@ const PROVIDER: PropDef[] = [
   },
   {
     name: 'renderer',
-    type: "'svg' | 'canvas' | 'auto'",
-    description: { en: 'Default renderer.', ru: 'Рендерер по умолчанию.', kk: 'Әдепкі рендерер.' },
+    type: "'svg' | 'canvas' | 'webgl' | 'auto' | RendererModule",
+    description: {
+      en: 'Default renderer, including a custom renderer module.',
+      ru: 'Рендерер по умолчанию, в том числе собственный модуль рендерера.',
+      kk: 'Әдепкі рендерер, соның ішінде өз рендерер модуліңіз.',
+    },
   },
   {
     name: 'messages',

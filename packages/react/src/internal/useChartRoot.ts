@@ -25,7 +25,11 @@ import {
 import { useElementWidth } from '../hooks/useElementWidth';
 import { useIsClientMount, useReducedMotion } from '../hooks/useReducedMotion';
 import type { InteractionState } from '../providers/ChartContext';
-import { useChartConfig, type AnimationOptions, type Renderer } from '../providers/ChartProvider';
+import {
+  useChartConfig,
+  type AnimationOptions,
+  type RendererInput,
+} from '../providers/ChartProvider';
 
 /** Props shared by every chart. All are optional. */
 export interface BaseChartProps {
@@ -46,8 +50,11 @@ export interface BaseChartProps {
   messages?: Partial<ChartMessages>;
   /** `false` disables all animation; an object tunes it. */
   animation?: boolean | AnimationOptions;
-  /** Renderer of the data marks (default `'svg'`). See `Renderer`. */
-  renderer?: Renderer;
+  /**
+   * Renderer of the data marks (default `'svg'`): `'svg'`, `'canvas'`, `'webgl'`, `'auto'`
+   * or a custom `RendererModule`. See `Renderer`.
+   */
+  renderer?: RendererInput;
   /** Class name added to the chart's root element. */
   className?: string;
   /** Inline style of the chart's root element. */
@@ -118,7 +125,7 @@ export interface ChartRoot {
   /** Scoped CSS for per-mode overrides of an `auto` theme (empty when not needed). */
   themeCss: string;
   /** Requested renderer (`'auto'` is decided by `ChartView` from the scene size). */
-  renderer: Renderer;
+  renderer: RendererInput;
   /** True when the user prefers reduced motion. */
   reducedMotion: boolean;
 }

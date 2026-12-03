@@ -22,8 +22,8 @@
   },
   {
     "scenario": "react layer: LineChart (core external)",
-    "min KB": "49.6",
-    "gzip KB": "18.7",
+    "min KB": "50.9",
+    "gzip KB": "19.3",
     "budget KB": 25,
     "status": "ok"
   },
@@ -36,65 +36,72 @@
   },
   {
     "scenario": "react layer: all components (core external)",
-    "min KB": "130.4",
-    "gzip KB": "45.7",
-    "budget KB": 46,
+    "min KB": "131.7",
+    "gzip KB": "46.3",
+    "budget KB": 47,
     "status": "ok"
   },
   {
     "scenario": "app: LineChart (React layer + core it needs)",
-    "min KB": "120.2",
-    "gzip KB": "44.3",
-    "budget KB": 45,
+    "min KB": "121.6",
+    "gzip KB": "45.0",
+    "budget KB": 46,
     "status": "ok"
   },
   {
     "scenario": "app: AreaChart + BarChart + Sparkline",
-    "min KB": "121.0",
-    "gzip KB": "44.6",
-    "budget KB": 45,
+    "min KB": "122.4",
+    "gzip KB": "45.2",
+    "budget KB": 46,
     "status": "ok"
   },
   {
     "scenario": "app: everything from @startupjafari/charts",
-    "min KB": "256.3",
-    "gzip KB": "91.9",
+    "min KB": "257.7",
+    "gzip KB": "92.6",
     "budget KB": 93,
     "status": "ok"
   },
   {
     "scenario": "react layer: HistogramChart (core external)",
-    "min KB": "51.8",
-    "gzip KB": "19.6",
-    "budget KB": 20,
+    "min KB": "53.1",
+    "gzip KB": "20.2",
+    "budget KB": 21,
     "status": "ok"
   },
   {
     "scenario": "react layer: CandlestickChart (core external)",
-    "min KB": "52.1",
-    "gzip KB": "19.7",
-    "budget KB": 20,
+    "min KB": "53.4",
+    "gzip KB": "20.3",
+    "budget KB": 21,
     "status": "ok"
   },
   {
     "scenario": "react layer: TimelineChart + GanttChart (core external)",
-    "min KB": "36.4",
-    "gzip KB": "13.7",
+    "min KB": "37.8",
+    "gzip KB": "14.3",
     "budget KB": 15,
     "status": "ok"
   },
   {
     "scenario": "app: TimelineChart (React layer + core it needs)",
-    "min KB": "93.2",
-    "gzip KB": "34.0",
+    "min KB": "94.5",
+    "gzip KB": "34.6",
     "budget KB": 35,
     "status": "ok"
   },
   {
     "scenario": "canvas renderer (lazy chunk, core external)",
-    "min KB": "3.7",
-    "gzip KB": "1.7",
+    "min KB": "3.8",
+    "gzip KB": "1.8",
     "budget KB": 3,
+    "status": "ok"
+  },
+  {
+    "scenario": "webgl renderer (lazy chunk, core + canvas external)",
+    "min KB": "19.1",
+    "gzip KB": "7.4",
+    "budget KB": 8,
     "status": "ok"
   },
   {

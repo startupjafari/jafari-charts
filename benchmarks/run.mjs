@@ -148,8 +148,10 @@ for (const chart of section('scaling') ? (onlyCharts ?? ['line', 'area', 'bar', 
   for (const points of sizes) {
     if (chart === 'bar' && points > 10_000) continue; // one band per datum; beyond this bars are sub-pixel
     if (chart === 'scatter' && points > 100_000) continue;
-    for (const renderer of ['svg', 'canvas']) {
+    // WebGL from 10 000 points: below that it is never chosen by renderer="auto".
+    for (const renderer of ['svg', 'canvas', 'webgl']) {
       if (renderer === 'canvas' && points < 1_000) continue;
+      if (renderer === 'webgl' && points < 10_000) continue;
       const mounts = [];
       let page;
       for (let rep = 0; rep < (points >= 1e6 ? 1 : 3); rep++) {

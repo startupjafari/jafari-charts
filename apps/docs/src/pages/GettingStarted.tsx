@@ -11,6 +11,7 @@ const PACKAGE_NAMES = [
   '@startupjafari/charts-core',
   '@startupjafari/charts-react',
   '@startupjafari/charts-canvas',
+  '@startupjafari/charts-webgl',
   '@startupjafari/charts-themes',
   '@startupjafari/charts-export',
 ] as const;
@@ -90,7 +91,9 @@ const TEXT: L<GettingStartedText> = {
       '@startupjafari/charts-react':
         'React adapter: the ChartView shell, primitives and chart components.',
       '@startupjafari/charts-canvas':
-        'Canvas 2D renderer, loaded lazily when a chart uses renderer="canvas".',
+        'Canvas 2D renderer, loaded lazily when a chart uses renderer="canvas"; also the renderer contract (RendererModule) for custom renderers.',
+      '@startupjafari/charts-webgl':
+        'WebGL2 renderer, loaded lazily when a chart uses renderer="webgl" (or "auto" picks it for a large scene on a hardware GPU).',
       '@startupjafari/charts-themes':
         'Design tokens, light/dark themes, the CSS-variables stylesheet and createTheme.',
       '@startupjafari/charts-export':
@@ -155,7 +158,9 @@ const TEXT: L<GettingStartedText> = {
       '@startupjafari/charts-react':
         'React-адаптер: оболочка ChartView, примитивы и компоненты диаграмм.',
       '@startupjafari/charts-canvas':
-        'Рендерер Canvas 2D; загружается лениво, когда диаграмма использует renderer="canvas".',
+        'Рендерер Canvas 2D; загружается лениво, когда диаграмма использует renderer="canvas". Здесь же контракт рендерера (RendererModule) для собственных рендереров.',
+      '@startupjafari/charts-webgl':
+        'Рендерер WebGL2; загружается лениво, когда диаграмма использует renderer="webgl" (или "auto" выбирает его для большой сцены на аппаратной видеокарте).',
       '@startupjafari/charts-themes':
         'Дизайн-токены, светлая и тёмная темы, таблица стилей с CSS-переменными и createTheme.',
       '@startupjafari/charts-export':
@@ -221,7 +226,9 @@ const TEXT: L<GettingStartedText> = {
       '@startupjafari/charts-react':
         'React адаптері: ChartView қабығы, примитивтер және диаграмма компоненттері.',
       '@startupjafari/charts-canvas':
-        'Canvas 2D рендерері; диаграмма renderer="canvas" пайдаланғанда кешіктіріліп жүктеледі.',
+        'Canvas 2D рендерері; диаграмма renderer="canvas" пайдаланғанда кешіктіріліп жүктеледі. Өз рендерерлеріңізге арналған рендерер келісімі (RendererModule) де осында.',
+      '@startupjafari/charts-webgl':
+        'WebGL2 рендерері; диаграмма renderer="webgl" пайдаланғанда (немесе аппараттық видеокартада үлкен сахна үшін "auto" оны таңдағанда) кешіктіріліп жүктеледі.',
       '@startupjafari/charts-themes':
         'Дизайн токендері, ашық және күңгірт тақырыптар, CSS айнымалылары бар стильдер кестесі және createTheme.',
       '@startupjafari/charts-export':

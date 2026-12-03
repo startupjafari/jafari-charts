@@ -19,7 +19,7 @@ import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 // Dependency order: a package is published after everything it depends on.
-const PACKAGES = ['core', 'themes', 'canvas', 'export', 'react', 'charts'];
+const PACKAGES = ['core', 'themes', 'canvas', 'webgl', 'export', 'react', 'charts'];
 
 const manifest = (dir) =>
   JSON.parse(readFileSync(join(root, 'packages', dir, 'package.json'), 'utf8'));

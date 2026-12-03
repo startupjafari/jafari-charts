@@ -719,6 +719,7 @@ export function Playground() {
                   items={[
                     { value: 'svg', label: 'SVG' },
                     { value: 'canvas', label: 'Canvas' },
+                    { value: 'webgl', label: 'WebGL' },
                     { value: 'auto', label: t.auto },
                   ]}
                   value={config.renderer}
