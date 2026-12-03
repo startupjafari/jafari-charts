@@ -8,6 +8,7 @@
  */
 export type StackOffset = 'zero' | 'diverging' | 'expand';
 
+/** Result of `stack`: the bounds of every series' layer. */
 export interface StackResult {
   /** Lower bound of each series per index. */
   y0: Float64Array[];
@@ -74,6 +75,7 @@ export function toShares(values: ArrayLike<number>): Float64Array {
   return out;
 }
 
+/** Sum of the finite values (gaps are skipped). */
 export function sum(values: ArrayLike<number>): number {
   let total = 0;
   for (let i = 0; i < values.length; i++) {

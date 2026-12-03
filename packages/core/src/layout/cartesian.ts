@@ -13,6 +13,7 @@ import {
   type ContinuousScale,
 } from './axis';
 
+/** @internal */
 export interface ValueDomainOptions {
   /**
    * Include zero in the domain. `'auto'` includes it when all values share a sign
@@ -34,6 +35,8 @@ export interface ValueDomainOptions {
 /**
  * Turns a data extent into a display domain. Handles empty data, all-equal
  * values, all-zero values and mixed signs without ever producing a zero span.
+ *
+ * @internal
  */
 export function resolveValueDomain(
   extent: Extent,
@@ -81,6 +84,7 @@ export function resolveValueDomain(
   return [lo, hi];
 }
 
+/** @internal */
 export type AxisSpec =
   | {
       kind: 'linear' | 'log';
@@ -121,8 +125,10 @@ export type AxisSpec =
       offset?: number;
     };
 
+/** Any scale a cartesian axis can use. */
 export type AnyScale = LinearScale | LogScale | TimeScale | BandScale;
 
+/** @internal */
 export interface FrameOptions {
   width: number;
   height: number;
@@ -145,15 +151,29 @@ export interface FrameOptions {
   labelWidths?: { left?: number; right?: number };
 }
 
+/**
+ * Layout of a cartesian chart (`useChart().frame`). `x` and `y` are the *drawn* horizontal
+ * and vertical axes: in horizontal bar charts `y` is the category (band) scale and `x` the
+ * value scale.
+ */
 export interface CartesianFrame {
+  /** Surface width, px. */
   width: number;
+  /** Surface height, px. */
   height: number;
+  /** Plot rectangle inside the axes, px. */
   plot: Rect;
+  /** Scale of the horizontal axis. */
   x: AnyScale;
+  /** Scale of the vertical (left) axis. */
   y: AnyScale;
+  /** Scale of the secondary (right) value axis, or null. */
   y2: LinearScale | LogScale | null;
+  /** Ticks of the horizontal axis. */
   xTicks: AxisTick[];
+  /** Ticks of the left axis. */
   yTicks: AxisTick[];
+  /** Ticks of the right axis (empty without one). */
   y2Ticks: AxisTick[];
   /** Widths the y and y2 tick labels need, px (0 for an axis without labels). */
   labelWidths: { left: number; right: number };
@@ -236,6 +256,8 @@ function ticksFor(
  * is computed in one deterministic pass. The only look-ahead is for category x labels that
  * may wrap: they are measured once at the one-line layout, and the axis keeps that many
  * lines (wrapping never adds lines the layout did not reserve).
+ *
+ * @internal
  */
 export function computeCartesianFrame(options: FrameOptions): CartesianFrame {
   const { width, height, fontSize = 11, locale = 'en', tickPadding = 8 } = options;
@@ -313,13 +335,21 @@ export function computeCartesianFrame(options: FrameOptions): CartesianFrame {
   };
 }
 
-/** Pixel position for a value on any scale (band scales use the band centre). */
+/**
+ * Pixel position for a value on any scale (band scales use the band centre).
+ *
+ * @internal
+ */
 export function scalePosition(scale: AnyScale, value: number): number {
   if (isBandScale(scale)) return scale.center(value);
   return scale.map(value);
 }
 
-/** Pixel of the zero baseline on a value scale, clamped to the plot. */
+/**
+ * Pixel of the zero baseline on a value scale, clamped to the plot.
+ *
+ * @internal
+ */
 export function baselinePosition(scale: LinearScale | LogScale): number {
   const [r0, r1] = scale.range;
   const lo = Math.min(r0, r1);

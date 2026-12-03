@@ -19,6 +19,10 @@ function charWidth(ch: string): number {
   return 0.56;
 }
 
+/**
+ * Estimated rendered width of `text`, px, from a per-character width table: deterministic
+ * (no DOM, identical on server and client) and erring on the wide side.
+ */
 export function estimateTextWidth(text: string, fontSize = 12): number {
   let em = 0;
   for (const ch of text) em += charWidth(ch);
@@ -42,7 +46,9 @@ export function truncateText(text: string, maxWidth: number, fontSize = 12): str
   return out.trimEnd() + ellipsis;
 }
 
+/** Result of `wrapText`. */
 export interface WrappedText {
+  /** The lines, in order. */
   lines: string[];
   /** Index of the first line shortened with an ellipsis; -1 when the text fits. */
   cut: number;

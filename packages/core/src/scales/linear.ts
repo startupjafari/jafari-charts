@@ -1,24 +1,33 @@
 import type { Extent } from '../types';
 import { linearTicks, niceDomain } from './ticks';
 
+/** Options of `createLinearScale`. */
 export interface LinearScaleOptions {
+  /** Data interval `[d0, d1]`. */
   domain: Extent;
+  /** Pixel interval `[r0, r1]` (may be reversed, e.g. for a y axis). */
   range: Extent;
-  /** Round the domain to tick-friendly bounds. */
+  /** Round the domain to tick-friendly bounds (a number: for that many ticks; `true`: 5). */
   nice?: boolean | number;
   /** Clamp mapped values to the range. */
   clamp?: boolean;
 }
 
+/** A linear mapping from data values to pixels. */
 export interface LinearScale {
   readonly kind: 'linear';
+  /** Domain after `nice` rounding. */
   readonly domain: Extent;
   readonly range: Extent;
+  /** Pixel position of a value (the range centre for an empty domain). */
   map(value: number): number;
+  /** Value at a pixel position. */
   invert(pixel: number): number;
+  /** Round tick values inside the domain (about `count`, default 5). */
   ticks(count?: number): number[];
 }
 
+/** Creates a linear scale. */
 export function createLinearScale(options: LinearScaleOptions): LinearScale {
   const { range, clamp = false } = options;
   const domain: Extent = options.nice

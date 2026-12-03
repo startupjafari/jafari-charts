@@ -7,10 +7,12 @@ import type { Mark, PolygonMark, RectMark, TextMark } from '../scene/marks';
 // Funnel: conversion through ordered stages
 // ---------------------------------------------------------------------------------------------
 
+/** `bars`: centred bars with soft connectors; `trapezoid`: a continuous funnel. */
 export type FunnelVariant = 'bars' | 'trapezoid';
 /** What stage percentages are relative to: the first stage or the previous one. */
 export type FunnelPercentBase = 'first' | 'previous';
 
+/** @internal */
 export interface FunnelSpec {
   width: number;
   height: number;
@@ -42,6 +44,7 @@ export interface FunnelSpec {
   formatPercent?: (ratio: number) => string;
 }
 
+/** @internal */
 export interface FunnelStage {
   index: number;
   key: string;
@@ -67,6 +70,7 @@ export interface FunnelStage {
   size: number;
 }
 
+/** @internal */
 export interface FunnelModel {
   orientation: 'vertical' | 'horizontal';
   variant: FunnelVariant;
@@ -87,7 +91,11 @@ export interface FunnelModel {
 const MAX_BAR = 64;
 const MINUS = '−';
 
-/** Percentages with one decimal below 10 % and whole numbers above ("62%", "4.8%"). */
+/**
+ * Percentages with one decimal below 10 % and whole numbers above ("62%", "4.8%").
+ *
+ * @internal
+ */
 export function funnelPercent(ratio: number, locale = 'en'): string {
   if (!Number.isFinite(ratio)) return '';
   return formatPercent(ratio, locale, Math.abs(ratio) < 0.1 ? 1 : 0);
@@ -98,6 +106,7 @@ interface Candidate {
   width: number;
 }
 
+/** @internal */
 export function buildFunnelModel(spec: FunnelSpec): FunnelModel {
   const { width: W, height: H } = spec;
   const n = Math.min(spec.values.length, spec.names.length);

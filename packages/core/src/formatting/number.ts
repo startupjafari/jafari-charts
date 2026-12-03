@@ -1,7 +1,9 @@
 import { precisionForStep } from '../scales/ticks';
 import { kazakhNumberFormat, resolveFormatLocale, type Formatter } from './locale-data';
 
+/** `Intl.NumberFormat` options plus the locale. */
 export interface NumberFormatOptions extends Intl.NumberFormatOptions {
+  /** BCP 47 locale (default `'en'`). */
   locale?: string;
 }
 
@@ -32,6 +34,10 @@ export function getNumberFormat(
 /** Placeholder printed for missing values. */
 export const MISSING_VALUE = '—';
 
+/**
+ * Formats a number with a cached `Intl.NumberFormat` (`-0` prints as 0); missing and
+ * non-finite values print as `MISSING_VALUE`.
+ */
 export function formatNumber(
   value: number | null | undefined,
   options: NumberFormatOptions = {},
@@ -59,6 +65,7 @@ export function formatPercent(
   return formatNumber(value, { locale, style: 'percent', maximumFractionDigits });
 }
 
+/** Formats an amount in `currency` (ISO 4217 code) with its narrow symbol (₸, $, €). */
 export function formatCurrency(
   value: number | null | undefined,
   currency: string,

@@ -1,9 +1,14 @@
 import { darkTheme, lightTheme, tokensToVars, type ThemeTokens } from './tokens';
 
+/**
+ * `light` or `dark` force a mode; `auto` follows the host app: a `.dark` /
+ * `[data-theme=dark]` ancestor, otherwise its CSS `color-scheme`.
+ */
 export type ThemeMode = 'light' | 'dark' | 'auto';
 
 /** A custom theme: a base mode plus token overrides (optionally per mode). */
 export interface Theme {
+  /** Base mode. */
   mode: ThemeMode;
   /** Overrides applied in every mode. */
   tokens?: Partial<ThemeTokens>;
@@ -13,11 +18,16 @@ export interface Theme {
   dark?: Partial<ThemeTokens>;
 }
 
+/** What the `theme` prop accepts: a mode, or a theme from `createTheme()`. */
 export type ThemeInput = ThemeMode | Theme;
 
+/** Options of `createTheme`: token overrides for every mode, plus per-mode overrides. */
 export interface CreateThemeOptions extends Partial<ThemeTokens> {
+  /** Base mode (default `'auto'`). */
   mode?: ThemeMode;
+  /** Overrides applied only in light mode. */
   light?: Partial<ThemeTokens>;
+  /** Overrides applied only in dark mode. */
   dark?: Partial<ThemeTokens>;
 }
 
@@ -38,6 +48,7 @@ export function createTheme(options: CreateThemeOptions = {}): Theme {
   return theme;
 }
 
+/** @internal */
 export function normalizeTheme(input: ThemeInput | undefined): Theme {
   if (!input) return { mode: 'auto' };
   return typeof input === 'string' ? { mode: input } : input;
@@ -53,7 +64,11 @@ export function resolveTokens(theme: ThemeInput | undefined, mode: 'light' | 'da
   return { ...base, ...t.tokens, ...(mode === 'dark' ? t.dark : t.light) };
 }
 
-/** Inline CSS variables for the parts of a theme that apply in every mode. */
+/**
+ * Inline CSS variables for the parts of a theme that apply in every mode.
+ *
+ * @internal
+ */
 export function themeInlineVars(theme: ThemeInput | undefined): Record<string, string> | undefined {
   const t = normalizeTheme(theme);
   const vars = {
@@ -67,6 +82,8 @@ export function themeInlineVars(theme: ThemeInput | undefined): Record<string, s
 /**
  * Scoped CSS for per-mode overrides of an `auto` theme, keyed by a unique
  * attribute value. Returns an empty string when not needed.
+ *
+ * @internal
  */
 export function themeScopedCss(theme: ThemeInput | undefined, scope: string): string {
   const t = normalizeTheme(theme);

@@ -1,14 +1,19 @@
+/** Options of `createOrdinalScale`. */
 export interface OrdinalScaleOptions<V> {
+  /** Known keys, in order. */
   domain: readonly string[];
+  /** Values assigned to the keys by position (cycled when shorter). */
   range: readonly V[];
   /** Returned for keys outside the domain. When omitted, unknown keys are appended. */
   unknown?: V;
 }
 
+/** A mapping from keys to values (colours, symbols…). */
 export interface OrdinalScale<V> {
   readonly kind: 'ordinal';
   readonly domain: readonly string[];
   readonly range: readonly V[];
+  /** Value of a key. */
   map(key: string): V;
 }
 

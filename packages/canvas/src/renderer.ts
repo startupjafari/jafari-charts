@@ -14,11 +14,13 @@ import {
 type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Canvas = HTMLCanvasElement | OffscreenCanvas;
 
+/** Turns a CSS colour canvas cannot parse (`var(--token)`, `light-dark()`) into one it can. */
 export type ColorResolver = (color: string) => string;
 
 /** Maximum closed subpaths per fill() call. */
 const MAX_BATCH = 64;
 
+/** Options of the `CanvasRenderer` constructor. */
 export interface CanvasRendererOptions {
   /** Upper bound for the device pixel ratio (default 2: sharper than 2× is invisible, 4× the memory). */
   maxPixelRatio?: number;
@@ -26,6 +28,7 @@ export interface CanvasRendererOptions {
   maxPixels?: number;
 }
 
+/** Options of `CanvasRenderer.render`. */
 export interface RenderOptions {
   /** Clip drawing to this rectangle (CSS pixels). */
   clip?: Rect;

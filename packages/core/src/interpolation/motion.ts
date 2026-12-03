@@ -1,7 +1,11 @@
 import type { Extent } from '../types';
 import type { EasingFunction } from './easing';
 
-/** How a change of target animates. */
+/**
+ * How a change of target animates.
+ *
+ * @internal
+ */
 export interface MotionTiming {
   /** ms */
   duration: number;
@@ -29,6 +33,8 @@ interface Segment {
  *
  * Time is passed in, never read: segments start at the next `stamp(now)` (an animation
  * frame), so a target set during a render with an old clock still animates in full.
+ *
+ * @internal
  */
 export interface Motion {
   /** The value the motion settles on. */
@@ -46,6 +52,7 @@ export interface Motion {
 /** Segments kept per motion; a target moved every frame for longer than this drops the oldest. */
 const MAX_SEGMENTS = 64;
 
+/** @internal */
 export function createMotion(initial: number): Motion {
   let target = initial;
   let segments: Segment[] = [];
@@ -92,6 +99,8 @@ export function createMotion(initial: number): Motion {
 /**
  * Two motions for the ends of a domain. Log domains move in log10 space, so a decade takes
  * the same time at every magnitude; switching between linear and log jumps.
+ *
+ * @internal
  */
 export interface DomainMotion {
   readonly target: Extent;
@@ -101,6 +110,7 @@ export interface DomainMotion {
   stamp(now: number): void;
 }
 
+/** @internal */
 export function createDomainMotion(initial: Extent, initialLog = false): DomainMotion {
   let log = initialLog;
   let target: Extent = [initial[0], initial[1]];

@@ -1,7 +1,9 @@
 import { toCanvasAngle } from '../geometry/shapes';
 
+/** @internal */
 export const TAU = Math.PI * 2;
 
+/** @internal */
 export interface PolarFrame {
   cx: number;
   cy: number;
@@ -12,6 +14,8 @@ export interface PolarFrame {
  * Largest circle (or partial ring spanning `[startAngle, endAngle]`) that fits the
  * box. Partial arcs (gauges) are measured by their real bounding box, so a
  * semicircle uses the full width instead of wasting half the height.
+ *
+ * @internal
  */
 export function computePolarFrame(
   width: number,
@@ -38,7 +42,11 @@ export function computePolarFrame(
   return { cx, cy, radius: r };
 }
 
-/** Bounding box of a unit-radius annular sector (chart angles). */
+/**
+ * Bounding box of a unit-radius annular sector (chart angles).
+ *
+ * @internal
+ */
 export function arcBounds(
   startAngle: number,
   endAngle: number,
@@ -72,6 +80,7 @@ export function arcBounds(
   return { x0, y0, x1, y1 };
 }
 
+/** @internal */
 export interface PieSlice {
   /** Index of the value in the input. */
   index: number;
@@ -82,6 +91,7 @@ export interface PieSlice {
   endAngle: number;
 }
 
+/** @internal */
 export interface PieOptions {
   startAngle?: number;
   endAngle?: number;
@@ -92,6 +102,8 @@ export interface PieOptions {
 /**
  * Allocates angles proportionally to values. Negative, zero and invalid values
  * get no slice. Returns an empty array when nothing is positive.
+ *
+ * @internal
  */
 export function pieLayout(values: ArrayLike<number>, options: PieOptions = {}): PieSlice[] {
   const { startAngle = 0, endAngle = TAU, sort = false } = options;
@@ -117,13 +129,21 @@ export function pieLayout(values: ArrayLike<number>, options: PieOptions = {}): 
   });
 }
 
-/** Chart angle (0 at 12 o'clock, clockwise, in [0, 2π)) of a point relative to a centre. */
+/**
+ * Chart angle (0 at 12 o'clock, clockwise, in [0, 2π)) of a point relative to a centre.
+ *
+ * @internal
+ */
 export function pointAngle(x: number, y: number, cx: number, cy: number): number {
   const a = Math.atan2(y - cy, x - cx) + Math.PI / 2;
   return a < 0 ? a + TAU : a;
 }
 
-/** Index (into `slices`) of the slice under the point, or -1. */
+/**
+ * Index (into `slices`) of the slice under the point, or -1.
+ *
+ * @internal
+ */
 export function hitTestSlices(
   slices: readonly Pick<PieSlice, 'startAngle' | 'endAngle'>[],
   x: number,

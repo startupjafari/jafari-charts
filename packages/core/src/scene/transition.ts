@@ -1,7 +1,11 @@
 import { interpolateArray, lerp } from '../interpolation/tween';
 import type { Mark } from './marks';
 
-/** A mark in its enter state (where it grows from / shrinks back to). */
+/**
+ * A mark in its enter state (where it grows from / shrinks back to).
+ *
+ * @internal
+ */
 export function enterState(mark: Mark): Mark {
   const e = mark.enter;
   if (!e) return { ...mark, opacity: 0 } as Mark;
@@ -22,7 +26,11 @@ function arr(a: Float64Array, b: Float64Array, t: number): Float64Array {
   return t >= 1 ? b : interpolateArray(a, b, t);
 }
 
-/** Interpolates two marks of the same type. Colours and discrete props snap to `b`. */
+/**
+ * Interpolates two marks of the same type. Colours and discrete props snap to `b`.
+ *
+ * @internal
+ */
 export function interpolateMark(a: Mark, b: Mark, t: number): Mark {
   if (t >= 1 || a.type !== b.type) return b;
   const opacity = num(a.opacity, b.opacity, t);
@@ -95,6 +103,7 @@ export function interpolateMark(a: Mark, b: Mark, t: number): Mark {
   }
 }
 
+/** @internal */
 export interface MarkTransition {
   /** Marks at eased progress `t` (0–1). Exiting marks are included until `t = 1`. */
   at(t: number): Mark[];
@@ -105,6 +114,8 @@ export interface MarkTransition {
 /**
  * Plans a transition between two mark lists matched by key: updated marks morph,
  * new marks grow from their enter state, removed marks shrink back to it.
+ *
+ * @internal
  */
 export function transitionMarks(from: readonly Mark[], to: readonly Mark[]): MarkTransition {
   const previous = new Map<string, Mark>();
@@ -142,7 +153,11 @@ export function transitionMarks(from: readonly Mark[], to: readonly Mark[]): Mar
   };
 }
 
-/** Total number of points across marks — used to skip heavy transitions. */
+/**
+ * Total number of points across marks — used to skip heavy transitions.
+ *
+ * @internal
+ */
 export function markComplexity(marks: readonly Mark[]): number {
   let n = 0;
   for (const m of marks) {

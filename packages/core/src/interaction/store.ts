@@ -1,3 +1,4 @@
+/** Called after every state change. */
 export type Listener = () => void;
 
 /**
@@ -6,11 +7,18 @@ export type Listener = () => void;
  * pointer movement only re-renders the components that subscribe to it.
  */
 export interface Store<S> {
+  /** The current state. */
   getState(): S;
+  /**
+   * Merges a patch (or the patch a function returns) into the state; listeners are notified
+   * only when a value changed (`Object.is`).
+   */
   setState(patch: Partial<S> | ((state: S) => Partial<S>)): void;
+  /** Adds a listener; returns the function that removes it. */
   subscribe(listener: Listener): () => void;
 }
 
+/** Creates a store with an initial state. */
 export function createStore<S extends object>(initial: S): Store<S> {
   let state = initial;
   const listeners = new Set<Listener>();

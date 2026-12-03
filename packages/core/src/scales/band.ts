@@ -1,11 +1,13 @@
 import type { Extent } from '../types';
 
+/** Options of `createBandScale`. */
 export interface BandScaleOptions {
   /**
    * Category labels in display order. Duplicates are allowed: bands are addressed
    * by index, so two categories with the same label still get separate bands.
    */
   domain: readonly string[];
+  /** Pixel interval. */
   range: Extent;
   /** Fraction of the step left empty between bands (0–1). */
   paddingInner?: number;
@@ -17,6 +19,7 @@ export interface BandScaleOptions {
   offset?: number;
 }
 
+/** Categories as equal bands (or points) along a pixel range. */
 export interface BandScale {
   readonly kind: 'band' | 'point';
   readonly domain: readonly string[];
@@ -45,6 +48,7 @@ export function isBandScale(scale: { kind: string }): scale is BandScale {
   return scale.kind === 'band' || scale.kind === 'point';
 }
 
+/** Creates a band scale (bars). Default inner padding 0.2, outer half of that. */
 export function createBandScale(options: BandScaleOptions): BandScale {
   const { domain, range } = options;
   const paddingInner = clamp01(options.paddingInner ?? 0.2);
@@ -53,12 +57,17 @@ export function createBandScale(options: BandScaleOptions): BandScale {
   return build('band', domain, range, paddingInner, paddingOuter, align, options.offset ?? 0);
 }
 
+/** Options of `createPointScale`. */
 export interface PointScaleOptions {
+  /** Category labels in display order. */
   domain: readonly string[];
+  /** Pixel interval. */
   range: Extent;
   /** Space before the first and after the last point, in steps. */
   padding?: number;
+  /** Where leftover space goes: 0 = start, 0.5 = centre, 1 = end. */
   align?: number;
+  /** Index of the first point in a longer category list (a zoomed window). Default 0. */
   offset?: number;
 }
 

@@ -65,7 +65,11 @@ function paintKey(paint: Paint | undefined): string {
   return JSON.stringify(paint);
 }
 
-/** Identity of the visual style; marks with equal keys can share one path element. */
+/**
+ * Identity of the visual style; marks with equal keys can share one path element.
+ *
+ * @internal
+ */
 export function styleKey(style: MarkStyle): string {
   return [
     paintKey(style.fill),
@@ -78,6 +82,7 @@ export function styleKey(style: MarkStyle): string {
   ].join('|');
 }
 
+/** @internal */
 export interface MarkBatch {
   /** Key of the first mark in the batch (stable while the data identity is stable). */
   key: string;
@@ -93,6 +98,8 @@ export interface MarkBatch {
  * Merges consecutive marks with identical style into single paths. Fifty bars of
  * one series become one `<path>` element; hit testing is done mathematically,
  * so no per-mark DOM node is needed.
+ *
+ * @internal
  */
 export function batchMarks(marks: readonly Mark[], precision = 2): MarkBatch[] {
   const batches: MarkBatch[] = [];
@@ -138,6 +145,7 @@ export function batchMarks(marks: readonly Mark[], precision = 2): MarkBatch[] {
   return batches;
 }
 
+/** @internal */
 export function pickStyle(mark: MarkStyle): MarkStyle {
   const { fill, fillOpacity, stroke, strokeWidth, strokeOpacity, dash, opacity } = mark;
   const style: MarkStyle = {};

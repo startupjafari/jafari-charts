@@ -127,4 +127,5 @@ export function createStylesheet(
   return `${themeRules(light, dark)}\n${COMPONENT_CSS.trim()}`;
 }
 
+/** The default stylesheet (`createStylesheet()` with the built-in light and dark tokens). */
 export const stylesheet = createStylesheet();

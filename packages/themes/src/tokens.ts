@@ -87,6 +87,10 @@ const shared = {
   easing: 'cubic-bezier(0.2, 0, 0, 1)',
 };
 
+/**
+ * Token values of the light mode. These are tokens, not a `Theme`: to customise a chart,
+ * pass overrides to `createTheme()`.
+ */
 export const lightTheme: ThemeTokens = {
   ...shared,
   background: '#ffffff',
@@ -110,6 +114,7 @@ export const lightTheme: ThemeTokens = {
   tooltipShadow: '0 1px 2px rgba(15, 23, 42, 0.06), 0 6px 16px rgba(15, 23, 42, 0.08)',
 };
 
+/** Token values of the dark mode (see `lightTheme`). */
 export const darkTheme: ThemeTokens = {
   ...shared,
   background: '#0f1115',

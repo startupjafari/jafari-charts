@@ -1,16 +1,19 @@
 /** A pair of numbers `[min, max]` (or `[start, end]` for ranges). */
 export type Extent = readonly [number, number];
 
+/** A position in pixels. */
 export interface Point {
   x: number;
   y: number;
 }
 
+/** A size in pixels. */
 export interface Size {
   width: number;
   height: number;
 }
 
+/** A rectangle in pixels: top-left corner and size. */
 export interface Rect {
   x: number;
   y: number;
@@ -18,6 +21,7 @@ export interface Rect {
   height: number;
 }
 
+/** Space around a plot, px. */
 export interface Margins {
   top: number;
   right: number;
@@ -43,6 +47,8 @@ export type NumericKey<T> = KeysMatching<T, number>;
 /** Keys of `T` usable as the x / category dimension. */
 export type DimensionKey<T> = KeysMatching<T, AxisValue>;
 
+/** Direction of bars and similar marks. */
 export type Orientation = 'vertical' | 'horizontal';
 
+/** A locale tag: the built-in `en`, `ru`, `kk`, or any BCP 47 tag. */
 export type Locale = 'en' | 'ru' | 'kk' | (string & {});

@@ -1,12 +1,18 @@
 import type { Rect } from '../types';
 
+/** A node of the input of `hierarchy`. */
 export interface HierarchyInput {
+  /** Name of the node. */
   name: string;
+  /** Value of a leaf (parents sum their children). */
   value?: number;
+  /** Child nodes. */
   children?: readonly HierarchyInput[];
 }
 
+/** A node of a laid-out hierarchy. */
 export interface TreemapNode<N extends HierarchyInput = HierarchyInput> {
+  /** The input node. */
   data: N;
   /** Sum of descendant leaf values (or own value for leaves). */
   value: number;
@@ -23,6 +29,7 @@ export interface TreemapNode<N extends HierarchyInput = HierarchyInput> {
   y1: number;
 }
 
+/** Options of `treemap`. */
 export interface TreemapOptions {
   /** Gap between sibling tiles, px. */
   paddingInner?: number;

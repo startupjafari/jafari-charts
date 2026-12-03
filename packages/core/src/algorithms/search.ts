@@ -67,6 +67,7 @@ export function extentOf(columns: readonly ArrayLike<number>[]): [number, number
   return min <= max ? [min, max] : [Number.NaN, Number.NaN];
 }
 
+/** Limits `value` to `[min, max]`. */
 export function clamp(value: number, min: number, max: number): number {
   return value < min ? min : value > max ? max : value;
 }

@@ -8,6 +8,8 @@ import { bisectLeft } from '../algorithms/search';
  * neighbour's value. Gaps (NaN) stay gaps and simply appear at their new value.
  *
  * `fromX` and `toX` must be sorted ascending (continuous x after `sortIndices`).
+ *
+ * @internal
  */
 export function carryValues(
   fromX: ArrayLike<number>,
@@ -72,6 +74,8 @@ function sameValues(a: ArrayLike<number>, b: ArrayLike<number>): boolean {
  * Carries a series onto a new list of categories by label: a category that existed keeps
  * its value, a new one starts at `enter` (0 grows a bar from the baseline; NaN appears at
  * its value). Repeated labels match in order.
+ *
+ * @internal
  */
 export function carryCategories(
   fromLabels: readonly string[],

@@ -244,6 +244,7 @@ const kk: ChartMessages = {
   },
 };
 
+/** Built-in strings by locale. Override them with `messages` on a chart or `ChartProvider`. */
 export const MESSAGES: Readonly<Record<'en' | 'ru' | 'kk', ChartMessages>> = { en, ru, kk };
 
 /** Resolves messages for a BCP 47 locale ("ru-RU" → ru), falling back to English. */

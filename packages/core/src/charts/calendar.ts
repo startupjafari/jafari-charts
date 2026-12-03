@@ -17,36 +17,60 @@ import {
 
 const DAY = 864e5;
 
-/** Day number of a timestamp on the local calendar (days since 1970-01-01, local date). */
+/**
+ * Day number of a timestamp on the local calendar (days since 1970-01-01, local date).
+ *
+ * @internal
+ */
 export function toCalendarDay(time: number): number {
   if (!Number.isFinite(time)) return Number.NaN;
   const d = new Date(time);
   return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY);
 }
 
-/** Local midnight (epoch ms) of a day number. */
+/**
+ * Local midnight (epoch ms) of a day number.
+ *
+ * @internal
+ */
 export function fromCalendarDay(day: number): number {
   const d = new Date(day * DAY);
   return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()).getTime();
 }
 
-/** Weekday of a day number: 0 = Sunday … 6 = Saturday. */
+/**
+ * Weekday of a day number: 0 = Sunday … 6 = Saturday.
+ *
+ * @internal
+ */
 export function calendarWeekday(day: number): number {
   return (((day + 4) % 7) + 7) % 7; // 1970-01-01 was a Thursday
 }
 
-/** `{ year, month (0–11), date }` of a day number. */
+/**
+ * `{ year, month (0–11), date }` of a day number.
+ *
+ * @internal
+ */
 export function calendarDate(day: number): { year: number; month: number; date: number } {
   const d = new Date(day * DAY);
   return { year: d.getUTCFullYear(), month: d.getUTCMonth(), date: d.getUTCDate() };
 }
 
-/** Day number of a calendar date (month may overflow, as with `Date`). */
+/**
+ * Day number of a calendar date (month may overflow, as with `Date`).
+ *
+ * @internal
+ */
 export function calendarDay(year: number, month: number, date: number): number {
   return Math.round(Date.UTC(year, month, date) / DAY);
 }
 
-/** ISO `YYYY-MM-DD` of a day number. */
+/**
+ * ISO `YYYY-MM-DD` of a day number.
+ *
+ * @internal
+ */
 export function calendarIso(day: number): string {
   return new Date(day * DAY).toISOString().slice(0, 10);
 }
@@ -59,6 +83,8 @@ interface WeekInfoLocale {
 /**
  * First day of the week for a locale: 0 = Sunday (en, en-US…), 1 = Monday (ru, kk,
  * en-GB…). Uses `Intl.Locale` week info where available, else a small table.
+ *
+ * @internal
  */
 export function localeWeekStart(locale = 'en'): number {
   try {
@@ -74,6 +100,7 @@ export function localeWeekStart(locale = 'en'): number {
   return ['en', 'he', 'ja', 'ko', 'pt', 'zh', 'hi'].includes(lang) ? 0 : 1;
 }
 
+/** @internal */
 export interface CalendarDays {
   /** Day number of the first and last day of the range (inclusive). */
   first: number;
@@ -88,6 +115,8 @@ export interface CalendarDays {
  * Aggregates raw (time, value) pairs into one value per calendar day, summing
  * duplicates. The range is `[from, to]` when given, else the data extent. Data
  * outside the range is ignored.
+ *
+ * @internal
  */
 export function aggregateCalendarDays(
   times: ArrayLike<number>,
@@ -135,6 +164,7 @@ export function aggregateCalendarDays(
 // Calendar heatmap model
 // ---------------------------------------------------------------------------------------------
 
+/** @internal */
 export interface CalendarSpec {
   width: number;
   /** Fixed height; omit for the natural height of the computed cell size. */
@@ -166,6 +196,7 @@ export interface CalendarSpec {
   fontSize?: number;
 }
 
+/** @internal */
 export interface CalendarBlock {
   /** Year of the block (years layout) or of the first visible day. */
   year: number;
@@ -176,6 +207,7 @@ export interface CalendarBlock {
   last: number;
 }
 
+/** @internal */
 export interface CalendarModel {
   width: number;
   height: number;
@@ -222,6 +254,7 @@ interface Segment {
 
 const BLOCK_GAP = 14;
 
+/** @internal */
 export function buildCalendarModel(spec: CalendarSpec): CalendarModel {
   const { days } = spec;
   const locale = spec.locale ?? 'en';
