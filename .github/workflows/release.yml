@@ -51,6 +51,9 @@ jobs:
       - name: Tag matches every package version
         if: github.event_name == 'push'
         run: node scripts/release.mjs check-tag "$GITHUB_REF_NAME"
+      # Also in dry runs, so a missing or undated CHANGELOG section shows up before the tag.
+      - name: Release notes from CHANGELOG.md
+        run: node scripts/release.mjs notes "v$(node scripts/release.mjs version)" > "$RUNNER_TEMP/release-notes.md"
 
       - name: Verify (format, lint, types, tests, build, size budgets, pack)
         run: pnpm release:check
@@ -72,9 +75,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="$GITHUB_REF_NAME"
+          flags=()
+          if [[ "$tag" == *-* ]]; then flags+=(--prerelease); fi
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "release $tag exists"
           else
-            node scripts/release.mjs notes "$tag" > release-notes.md
-            gh release create "$tag" --verify-tag --title "$tag" --notes-file release-notes.md
+            gh release create "$tag" --verify-tag --title "$tag" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" "${flags[@]}"
           fi

@@ -61,10 +61,15 @@ scripts           build helpers (vite-lib, size, pack-check, screenshots)
 The six packages in `packages/*` share one version. Apps and benchmarks are private.
 
 1. Bump `version` in every `packages/*/package.json` (and the root/apps for
-   consistency); move the `[Unreleased]` notes in `CHANGELOG.md` under the new
-   version with the date and update the compare links at the bottom.
+   consistency); move the `[Unreleased]` notes in `CHANGELOG.md` under
+   `## [x.y.z] - YYYY-MM-DD`, add the `[x.y.z]: …/compare/vPREV...vx.y.z` link and point
+   `[Unreleased]` at `compare/vx.y.z...HEAD` (`node scripts/release.mjs notes vx.y.z`
+   prints the release body; the workflow refuses to publish without the dated section
+   and its link). Check the version in the README status line.
 2. Verify from a clean tree: `pnpm release:check` (clean, format, lint, types,
-   tests, build, size budgets, `pack:check` with the consumer smoke test).
+   tests, build, size budgets, `pack:check`: tarball contents, then a consumer project
+   that installs the tarballs and server-renders from them and type-checks every subpath
+   with `moduleResolution` node16 and bundler, once with React 19 and once with 18).
 3. Commit `chore(release): x.y.z`, push it and wait for CI. Then tag and push the tag:
 
    ```bash
@@ -72,11 +77,12 @@ The six packages in `packages/*` share one version. Apps and benchmarks are priv
    ```
 
    The **Release** workflow (`.github/workflows/release.yml`) checks that the tag matches
-   every package version, runs `pnpm release:check`, packs with pnpm (rewriting
-   `workspace:*` and applying `publishConfig.exports`, which drops the
-   `@startupjafari/source` condition), publishes the tarballs with npm in dependency order
-   with provenance (versions already on npm are skipped, so a failed run can be re-run)
-   and creates the GitHub release from the `CHANGELOG.md` section. Running the workflow by
+   every package version and has its `CHANGELOG.md` section, runs `pnpm release:check`,
+   packs with pnpm (rewriting `workspace:*` and applying `publishConfig.exports`, which
+   drops the `@startupjafari/source` condition), publishes the tarballs with npm in
+   dependency order with provenance (versions already on npm are skipped, so a failed run
+   can be re-run; a prerelease such as `1.1.0-beta.1` goes to the `next` dist-tag) and
+   creates the GitHub release from the `CHANGELOG.md` section and its compare link. Running the workflow by
    hand, or a pull request touching it, does everything except publishing.
 
    npm credentials: configure npm trusted publishing for each of the six packages
