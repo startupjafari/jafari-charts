@@ -30,26 +30,33 @@ import { treemapTexts, type TreemapTexts } from './texts';
 
 export type { TreemapDatum } from './hierarchy';
 
+/** Payload of hover and click callbacks of a treemap. */
 export interface TreemapItemEvent<D> {
   /** The source row (flat data with `labelKey`) or hierarchy node; null for derived groups. */
   datum: D | null;
   /** Stable key of the tile (names joined by `/`). */
   key: string;
+  /** Name of the tile. */
   name: string;
   /** Names from the top-level category down to this tile. */
   path: string[];
+  /** Value of the tile (the sum of its leaves for a parent). */
   value: number;
   /** Share of the visible total (0–1). */
   share: number;
   /** 1 = top-level category. */
   depth: number;
+  /** True for a tile without children. */
   leaf: boolean;
 }
 
+/** Props shared by both data shapes of `TreemapChart`. */
 interface TreemapCommonProps<D> extends BaseChartProps {
   /** Colours of the top-level categories, by position (default: the theme palette). */
   colors?: readonly string[];
+  /** Formats values in labels, tooltips and the data table. */
   valueFormatter?: (value: number) => string;
+  /** Tooltip of the active tile: `false` hides it. */
   tooltip?: boolean | TooltipOptions;
   /** Top-level categories; clicking one hides its branch. Default: shown for 2–12 categories. */
   legend?: boolean | LegendOptions;
@@ -59,6 +66,7 @@ interface TreemapCommonProps<D> extends BaseChartProps {
   headers?: boolean;
   /** Gap between tiles, px (default 2). */
   gap?: number;
+  /** Corner radius of the tiles, px (default 3). */
   cornerRadius?: number;
   /** Slightly lighter tiles at deeper levels. */
   depthShading?: boolean;
@@ -72,13 +80,19 @@ interface TreemapCommonProps<D> extends BaseChartProps {
    * (`[]` = the whole tree). Siblings with equal names are addressed as `name#1`, `name#2`…
    */
   drilldownPath?: readonly string[];
+  /** Called with the new path (as in `drilldownPath`) when the user drills in or out. */
   onDrilldownPathChange?: (path: string[]) => void;
   /** Overrides for treemap-specific strings. */
   texts?: Partial<TreemapTexts>;
+  /** Controlled hidden top-level categories (names); the legend toggles them. */
   hiddenSeries?: readonly string[];
+  /** Initially hidden categories when `hiddenSeries` is not controlled. */
   defaultHiddenSeries?: readonly string[];
+  /** Called when the legend shows or hides a category. */
   onHiddenSeriesChange?: (hidden: string[]) => void;
+  /** Called when the active tile changes; `null` when the pointer leaves. */
   onHover?: (event: TreemapItemEvent<D> | null) => void;
+  /** Called on a click, tap or Enter on a tile (also when it drills in). */
   onClick?: (event: TreemapItemEvent<D>) => void;
   /** Called with the zoomed path (names) after a drill-down navigation. */
   onDrilldown?: (path: string[]) => void;
@@ -86,15 +100,21 @@ interface TreemapCommonProps<D> extends BaseChartProps {
 
 /** Hierarchical data: a root node, or a list of top-level nodes. */
 export interface TreemapHierarchyProps extends TreemapCommonProps<TreemapDatum> {
+  /** A root node, or the top-level nodes. */
   data: TreemapDatum | readonly TreemapDatum[];
+  /** Flat rows only (`TreemapRowsProps`). */
   groupKey?: undefined;
+  /** Flat rows only (`TreemapRowsProps`). */
   subgroupKey?: undefined;
+  /** Flat rows only (`TreemapRowsProps`). */
   labelKey?: undefined;
+  /** Flat rows only (`TreemapRowsProps`). */
   valueKey?: undefined;
 }
 
 /** Flat rows grouped into categories (and optional subcategories). */
 export interface TreemapRowsProps<T extends object> extends TreemapCommonProps<T> {
+  /** One row per leaf (or per value to sum). */
   data: readonly T[];
   /** Top-level category of each row. */
   groupKey: KeysMatching<T, string | number>;
@@ -102,9 +122,11 @@ export interface TreemapRowsProps<T extends object> extends TreemapCommonProps<T
   subgroupKey?: KeysMatching<T, string | number>;
   /** Name of each row's tile; without it rows of a (sub)group are summed into one tile. */
   labelKey?: KeysMatching<T, string | number>;
+  /** Field holding each row's value. */
   valueKey: NumericKey<T>;
 }
 
+/** Props of `TreemapChart`: hierarchical data or flat rows. */
 export type TreemapChartProps<T extends object = TreemapDatum> =
   TreemapHierarchyProps | TreemapRowsProps<T>;
 

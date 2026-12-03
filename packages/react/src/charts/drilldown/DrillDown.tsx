@@ -71,6 +71,7 @@ export interface DrillDownLevel<T> {
   goTo: (depth: number) => void;
 }
 
+/** Props of `DrillDown`. */
 export interface DrillDownProps<T extends object> {
   /** Top-level items. Nested items sit in `childrenKey` or come from `loadChildren`. */
   data: readonly T[];
@@ -93,6 +94,7 @@ export interface DrillDownProps<T extends object> {
   path?: readonly string[];
   /** Initial path when uncontrolled. */
   defaultPath?: readonly string[];
+  /** Called with the new path (ids from the top down) when the user drills in or out. */
   onPathChange?: (path: string[]) => void;
   /** Called when an item without children is clicked. */
   onLeafClick?: (item: T, path: readonly T[]) => void;
@@ -100,9 +102,13 @@ export interface DrillDownProps<T extends object> {
   rootLabel?: string;
   /** Show the back button and breadcrumbs above the level. Default true. */
   breadcrumbs?: boolean;
+  /** Overrides for the drill-down strings (back button, breadcrumbs, announcements). */
   texts?: Partial<DrillDownTexts>;
+  /** Locale of the built-in strings (default: `ChartProvider`, then `'en'`). */
   locale?: string;
+  /** Overrides of built-in strings (as on charts). */
   messages?: Partial<ChartMessages>;
+  /** Theme of the breadcrumbs and transitions (as on charts). */
   theme?: ThemeInput;
   /**
    * How levels change. `"morph"` (default): the clicked shape is cut into pieces that flow
@@ -117,7 +123,9 @@ export interface DrillDownProps<T extends object> {
    * the morph, 320 ms for the zoom).
    */
   animation?: boolean | AnimationOptions;
+  /** Class name added to the root element. */
   className?: string;
+  /** Inline style of the root element. */
   style?: CSSProperties;
 }
 

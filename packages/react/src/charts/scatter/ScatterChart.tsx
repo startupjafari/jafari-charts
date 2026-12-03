@@ -52,20 +52,25 @@ export interface ScatterChartAxisOptions extends YAxisOptions {
 export interface ScatterSeriesConfig<T> {
   /** Field holding this group's y values. */
   key: NumericKey<T>;
+  /** Name of the group in the legend and tooltips (default: `key`). */
   label?: string;
   /** Any CSS colour. Defaults to the theme's series colour for this slot. */
   color?: string;
+  /** Marker shape of the group (default circle; varied per group with `differentiate`). */
   symbol?: SymbolShape;
 }
 
 /** Payload of hover and click callbacks. */
 export interface ScatterPointEvent<T> {
+  /** The data row of the point. */
   datum: T;
   /** Index into `data`. */
   index: number;
   /** Group id: the `groupKey` value, the series key, or the y key. */
   series: string;
+  /** x value of the point. */
   x: number;
+  /** y value of the point. */
   y: number;
   /** Size value (bubble charts), null without `sizeKey` or when missing. */
   size: number | null;
@@ -73,13 +78,17 @@ export interface ScatterPointEvent<T> {
 
 /** Payload of `onBrush`: the selected rectangle in data values and the points inside it. */
 export interface ScatterBrushEvent {
+  /** Selected x range `[min, max]`. */
   x: [number, number];
+  /** Selected y range `[min, max]`. */
   y: [number, number];
   /** Indices into `data` of the visible points inside the rectangle, ascending. */
   indices: number[];
 }
 
+/** Props of `ScatterChart` (and bubble charts with `sizeKey`). */
 export interface ScatterChartProps<T extends object> extends BaseChartProps {
+  /** One row per point. */
   data: readonly T[];
   /** Numeric field for the horizontal axis. */
   xKey: NumericKey<T>;
@@ -101,36 +110,53 @@ export interface ScatterChartProps<T extends object> extends BaseChartProps {
   colors?: readonly string[];
   /** Name of the single group. */
   label?: string;
-  /** Names of the x, y and size fields in tooltips and the data table. */
+  /** Name of the x field in tooltips and the data table (default: the axis title or `xKey`). */
   xLabel?: string;
+  /** Name of the y field in tooltips and the data table (default: the axis title or `yKey`). */
   yLabel?: string;
+  /** Name of the size field in tooltips and the data table (default: `sizeKey`). */
   sizeLabel?: string;
   /** Marker diameter, px (default 8; smaller for thousands of points). */
   pointSize?: number;
-  /** Bubble radius range, px. */
+  /** Smallest bubble radius, px (smaller values are clamped up; default 3). */
   minRadius?: number;
+  /** Radius of the largest size value, px (default: 7% of the shorter side, 10–26 px). */
   maxRadius?: number;
   /** Marker fill opacity (default 1, bubbles 0.78). */
   opacity?: number;
   /** Hover target radius around each point's centre, px (default 24; bubbles: their whole area). */
   hitRadius?: number;
+  /** Horizontal axis: `false` hides it, or options (domain, scale, ticks, title). */
   xAxis?: boolean | ScatterChartAxisOptions;
+  /** Vertical axis: `false` hides it, or options (domain, scale, ticks, title). */
   yAxis?: boolean | ScatterChartAxisOptions;
+  /** Gridlines: `false` hides them (default: horizontal and vertical lines). */
   grid?: boolean | GridOptions;
+  /** Tooltip of the point under the pointer: `false` hides it. */
   tooltip?: boolean | TooltipOptions;
+  /** Legend of the groups (default: shown for two or more groups). */
   legend?: boolean | LegendOptions;
   /** Distinct marker shapes per group (identity without colour). */
   differentiate?: boolean;
+  /** Formats x values in tooltips and the data table. */
   xFormatter?: (value: number) => string;
+  /** Formats y values in tooltips and the data table. */
   yFormatter?: (value: number) => string;
+  /** Formats size values in tooltips and the data table. */
   sizeFormatter?: (value: number) => string;
+  /** Controlled hidden groups (group ids); the legend toggles them. */
   hiddenSeries?: readonly string[];
+  /** Initially hidden groups when `hiddenSeries` is not controlled. */
   defaultHiddenSeries?: readonly string[];
+  /** Called when the legend shows or hides a group. */
   onHiddenSeriesChange?: (hidden: string[]) => void;
   /** Controlled active data index (`null` = none). */
   activeIndex?: number | null;
+  /** Called when the active point changes (pointer, touch or keyboard). */
   onActiveIndexChange?: (index: number | null) => void;
+  /** Called when the active point changes; `null` when the pointer leaves. */
   onHover?: (event: ScatterPointEvent<T> | null) => void;
+  /** Called on a click, tap or Enter on a point. */
   onClick?: (event: ScatterPointEvent<T>) => void;
   /**
    * Zoom & pan both axes: Ctrl/⌘ + wheel or pinch around the pointer, drag to pan,
@@ -139,12 +165,15 @@ export interface ScatterChartProps<T extends object> extends BaseChartProps {
   zoom?: boolean | ZoomOptions;
   /** Controlled visible x domain (`null` = the full range). */
   xDomain?: readonly [number, number] | null;
+  /** Called when zooming or panning changes the x domain (`null` = the full range). */
   onXDomainChange?: (domain: readonly [number, number] | null) => void;
   /** Controlled visible y domain (`null` = the full range). */
   yDomain?: readonly [number, number] | null;
+  /** Called when zooming or panning changes the y domain (`null` = the full range). */
   onYDomainChange?: (domain: readonly [number, number] | null) => void;
   /** Drag a rectangle to select points. With `zoom`, the selection zooms in. */
   brush?: boolean;
+  /** Called with the selected rectangle and points when a brush selection ends. */
   onBrush?: (selection: ScatterBrushEvent) => void;
   /** Reference lines and other primitives (`<ChartReferenceLine x={…} />`). */
   children?: ReactNode;

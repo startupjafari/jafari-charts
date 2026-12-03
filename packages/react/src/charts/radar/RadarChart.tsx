@@ -34,9 +34,11 @@ import { resolveOption } from '../../internal/options';
 export interface RadarSeriesConfig<T> {
   /** Field holding this dataset's value for every metric row. */
   key: NumericKey<T>;
+  /** Name of the dataset in the legend, tooltip and data table (default: `key`). */
   label?: string;
   /** Any CSS colour. Defaults to the theme's series colour for this slot. */
   color?: string;
+  /** Vertex marker shape (default circle; varied per dataset with `differentiate`). */
   symbol?: SymbolShape;
   /** Formats this dataset's values in tooltips and the data table. */
   format?: (value: number) => string;
@@ -62,6 +64,7 @@ export interface RadarEvent<T> {
  * field) — the same shape as a bar chart's `xKey` + `series`.
  */
 export interface RadarChartProps<T extends object> extends BaseChartProps {
+  /** One row per metric (spoke), clockwise from `startAngle`. */
   data: readonly T[];
   /** Field naming each metric (spoke). */
   labelKey: KeysMatching<T, string | number>;
@@ -83,20 +86,31 @@ export interface RadarChartProps<T extends object> extends BaseChartProps {
   startAngle?: number;
   /** Value labels along the first spoke (default true). */
   ticks?: boolean;
+  /** Formats the value labels along the first spoke. */
   tickFormatter?: (value: number) => string;
+  /** Formats values in tooltips and the data table (`series` is the dataset key). */
   valueFormatter?: (value: number, series: string) => string;
+  /** Tooltip of the active metric: `false` hides it. */
   tooltip?: boolean | TooltipOptions;
+  /** Legend of the datasets (default: shown for two or more datasets). */
   legend?: boolean | LegendOptions;
   /** Distinct marker shapes and dash patterns per dataset (identity without colour). */
   differentiate?: boolean;
+  /** Controlled hidden datasets (keys); the legend toggles them. */
   hiddenSeries?: readonly string[];
+  /** Initially hidden datasets when `hiddenSeries` is not controlled. */
   defaultHiddenSeries?: readonly string[];
+  /** Called when the legend shows or hides a dataset. */
   onHiddenSeriesChange?: (hidden: string[]) => void;
   /** Controlled active metric index (`null` = none). */
   activeIndex?: number | null;
+  /** Called when the active metric changes (pointer, touch or keyboard). */
   onActiveIndexChange?: (index: number | null) => void;
+  /** Called when the active metric changes; `null` when the pointer leaves. */
   onHover?: (event: RadarEvent<T> | null) => void;
+  /** Called on a click, tap or Enter on a metric. */
   onClick?: (event: RadarEvent<T>) => void;
+  /** Extra SVG drawn above the data, in chart pixels. */
   children?: ReactNode;
 }
 

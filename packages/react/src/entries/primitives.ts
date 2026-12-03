@@ -32,6 +32,7 @@ export type { TooltipOptions } from '../components/ChartTooltip';
 export { ChartLegend } from '../components/ChartLegend';
 export type { LegendOptions } from '../components/ChartLegend';
 export { SeriesKey } from '../components/SeriesKey';
+export type { SeriesKeyProps } from '../components/SeriesKey';
 export {
   ChartReferenceLine,
   ChartReferenceArea,

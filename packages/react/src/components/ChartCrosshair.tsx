@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useStoreSelector } from '../hooks/useStoreSelector';
 import { useChart, type InteractionState } from '../providers/ChartContext';
 
+/** Props of `ChartCrosshair`. */
 export interface ChartCrosshairProps {
   /** Also draw a horizontal line at the pointer. */
   horizontal?: boolean;
