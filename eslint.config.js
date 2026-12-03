@@ -15,6 +15,7 @@ export default tseslint.config(
       'playwright-report/**',
       'benchmarks/results/**',
       'benchmarks/.size-tmp/**',
+      'benchmarks/compare/.size-tmp/**',
     ],
   },
   js.configs.recommended,
