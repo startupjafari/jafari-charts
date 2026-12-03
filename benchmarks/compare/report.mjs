@@ -161,15 +161,27 @@ export function writeReport(raw, dir) {
   const m = raw.meta;
   const v = m.versions ?? {};
   const md = [];
+  const counts = raw.cells.map((c) => c.runs.length);
+  const runsText =
+    Math.min(...counts) === Math.max(...counts)
+      ? `${Math.min(...counts)} run(s) per cell`
+      : `${Math.min(...counts)}–${Math.max(...counts)} runs per cell (of ${m.runs} planned)`;
   md.push('# Benchmark Lab: Jafari Charts vs Chart.js, ECharts, uPlot\n');
   md.push(
-    `Generated ${m.date} · profile \`${m.profile}\` · ${m.runs} run(s) per cell, median ±half-range · ` +
-      `${m.cpu} (${m.cores} cores, ${m.memoryGB} GB) · ${m.viewport} · run took ${Math.round((m.durationS ?? 0) / 60)} min\n`,
+    `Generated ${m.date} · profile \`${m.profile}\` · ${runsText}, median ±half-range · ` +
+      `${m.cpu} (${m.cores} cores, ${m.memoryGB} GB) · ${m.viewport}${m.durationS ? ` · run took ${Math.round(m.durationS / 60)} min` : ''}\n`,
   );
   md.push(
     `Versions: Jafari Charts ${v.jafari} (React ${v.react}), Chart.js ${v.chartjs}, ECharts ${v.echarts}, uPlot ${v.uplot}. ` +
       `Regenerate with \`pnpm bench:compare\`; raw numbers of every run are in \`compare.json\`.\n`,
   );
+  if (m.interrupted)
+    md.push(
+      '> **Partial run.** The run was stopped before it finished; only the conditions and runs ' +
+        'listed here were measured (no leak checks unless a table below says otherwise). ' +
+        'Re-run `pnpm bench:compare` for the full matrix.\n',
+    );
+  for (const note of m.notes ?? []) md.push(`> ${note}\n`);
   md.push('## Browser and conditions\n');
   md.push(
     table(
@@ -285,7 +297,7 @@ export function writeReport(raw, dir) {
   960 × 400; dashboard 24 charts of 300 × 150 sharing one dataset. DPR 1, viewport 1280 × 1000.
 - **First render** = from creating the charts to the end of the frame in which every chart has
   drawn (uPlot/Chart.js draw synchronously; ECharts until its \`finished\` event; Jafari until its
-  marks are in the DOM/canvas). Before it, every page mounts and destroys a 100-point chart once,
+  marks are in the DOM/canvas). Before it, every page mounts and destroys one chart with the same data,
   so library code is parsed and Jafari's lazy canvas chunk is loaded — no network in the number.
 - **Data update** = replace the whole dataset (new seed), median of 3. Both times start right
   after a frame and end with the frame that shows the result, so ~17 ms means "fits in one

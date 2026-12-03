@@ -163,10 +163,14 @@ export function install<N>(adapter: Adapter<N>): void {
 
   const api = {
     config: () => config,
-    /** Warm-up: mounts and destroys a 100-point chart so lazy chunks load and code is parsed. */
+    /**
+     * Warm-up: mounts and destroys one chart with the full dataset, so code is parsed and any
+     * lazy chunk the measured mount needs is loaded (Jafari's `auto` picks its renderer from
+     * the scene size, so a small warm-up chart would not load the canvas chunk).
+     */
     warmup: async () => {
       const hosts = createHosts(stage, { ...config, charts: 1 });
-      adapter.mount(hosts, adapter.window(full, 0, Math.min(100, config.points)), {
+      adapter.mount(hosts, initial ?? adapter.window(full, 0, config.points), {
         ...config,
         charts: 1,
       });

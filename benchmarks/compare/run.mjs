@@ -5,6 +5,7 @@
 //   options: --runs=N --conditions=normal,cpu4 --variants=jafari-canvas,uplot
 //            --skip-build --no-docker (browsers installed on the host, e.g. CI)
 //            --report-only (re-render COMPARE.md from benchmarks/results/compare.json)
+//            --from-raw (finish an interrupted run: report what compare.raw.json holds)
 //
 // Builds the packages and the four library pages on the host, measures bundle sizes, then
 // runs the browser part inside mcr.microsoft.com/playwright (same image as the visual tests)
@@ -122,6 +123,18 @@ async function main() {
   const jsonPath = join(resultsDir, 'compare.json');
   if (args['report-only']) {
     writeReport(readJson(jsonPath), resultsDir);
+    return;
+  }
+  if (args['from-raw']) {
+    const raw = readJson(join(resultsDir, 'compare.raw.json'));
+    // A run stopped mid-cell leaves a "page closed" error that is not a measurement.
+    for (const c of raw.cells)
+      c.runs = c.runs.filter((r) => !/has been closed/.test(r.error ?? ''));
+    raw.cells = raw.cells.filter((c) => c.runs.length);
+    raw.meta.interrupted = true;
+    raw.bundles = await measureBundles();
+    writeFileSync(jsonPath, `${JSON.stringify(raw, null, 1)}\n`);
+    writeReport(raw, resultsDir);
     return;
   }
   const profile = args.quick ? 'quick' : 'full';
