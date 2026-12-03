@@ -17,11 +17,15 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
-async function rasterize(
+/**
+ * Draws the exported SVG of a chart onto a canvas at `scale` × its size.
+ *
+ * @internal Shared by the PNG/WebP and PDF exports.
+ */
+export async function chartToCanvas(
   target: Element,
-  type: 'image/png' | 'image/webp',
   options: RasterExportOptions,
-): Promise<Blob> {
+): Promise<{ canvas: HTMLCanvasElement; width: number; height: number }> {
   const { svg, width, height } = chartToSvg(target, options);
   const scale = Math.max(0.5, Math.min(4, options.scale ?? 2));
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
@@ -34,16 +38,25 @@ async function rasterize(
     if (!ctx) throw new Error('Canvas 2D context is not available');
     ctx.scale(scale, scale);
     ctx.drawImage(img, 0, 0, width, height);
-    return await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob(
-        (b) => (b ? resolve(b) : reject(new Error(`${type} encoding failed`))),
-        type,
-        options.quality,
-      ),
-    );
+    return { canvas, width, height };
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+async function rasterize(
+  target: Element,
+  type: 'image/png' | 'image/webp',
+  options: RasterExportOptions,
+): Promise<Blob> {
+  const { canvas } = await chartToCanvas(target, options);
+  return new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error(`${type} encoding failed`))),
+      type,
+      options.quality,
+    ),
+  );
 }
 
 /** The chart as a standalone SVG file (styles inlined). */

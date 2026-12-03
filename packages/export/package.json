@@ -12,9 +12,11 @@
     "svg",
     "png",
     "webp",
-    "csv"
+    "csv",
+    "pdf",
+    "json"
   ],
-  "description": "SVG, PNG, WebP and CSV export for Jafari Charts.",
+  "description": "SVG, PNG, WebP, PDF, CSV and JSON export for Jafari Charts.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/startupjafari/jafari-charts.git",
