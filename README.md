@@ -245,7 +245,8 @@ export default { experimental: { optimizePackageImports: ['@startupjafari/charts
 Measured with Next.js 15 (`LineChart` + `DonutChart` imported in a Server
 Component): 41 KB of route JS with the option, 74 KB without it. Each chart
 family is also available as a subpath (`@startupjafari/charts-react/cartesian`, `/pie`,
-`/radial`, `/scatter`, `/radar`, `/heatmap`, `/funnel`, `/treemap`, `/primitives`).
+`/radial`, `/scatter`, `/radar`, `/heatmap`, `/funnel`, `/treemap`, `/drilldown`,
+`/primitives`).
 
 ## Server rendering
 
