@@ -25,3 +25,4 @@ packages/charts/README.md
 # Release tarballs (pnpm pack output for GitHub releases)
 /release/
 release/
+benchmarks/results/partial.json
