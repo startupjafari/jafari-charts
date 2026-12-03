@@ -1,0 +1,65 @@
+{
+  "name": "@startupjafari/charts-webgl",
+  "version": "1.0.0",
+  "author": "Mehman Jafari",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "charts",
+    "data-visualization",
+    "webgl",
+    "webgl2",
+    "gpu",
+    "renderer"
+  ],
+  "description": "WebGL2 renderer for Jafari Charts scenes (GPU lines, areas, bars and symbols; Canvas 2D fallback).",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/startupjafari/jafari-charts.git",
+    "directory": "packages/webgl"
+  },
+  "homepage": "https://github.com/startupjafari/jafari-charts#readme",
+  "bugs": {
+    "url": "https://github.com/startupjafari/jafari-charts/issues"
+  },
+  "exports": {
+    ".": {
+      "@startupjafari/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/dts-extensions.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "dependencies": {
+    "@startupjafari/charts-canvas": "workspace:*",
+    "@startupjafari/charts-core": "workspace:*"
+  }
+}

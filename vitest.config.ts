@@ -29,6 +29,7 @@ export default defineConfig({
           include: [
             'packages/react/src/**/*.test.{ts,tsx}',
             'packages/canvas/src/**/*.test.{ts,tsx}',
+            'packages/webgl/src/**/*.test.{ts,tsx}',
             'packages/export/src/**/*.test.{ts,tsx}',
             'packages/charts/src/**/*.test.{ts,tsx}',
           ],

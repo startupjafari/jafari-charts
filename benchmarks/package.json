@@ -7,6 +7,7 @@
   "dependencies": {
     "@startupjafari/charts": "workspace:*",
     "@startupjafari/charts-canvas": "workspace:*",
+    "@startupjafari/charts-webgl": "workspace:*",
     "@startupjafari/charts-core": "workspace:*",
     "@startupjafari/charts-export": "workspace:*",
     "@startupjafari/charts-react": "workspace:*",

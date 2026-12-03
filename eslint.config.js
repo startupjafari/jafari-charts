@@ -49,6 +49,7 @@ export default tseslint.config(
             'react/*',
             '@startupjafari/charts-react',
             '@startupjafari/charts-canvas',
+            '@startupjafari/charts-webgl',
           ],
         },
       ],
