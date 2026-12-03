@@ -286,7 +286,7 @@ Measured with `pnpm size` (consumer build, minified + gzip, React external):
 | React layer for `LineChart` (core external)              | 17.9 KB |
 | `LineChart` total (React layer + all math it uses + CSS) | 41.3 KB |
 | `DrillDown` (core external)                              | 8.0 KB  |
-| Everything from `@startupjafari/charts` (all charts)     | 81.2 KB |
+| Everything from `@startupjafari/charts` (all charts)     | 81.3 KB |
 | Canvas renderer (lazy chunk)                             | 1.7 KB  |
 | Export module (separate entry)                           | 2.5 KB  |
 

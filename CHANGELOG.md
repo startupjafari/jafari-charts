@@ -116,7 +116,7 @@ What else to expect:
   shown groups change.
 - The treemap's breadcrumbs are shared with `DrillDown` (same markup and styles).
 - Bundle sizes (`pnpm size`, gzip, consumer build): `LineChart` with everything it needs
-  41.3 KB (0.1.0: 37.6 KB), everything from `@startupjafari/charts` 81.2 KB (0.1.0:
+  41.3 KB (0.1.0: 37.6 KB), everything from `@startupjafari/charts` 81.3 KB (0.1.0:
   71.0 KB); `DrillDown` alone is 8.0 KB with the core external.
 
 #### Packages

@@ -1,6 +1,6 @@
 {
   "name": "@startupjafari/charts-storybook",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Component workbench: every chart in its states (default, empty, loading, error, dark, many series).",
