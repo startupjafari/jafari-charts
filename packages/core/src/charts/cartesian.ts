@@ -1,7 +1,8 @@
 import { bisectLeft, bisectRight, extent, nearestIndex } from '../algorithms/search';
 import type { DimensionType } from '../data/columns';
-import { downsample, type DownsampleMethod } from '../data/downsample';
+import { decimate, decimationWidth, type DownsampleMethod } from '../data/downsample';
 import { stack, type StackOffset } from '../data/stack';
+import { extendExtent, markAppendOnly } from '../data/summary';
 import { formatDate, inferDateFormat } from '../formatting/date';
 import { createTickFormat } from '../formatting/number';
 import { onFillColor } from '../color/color';
@@ -184,7 +185,10 @@ export interface CartesianModel {
   visible: [number, number];
   /** Settled value domains (equal to the drawn ones unless `spec.view` animates them). */
   domains: CartesianDomains;
-  /** Lower/upper bound of every series in data units (stacked values are cumulative). */
+  /**
+   * Lower/upper bound of every series in data units (stacked values are cumulative). `lo`
+   * is empty for a series drawn from zero (no stack, no base).
+   */
   lo: Float64Array[];
   hi: Float64Array[];
   /** Pixel anchor of a series value (top of a bar / point on a line). */
@@ -224,6 +228,9 @@ interface Stacked {
   stacks: number;
 }
 
+/** Lower bounds of a series drawn from zero (no stack, no base): nothing to allocate. */
+const FROM_ZERO = new Float64Array(0);
+
 /**
  * Lower/upper bounds of every series: stacked series are cumulative over the `member` series
  * of their stack, each scaled by its `weight` (a series being hidden collapses its layer).
@@ -235,7 +242,7 @@ function stackSeries(
   member: (s: CartesianSeriesSpec) => boolean,
   weight: ((s: CartesianSeriesSpec) => number) | null,
 ): Stacked {
-  const lo: Float64Array[] = series.map(() => new Float64Array(n));
+  const lo: Float64Array[] = series.map(() => FROM_ZERO);
   const hi: Float64Array[] = series.map((s) => s.values);
   const stacks = new Map<string, number[]>();
   series.forEach((s, i) => {
@@ -258,10 +265,13 @@ function stackSeries(
       lo[i] = result.y0[k] as Float64Array;
       // Keep gaps where the original value is missing (lines/areas break there).
       const raw = (series[i] as CartesianSeriesSpec).values;
-      const top = new Float64Array(result.y1[k] as Float64Array);
-      for (let p = 0; p < n; p++)
-        if (!Number.isFinite(raw[p] as number) && series[i]?.type !== 'bar') top[p] = Number.NaN;
+      const top = result.y1[k] as Float64Array;
+      if (series[i]?.type !== 'bar')
+        for (let p = 0; p < n; p++) if (!Number.isFinite(raw[p] as number)) top[p] = Number.NaN;
       hi[i] = top;
+      // Stacks are never written to again: summaries and decimation may reuse their work.
+      markAppendOnly(top.buffer);
+      markAppendOnly((lo[i] as Float64Array).buffer);
     });
   }
   series.forEach((s, i) => {
@@ -275,6 +285,27 @@ const visibleOf = (s: CartesianSeriesSpec) => s.visible !== false;
 const weightOf = (s: CartesianSeriesSpec) =>
   Math.min(1, Math.max(0, s.presence ?? (visibleOf(s) ? 1 : 0)));
 
+/**
+ * The last stacks and value domains computed for a series array. An animating chart lays
+ * itself out at every frame with the same settled series (only the drawn view moves), so
+ * the stacks (O(series × n)) and the scan for the value domains (O(visible)) are reused;
+ * a new series array (new data, a series shown or hidden) starts over.
+ */
+interface SettleCache {
+  n: number;
+  xs: Float64Array;
+  stackOffset: StackOffset;
+  stacked: Stacked;
+  domains: {
+    v0: number;
+    v1: number;
+    y: CartesianAxisOptions | undefined;
+    y2: CartesianAxisOptions | undefined;
+    value: CartesianDomains;
+  } | null;
+}
+const settleCache = new WeakMap<readonly CartesianSeriesSpec[], SettleCache>();
+
 /** Everything the settled view needs: stacks, the visible x range and the value domains. */
 function settle(spec: CartesianSpec) {
   const series = spec.series;
@@ -282,8 +313,19 @@ function settle(spec: CartesianSpec) {
   const hasBars = series.some((s) => s.type === 'bar');
   const band = hasBars || spec.x.type === 'category' || spec.x.band === true;
   const stackOffset = spec.stackOffset ?? 'diverging';
-  const stacked = stackSeries(series, n, stackOffset, visibleOf, null);
   const xs = spec.x.values;
+  let cache = settleCache.get(series);
+  if (!cache || cache.n !== n || cache.xs !== xs || cache.stackOffset !== stackOffset) {
+    cache = {
+      n,
+      xs,
+      stackOffset,
+      stacked: stackSeries(series, n, stackOffset, visibleOf, null),
+      domains: null,
+    };
+    settleCache.set(series, cache);
+  }
+  const stacked = cache.stacked;
 
   /** Positions drawn for a continuous x domain (one beyond each edge) or the band window. */
   const rangeOf = (domain: Extent | undefined): [number, number] => {
@@ -316,6 +358,20 @@ function settle(spec: CartesianSpec) {
       const l = stacked.lo[i] as Float64Array;
       const filled = s.type !== 'line' || Boolean(s.stack) || Boolean(s.base);
       if (filled) anyFill = true;
+      if (!l.length) {
+        // Drawn from zero: the extent of the values (from block summaries on large
+        // columns), and zero for a filled series with any value in the window.
+        const e: [number, number] = [min, max];
+        const any: [number, number] = [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY];
+        extendExtent(h, v0, v1, any);
+        if (any[0] <= any[1]) {
+          e[0] = Math.min(e[0], any[0], filled ? 0 : any[0]);
+          e[1] = Math.max(e[1], any[1], filled ? 0 : any[1]);
+        }
+        min = e[0];
+        max = e[1];
+        return;
+      }
       for (let p = v0; p <= v1; p++) {
         const v = h[p] as number;
         if (Number.isFinite(v)) {
@@ -344,7 +400,14 @@ function settle(spec: CartesianSpec) {
     });
   };
   const usesY2 = series.some((s) => s.axis === 'y2');
-  const domains: CartesianDomains = { y: domainFor('y'), y2: usesY2 ? domainFor('y2') : null };
+  const known = cache.domains;
+  let domains: CartesianDomains;
+  if (known && known.v0 === v0 && known.v1 === v1 && known.y === spec.y && known.y2 === spec.y2) {
+    domains = known.value;
+  } else {
+    domains = { y: domainFor('y'), y2: usesY2 ? domainFor('y2') : null };
+    cache.domains = { v0, v1, y: spec.y, y2: spec.y2, value: domains };
+  }
   return { series, n, hasBars, band, stackOffset, stacked, rangeOf, v0, v1, expand, domains };
 }
 
@@ -660,20 +723,30 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
       : (spec.downsample?.threshold ?? Math.max(64, Math.round(plotPixels * 2)));
   const method = spec.downsample ? (spec.downsample.method ?? 'lttb') : 'lttb';
   const count = v1 - v0 + 1;
+  // The bucket grid follows the drawn x span, so a pan keeps every bucket.
+  const xDomain = (catScale as LinearScale).domain as Extent | undefined;
+  const span = !band && xDomain ? Math.abs(xDomain[1] - xDomain[0]) : undefined;
 
   // Shared indices for stacked areas so boundaries stay aligned after downsampling.
   const sharedIdx = new Map<string, Uint32Array>();
+  let all: Uint32Array | null = null;
   const indicesFor = (i: number): Uint32Array => {
     const s = series[i] as CartesianSeriesSpec;
-    if (count <= threshold || band)
-      return Uint32Array.from({ length: Math.max(0, count) }, (_, k) => v0 + k);
+    if (count <= threshold || band) {
+      if (!all) {
+        all = new Uint32Array(Math.max(0, count));
+        for (let k = 0; k < all.length; k++) all[k] = v0 + k;
+      }
+      return all;
+    }
     const key = s.stack ? `stack:${s.stack}` : `s:${i}`;
     const cached = sharedIdx.get(key);
     if (cached) return cached;
-    const subX = xs.subarray(v0, v1 + 1);
-    const subY = (hi[i] as Float64Array).subarray(v0, v1 + 1);
-    const local = downsample(subX, subY, threshold, method);
-    const idx = local.map((k) => k + v0);
+    const idx = decimated(xs, hi[i] as Float64Array, v0, v1, {
+      threshold,
+      method,
+      ...(span !== undefined ? { span } : {}),
+    });
     sharedIdx.set(key, idx);
     return idx;
   };
@@ -884,6 +957,57 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
     hitTest,
     barRect: (si, p) => barRects.get(`${si}:${p}`) ?? null,
   };
+}
+
+/** The last decimation of a column: reused while the window and the grid stay the same. */
+interface DecimationCache {
+  xs: Float64Array;
+  v0: number;
+  v1: number;
+  threshold: number;
+  method: DownsampleMethod;
+  width: number;
+  result: Uint32Array;
+}
+const decimations = new WeakMap<Float64Array, DecimationCache>();
+
+/**
+ * `decimate` with a per-column cache: frames that only move the value axes, fade a series
+ * or re-render (hover, tooltips) reuse the indices instead of scanning the window again.
+ * The cache is keyed by the column object, so new data (a new column) never sees stale
+ * indices, and the entry goes with the column.
+ */
+function decimated(
+  xs: Float64Array,
+  ys: Float64Array,
+  v0: number,
+  v1: number,
+  options: { threshold: number; method: DownsampleMethod; span?: number },
+): Uint32Array {
+  const width =
+    options.span === undefined ? Number.NaN : decimationWidth(options.span, options.threshold);
+  const c = decimations.get(ys);
+  if (
+    c &&
+    c.xs === xs &&
+    c.v0 === v0 &&
+    c.v1 === v1 &&
+    c.threshold === options.threshold &&
+    c.method === options.method &&
+    Object.is(c.width, width)
+  )
+    return c.result;
+  const result = decimate(xs, ys, v0, v1, options);
+  decimations.set(ys, {
+    xs,
+    v0,
+    v1,
+    threshold: options.threshold,
+    method: options.method,
+    width,
+    result,
+  });
+  return result;
 }
 
 /**

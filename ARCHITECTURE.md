@@ -7,14 +7,14 @@ contributors; the user-facing API lives in the README and the docs site.
 
 ## 1. Principles → mechanisms
 
-| Principle                  | How it is enforced                                                                                                                                                                                                                                                          |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Performance first          | Pure, memoised layout; one pointer handler per chart throttled to the frame rate; hover state in an external store so only tooltip/crosshair re-render; batched SVG paths; LTTB/min-max downsampling; binary search and k-d tree hit testing; no background work when idle. |
-| Beautiful by default       | Validated palette, 2px lines, 4px rounded data ends, surface gaps between stacked marks, hairline grid, value-first tooltips — all defaults, no configuration.                                                                                                              |
-| Lightweight                | Zero runtime dependencies in the core; ESM with one output module per source module; `sideEffects: false`; canvas and export are lazy/optional. Budgets checked by `pnpm size`.                                                                                             |
-| Zero chart dependencies    | Every scale, tick algorithm, curve, shape, layout and interaction is implemented here.                                                                                                                                                                                      |
-| Framework-independent core | `@startupjafari/charts-core` has no React/DOM imports (enforced by ESLint `no-restricted-imports`). Chart _models_ (data → marks) live in the core.                                                                                                                         |
-| Accessibility first        | Every chart has a role/name/description, a keyboard model, a live region and a hidden data table; identity never relies on colour alone.                                                                                                                                    |
+| Principle                  | How it is enforced                                                                                                                                                                                                                                                                                             |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Performance first          | Pure, memoised layout; one pointer handler per chart throttled to the frame rate; hover state in an external store so only tooltip/crosshair re-render; batched SVG paths; viewport decimation (MinMaxLTTB/min-max) with cached results; binary search and k-d tree hit testing; no background work when idle. |
+| Beautiful by default       | Validated palette, 2px lines, 4px rounded data ends, surface gaps between stacked marks, hairline grid, value-first tooltips — all defaults, no configuration.                                                                                                                                                 |
+| Lightweight                | Zero runtime dependencies in the core; ESM with one output module per source module; `sideEffects: false`; canvas and export are lazy/optional. Budgets checked by `pnpm size`.                                                                                                                                |
+| Zero chart dependencies    | Every scale, tick algorithm, curve, shape, layout and interaction is implemented here.                                                                                                                                                                                                                         |
+| Framework-independent core | `@startupjafari/charts-core` has no React/DOM imports (enforced by ESLint `no-restricted-imports`). Chart _models_ (data → marks) live in the core.                                                                                                                                                            |
+| Accessibility first        | Every chart has a role/name/description, a keyboard model, a live region and a hidden data table; identity never relies on colour alone.                                                                                                                                                                       |
 
 ## 2. Packages
 
@@ -81,6 +81,40 @@ Axis margins, label thinning and truncation use `estimateTextWidth`, a
 deterministic per-character width table. It never reads the DOM, so server and
 client compute identical layouts (no hydration mismatch) and no forced reflow
 happens during render. Errors are a few pixels and err on the wide side.
+
+### Large data
+
+Measured with `pnpm bench` (the bench scene's `append`/`pan` steps) and `benchmarks/core.mjs`:
+
+- **Columns.** Rows are read once into `Float64Array` columns, all columns in one pass over
+  the rows (`readColumns`: each row object is visited once, finite numbers skip coercion —
+  about twice as fast as one pass per column). A new `data` array is read again; the same
+  array is not.
+- **Viewport decimation.** Only the visible x window is reduced, to about two points per
+  pixel, and again on every zoom and pan (`decimate`). The bucket grid is aligned to
+  multiples of a bucket width derived from the visible span and rounded to steps of
+  2^(1/4), so a pan keeps every bucket (no shimmer) and a zoom changes them in steps.
+  `minmax` keeps the first, lowest, highest and last point of every run in a bucket;
+  `lttb` (default) runs LTTB directly up to 4 × the threshold and on a min-max preselection
+  above it (MinMaxLTTB), which keeps every spike at one linear pass. A NaN after a defined
+  value is kept as the gap; isolated points stay points.
+- **Caches.** Stacks and value domains are kept per series array, the decimation per
+  column (`WeakMap`s, so they go with the data): animation frames that only move the
+  value axes, fade a series or re-render do no O(n) work.
+- **Append-only columns.** Columns the engine created (read from rows, stacks) are marked
+  `markAppendOnly`: their values never change once handed out. For those, value extents
+  come from block summaries (1 024 values per block) and a decimation reuses the buckets of
+  its last pass inside the new window, so a pan or an append costs O(change + buckets)
+  instead of O(window).
+- **Incremental data** (`incremental` prop): the columns live in buffers with spare room;
+  a `data` array that keeps the previous row objects (minus some at the start) and adds
+  rows at the end is read for its new rows only, written after the live end of the buffer
+  (no view handed out covers it, so older renders and animations keep their values). A
+  full buffer is replaced, never rewritten.
+- **No worker.** Moving rows to a worker means structured-cloning them on the main thread,
+  which costs far more than reading them there (1 M rows: seconds to clone vs ~20–40 ms to
+  read); decimation of a window is a few milliseconds. A worker would not take work off the
+  main thread, so there is none.
 
 ## 4. React layer
 
@@ -157,7 +191,9 @@ while the view moves and axes move with the data.
 `useAnimatedModel` drives this with one `requestAnimationFrame` at a time while anything
 moves (`useFrameClock`); a settled chart schedules no frames. The same skips as before
 apply (reduced motion, hydration, resizes, scenes above 4 000 points): the chart then
-jumps to the target.
+jumps to the target. New data above 250 000 values (positions × series) is drawn at once
+instead of morphing (`MORPH_LIMIT`): a morph re-reads, re-stacks and re-decimates every
+value at every frame; domains, ticks and presence still animate.
 
 Other charts keep `useMarkTransition`: one tween per data change (default 200 ms,
 cubic-out) interpolating marks matched by key (enter from `enter` state, exit back to

@@ -394,3 +394,81 @@ describe('cartesian model: animated view', () => {
     expect(m.domains.y[1]).toBeLessThan(20);
   });
 });
+
+describe('cartesian model: large data', () => {
+  const n = 200_000;
+  const xs = Float64Array.from({ length: n }, (_, i) => i);
+  const wave = () => Float64Array.from({ length: n }, (_, i) => Math.sin(i / 997) * 10);
+  const lineOf = (m: ReturnType<typeof buildCartesianModel>) =>
+    m.marks.find((x): x is LineMark => x.type === 'line') as LineMark;
+  const spec = (s: CartesianSeriesSpec[], extra: Partial<CartesianSpec> = {}): CartesianSpec => ({
+    width: 800,
+    height: 300,
+    x: { type: 'number', values: xs, labels: [] },
+    series: s,
+    ...extra,
+  });
+
+  it('keeps a one-point spike and every gap of a zoomed window', () => {
+    const ys = wave();
+    ys[123_457] = 500;
+    for (let i = 130_000; i < 130_100; i++) ys[i] = Number.NaN;
+    const m = buildCartesianModel(
+      spec([series('a', ys, { type: 'line' })], {
+        x: { type: 'number', values: xs, labels: [], domain: [100_000, 160_000] },
+      }),
+    );
+    const line = lineOf(m);
+    expect(line.xs.length).toBeLessThanOrEqual(2 * m.frame.plot.width + 1);
+    const y = m.frame.y as LinearScale;
+    // The spike is the top of the drawn line, and the gap breaks it.
+    expect(Math.min(...Array.from(line.ys).filter(Number.isFinite))).toBeCloseTo(y.map(500), 6);
+    expect(Array.from(line.ys).some((v) => Number.isNaN(v))).toBe(true);
+    expect(m.domains.y[1]).toBeGreaterThanOrEqual(500);
+  });
+
+  it('min-max keeps both extremes of the visible window', () => {
+    const ys = wave();
+    ys[50_000] = -400;
+    ys[60_000] = 300;
+    const m = buildCartesianModel(
+      spec([series('a', ys, { type: 'line' })], { downsample: { method: 'minmax' } }),
+    );
+    const y = m.frame.y as LinearScale;
+    const drawn = Array.from(lineOf(m).ys);
+    expect(Math.max(...drawn)).toBeCloseTo(y.map(-400), 6);
+    expect(Math.min(...drawn)).toBeCloseTo(y.map(300), 6);
+  });
+
+  it('reuses stacks and domains across frames, and follows new axis options', () => {
+    const s = [
+      series('a', wave(), { type: 'area', stack: 's' }),
+      series('b', wave(), { type: 'area', stack: 's' }),
+    ];
+    const first = buildCartesianModel(spec(s));
+    const frame = buildCartesianModel(spec(s, { view: { y: [-50, 50] } }));
+    expect(frame.hi[1]).toBe(first.hi[1]);
+    expect(frame.domains).toBe(first.domains);
+    expect(Array.from(lineOf(frame).xs)).toEqual(Array.from(lineOf(first).xs));
+    const fixed = cartesianDomains(spec(s, { y: { min: -100, max: 100 } }));
+    expect(fixed.y).toEqual([-100, 100]);
+    // Unstacked series have no lower-bound column to allocate.
+    const plain = buildCartesianModel(spec([series('c', wave(), { type: 'line' })]));
+    expect(plain.lo[0]).toHaveLength(0);
+    expect(first.lo[1]).toHaveLength(n);
+  });
+
+  it('draws the same line for an unchanged window whatever the cache holds', () => {
+    const ys = wave();
+    const s = [series('a', ys, { type: 'line' })];
+    const at = (domain: [number, number]) =>
+      Array.from(
+        lineOf(
+          buildCartesianModel(spec(s, { x: { type: 'number', values: xs, labels: [], domain } })),
+        ).ys,
+      );
+    const a = at([10_000, 90_000]);
+    at([20_000, 100_000]);
+    expect(at([10_000, 90_000])).toEqual(a);
+  });
+});

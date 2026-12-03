@@ -46,9 +46,12 @@ const scenarios = {
   // `TickFlow`, value carrying across data changes, animated cartesian views and presence.
   // Since 1.0 the chart models, layout and motion live in `@startupjafari/charts-core/internal`;
   // the row covers both entries, as before.
+  // 41 → 43 KB (Dec 2026, measured +1.8 KB): large data — one-pass column reads, viewport
+  // decimation (min-max grid, MinMaxLTTB), block summaries and bucket reuse for append-only
+  // columns, cached stacks and domains.
   'core: everything (incl. chart models)': [
     `${all('@startupjafari/charts-core')}\nimport * as i from '@startupjafari/charts-core/internal';\nglobalThis.__jci = i;`,
-    41,
+    43,
   ],
   'react layer: LineChart (core external)': [
     use('LineChart', '@startupjafari/charts-react'),
@@ -71,9 +74,11 @@ const scenarios = {
   // 34 → 36 KB (Dec 2026, measured +1.9 KB): the DrillDown component (see its row).
   // 36 → 41 KB (Dec 2026, measured +4.2 KB): the DrillDown morph (see its row) and the
   // scene that ChartView publishes to it.
+  // 41 → 42 KB (Dec 2026, measured +0.8 KB): `incremental` column reads (append-only
+  // buffers with spare room) and one-pass column reads in scatter charts.
   'react layer: all components (core external)': [
     all('@startupjafari/charts-react'),
-    41,
+    42,
     CORE_EXTERNAL,
   ],
   // Includes the stylesheet (~2.6 KB) and the Kazakh ICU fallback (~1.2 KB).
@@ -88,14 +93,17 @@ const scenarios = {
   // (x and value domains, series presence, values carried along x) instead of tweening
   // marks after the entry, with ticks flowing on the moving scales; the mark tween stays
   // for the entry animation. The same +4 KB applies to the two rows below.
-  'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 42],
+  // 42 → 44 KB (Dec 2026, measured +2.2 KB): large data in the cartesian engine (core and
+  // `incremental` rows above). The same +2 KB applies to the two rows below.
+  'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 44],
   'app: AreaChart + BarChart + Sparkline': [
     use('AreaChart, BarChart, Sparkline', '@startupjafari/charts'),
-    42,
+    44,
   ],
   // 75 → 77 KB (Dec 2026, measured +2.1 KB): DrillDown and its en/ru/kk strings.
   // 77 → 82 KB (Dec 2026, measured +4.2 KB): the DrillDown morph between any two charts.
-  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 82],
+  // 82 → 84 KB (Dec 2026, measured +2.4 KB): large data (see the rows above).
+  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 84],
   'canvas renderer (lazy chunk, core external)': [
     all('@startupjafari/charts-canvas'),
     3,

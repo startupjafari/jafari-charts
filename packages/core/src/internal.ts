@@ -19,6 +19,17 @@ export {
 export { createTickFlow, type TickFlow } from './layout/tick-flow';
 export { carryValues, carryCategories } from './data/morph';
 
+// Large data: column reads and viewport decimation
+export { readColumns, type ColumnRead } from './data/columns';
+export {
+  decimate,
+  decimationWidth,
+  minMaxGrid,
+  minMaxGridReusing,
+  type DecimateOptions,
+} from './data/downsample';
+export { markAppendOnly, isAppendOnly, extendExtent } from './data/summary';
+
 // Scheduling and zoom glue
 export {
   frameThrottle,

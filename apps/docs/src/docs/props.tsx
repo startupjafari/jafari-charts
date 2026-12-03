@@ -493,9 +493,19 @@ export const CARTESIAN_PROPS: readonly PropDef[] = [
       kk: 'LTTB, 2 × салу аймағының ені',
     },
     description: {
-      en: 'Line/area downsampling for large inputs. `false` draws every point.',
-      ru: 'Прореживание (downsampling) линий и областей на больших объёмах данных. `false` рисует каждую точку.',
-      kk: 'Деректер көп болғанда сызықтар мен аймақтарды сирету (downsampling). `false` әр нүктені салады.',
+      en: 'Line/area downsampling for large inputs: only the visible x range is reduced, again on every zoom and pan. `lttb` keeps the shape (above 8 points per pixel it runs on a min-max preselection, so no spike is lost); `minmax` keeps every extreme. Gaps stay gaps. `false` draws every point.',
+      ru: 'Прореживание (downsampling) линий и областей на больших объёмах данных: прореживается только видимый диапазон X, заново при каждом масштабировании и сдвиге. `lttb` сохраняет форму (больше 8 точек на пиксель — поверх предварительного отбора минимумов и максимумов, так что ни один выброс не теряется); `minmax` сохраняет все экстремумы. Пропуски остаются пропусками. `false` рисует каждую точку.',
+      kk: 'Деректер көп болғанда сызықтар мен аймақтарды сирету (downsampling): тек көрінетін X аралығы сиретіледі, әр масштабтау мен жылжытуда қайта. `lttb` пішінді сақтайды (пиксельге 8 нүктеден көп болса, алдымен минимумдар мен максимумдар іріктеледі, сондықтан бірде-бір шығыңқы мән жоғалмайды); `minmax` барлық экстремумдарды сақтайды. Бос орындар бос күйінде қалады. `false` әр нүктені салады.',
+    },
+  },
+  {
+    name: 'incremental',
+    type: 'boolean',
+    default: 'false',
+    description: {
+      en: 'Live data: `data` only grows at the end (rows may also leave its start) and rows already passed never change. Each update then reads only the new rows — appending N rows to M costs O(N), not O(M). Pass a new array with the same row objects (`[...rows, ...more]`); anything else is read in full.',
+      ru: 'Живые данные: `data` только растёт в конце (строки могут и уходить из начала), а уже переданные строки не меняются. Тогда каждое обновление читает только новые строки — добавление N строк к M стоит O(N), а не O(M). Передавайте новый массив с теми же объектами строк (`[...rows, ...more]`); всё остальное читается целиком.',
+      kk: 'Тірі деректер: `data` тек соңында өседі (жолдар басынан да кете алады), ал берілген жолдар өзгермейді. Сонда әр жаңарту тек жаңа жолдарды оқиды — M жолға N жол қосу O(M) емес, O(N) тұрады. Сол жол объектілері бар жаңа массив беріңіз (`[...rows, ...more]`); басқасының бәрі толық оқылады.',
     },
   },
   {

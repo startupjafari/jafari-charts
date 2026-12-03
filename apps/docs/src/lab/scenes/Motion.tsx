@@ -378,6 +378,7 @@ export function Motion() {
         >
           <LineChart
             data={live.rows}
+            incremental
             xKey="time"
             yKey="load"
             label="Load, %"

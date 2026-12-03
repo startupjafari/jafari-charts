@@ -232,6 +232,15 @@ export interface CartesianChartProps<T extends object> extends BaseChartProps {
    */
   downsample?: false | DownsampleOptions;
   /**
+   * Live data: `data` only grows at the end (and may drop rows from its start, a sliding
+   * window), and rows already passed are never changed. The chart then reads only the new
+   * rows of each update, so appending N rows to M costs O(N) instead of O(M) — for streams
+   * into large series. Pass a new array each time (`[...rows, ...more]`) and keep the row
+   * objects you already passed. Anything else (a different array, unsorted or invalid x,
+   * category x) is read in full as usual. Default `false`.
+   */
+  incremental?: boolean;
+  /**
    * Zoom & pan: Ctrl/⌘ + wheel or pinch, drag to pan, `+` / `-` / `0` and Shift + arrows
    * on the focused chart. Continuous x axes zoom their domain (`xDomain`); category axes
    * (bars, category x) show a window of whole categories (`categoryRange`).

@@ -190,14 +190,19 @@ export function createCartesianMotion(): CartesianMotion {
       const columns = new Map<string, Columns>();
       for (const s of targets.series) columns.set(s.id, { values: s.values, base: s.base });
       if (data) {
-        let changed =
-          data.positions !== targets.positions && !samePositions(data.positions, targets.positions);
+        let changed = false;
         for (const [id, c] of columns) {
           const old = data.columns.get(id);
           if (!old || old.values !== c.values || old.base !== c.base) changed = true;
         }
+        // Comparing positions is O(n): only needed when every column is the same.
+        if (!changed && data.positions !== targets.positions)
+          changed = !samePositions(data.positions, targets.positions);
         if (changed) {
-          morph = timing ? startMorph(targets.series, targets.positions, timing, now) : null;
+          morph =
+            timing && morphable(targets.series)
+              ? startMorph(targets.series, targets.positions, timing, now)
+              : null;
           data = { columns, positions: targets.positions };
         }
       } else data = { columns, positions: targets.positions };
@@ -314,6 +319,19 @@ export function createCartesianMotion(): CartesianMotion {
       for (const { flow } of flows.values()) flow.stamp(now);
     },
   };
+}
+
+/**
+ * Most values a data change morphs (positions × series). A morph re-reads every value at
+ * every frame (and re-stacks and re-decimates the series); above this the new data is
+ * drawn at once, like a resize. Domains, ticks and series presence still animate.
+ */
+export const MORPH_LIMIT = 250_000;
+
+function morphable(series: readonly CartesianSeriesSpec[]): boolean {
+  let total = 0;
+  for (const s of series) total += s.values.length;
+  return total <= MORPH_LIMIT;
 }
 
 function samePositions(a: ValuePositions, b: ValuePositions): boolean {

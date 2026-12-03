@@ -7,11 +7,9 @@ import {
   labelColumn,
   mapPositions,
   nearestIndex,
-  numericColumn,
   permute,
   sortIndices,
   SYMBOL_SHAPES,
-  timeColumn,
   type AxisValue,
   type DimensionType,
   type LinearScale,
@@ -27,7 +25,7 @@ import {
   type CartesianSpec,
 } from '@startupjafari/charts-core/internal';
 import { seriesColor } from '@startupjafari/charts-themes';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { DataTable } from '../../components/ChartA11y';
 import { ChartAxis } from '../../components/ChartAxis';
 import { ChartCrosshair, ChartCursor } from '../../components/ChartCrosshair';
@@ -60,6 +58,7 @@ import type {
   ZoomOptions,
 } from './types';
 import { resolveOption, valueAxisSpec } from '../../internal/options';
+import { createColumnReader } from './columns';
 import type { ValuePositions } from './motion';
 import { useAnimatedModel } from './useAnimatedModel';
 
@@ -152,6 +151,9 @@ function usePrepared<T extends object>(
   xOpts: XAxisOptions | null,
 ): Prepared {
   const { data, xKey, yKey } = props;
+  const incremental = props.incremental ?? false;
+  // Reads the columns; keeps them between renders for `incremental` appends.
+  const [reader] = useState(createColumnReader);
   const configSignature = props.series
     ? seriesSignature(props.series as unknown as SeriesConfig<object>[])
     : '';
@@ -183,16 +185,21 @@ function usePrepared<T extends object>(
       devWarn(`xKey "${xKey}" does not exist on the first datum.`);
     }
     const type = forcedType ?? detectDimensionType(data, xKey);
-    let values =
-      type === 'time'
-        ? timeColumn(data, xKey)
-        : type === 'number'
-          ? numericColumn(data, xKey)
-          : new Float64Array(0);
+    const keys = configs.map((c) => String(c.key));
+    const read = reader(
+      data,
+      `${type}\u0002${xKey}\u0002${signature}`,
+      type === 'category' ? null : xKey,
+      type,
+      keys,
+      incremental,
+    );
+    const appendable = read.appendable;
+    let values = read.values;
+    let columns = read.columns;
     let labels = type === 'category' ? labelColumn(data, xKey) : [];
-    let columns = configs.map((c) => numericColumn(data, c.key as never));
     let order: Uint32Array | null = null;
-    if (type !== 'category' && !isSortedAscending(values)) {
+    if (type !== 'category' && !appendable && !isSortedAscending(values)) {
       order = sortIndices(values);
       values = permute(values, order);
       columns = columns.map((c) => permute(c, order as Uint32Array));
@@ -215,7 +222,7 @@ function usePrepared<T extends object>(
     };
     return { type, values, labels, order, raw, columns, configs };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, xKey, signature, forcedType, utc]);
+  }, [data, xKey, signature, forcedType, utc, incremental]);
 }
 
 type DatumColors = readonly ((string | undefined)[] | undefined)[] | null;
