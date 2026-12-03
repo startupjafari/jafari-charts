@@ -85,6 +85,12 @@ export interface ChartViewProps {
   legendForSingle?: boolean;
   /** Controlled emphasis: the series with this id stays, others fade (`null` = none). */
   highlightedSeries?: string | null;
+  /**
+   * Marks morph from one render to the next only when this value changes (e.g. the data,
+   * not the zoom). Charts that animate their own scales pass a constant: after the entry
+   * animation their marks are drawn as given. Default: every change morphs.
+   */
+  morphKey?: unknown;
 }
 
 export interface SurfaceHandlers {
@@ -245,6 +251,7 @@ export function ChartView(props: ChartViewProps) {
     maxComplexity: root.animation.maxComplexity,
     ready: root.ready,
     sizeKey: `${width}x${height}`,
+    morphKey: props.morphKey,
   });
 
   const setActive = useCallback(

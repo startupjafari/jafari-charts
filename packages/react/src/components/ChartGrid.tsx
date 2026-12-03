@@ -39,6 +39,7 @@ export const ChartGrid = memo(function ChartGrid({
               x2={plot.x + plot.width}
               y1={snap(t.position)}
               y2={snap(t.position)}
+              opacity={t.opacity}
             />
           ))
         : null}
@@ -50,6 +51,7 @@ export const ChartGrid = memo(function ChartGrid({
               y2={plot.y + plot.height}
               x1={snap(t.position)}
               x2={snap(t.position)}
+              opacity={t.opacity}
             />
           ))
         : null}

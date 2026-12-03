@@ -36,7 +36,11 @@ function tickText(t: AxisTick, x: number, shift: number, baseline?: 'hanging' | 
   ));
 }
 
-/** Generic axis: tick labels along one edge of the plot, optional baseline. */
+/**
+ * Generic axis: tick labels along one edge of the plot, optional baseline. Labels are keyed
+ * by value, so while a chart animates its scale they move with it, and fading ticks
+ * (`opacity`) leave or enter smoothly.
+ */
 export const ChartAxis = memo(function ChartAxis({
   position,
   ticks: ticksProp,
@@ -104,6 +108,7 @@ export const ChartAxis = memo(function ChartAxis({
             y={position === 'bottom' ? edge + tickPadding : edge - tickPadding}
             textAnchor={t.anchor}
             dominantBaseline={position === 'bottom' ? 'hanging' : undefined}
+            opacity={t.opacity}
           >
             {position === 'bottom'
               ? tickText(t, t.position, 0, 'hanging')
@@ -116,6 +121,7 @@ export const ChartAxis = memo(function ChartAxis({
             y={t.position}
             textAnchor={position === 'left' ? 'end' : 'start'}
             dominantBaseline="central"
+            opacity={t.opacity}
           >
             {tickText(t, x, (1 - lines) / 2, 'central')}
           </text>

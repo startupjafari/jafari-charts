@@ -1,5 +1,4 @@
 import {
-  buildCartesianModel,
   clampDomain,
   detectDimensionType,
   formatAuto,
@@ -59,6 +58,16 @@ import type {
   ZoomOptions,
 } from './types';
 import { resolveOption, valueAxisSpec } from '../../internal/options';
+import type { ValuePositions } from './motion';
+import { useAnimatedModel } from './useAnimatedModel';
+
+/** ChartView morphs marks only on entry: this chart animates its own parameters. */
+const OWN_MOTION = 'cartesian';
+
+const sameExtent = (
+  a: readonly [number, number] | null | undefined,
+  b: readonly [number, number] | null | undefined,
+) => a === b || (!!a && !!b && a[0] === b[0] && a[1] === b[1]);
 
 const DASHES = ['', '6 4', '2 3', '8 3 2 3', '1 3', '10 4'];
 
@@ -353,6 +362,18 @@ export function CartesianChart<T extends object>({
     null,
     props.onXDomainChange,
   );
+  // A domain set by a drag, pinch or trackpad follows the hand: it is drawn at once.
+  const instantX = useRef<{
+    domain: readonly [number, number] | null;
+    bounds: readonly [number, number] | null;
+  } | null>(null);
+  const setX = useCallback(
+    (d: [number, number] | null, instant?: boolean) => {
+      instantX.current = instant ? { domain: d, bounds } : null;
+      setXDomain(d);
+    },
+    [setXDomain, bounds],
+  );
   const limits = useMemo(
     () =>
       bounds ? { bounds, minSpan: (bounds[1] - bounds[0]) * (zoomOpts?.minSpan ?? 0.01) } : null,
@@ -383,7 +404,7 @@ export function CartesianChart<T extends object>({
   const y2KeyDeps = JSON.stringify(y2Opts);
   const domainLo = domain?.[0];
   const domainHi = domain?.[1];
-  const model = useMemo(() => {
+  const baseSpec = useMemo(() => {
     const spec: CartesianSpec = {
       width: root.width,
       height: root.height,
@@ -427,7 +448,7 @@ export function CartesianChart<T extends object>({
       ...(minimal ? { padding: { top: 4, right: 4, bottom: 4, left: 4 } } : {}),
     };
     if (preset.type === 'bar' && prepared.type === 'time') spec.x.band = true;
-    return buildCartesianModel(spec);
+    return spec;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     root.width,
@@ -456,33 +477,52 @@ export function CartesianChart<T extends object>({
     xOpts?.maxLines,
   ]);
 
-  const adapter = useCartesianAdapter(
-    model,
+  // The view's parameters animate; the marks are laid out again at every frame.
+  const positions = useMemo<ValuePositions>(
+    () =>
+      prepared.type === 'category'
+        ? { kind: 'category', labels: prepared.labels }
+        : { kind: 'continuous', values: prepared.values },
+    [prepared],
+  );
+  const pending = instantX.current;
+  const { model, frame } = useAnimatedModel({
+    root,
+    spec: baseSpec,
+    positions,
+    x: bounds && bounds[1] > bounds[0] ? (domain ?? bounds) : null,
+    xInstant:
+      pending !== null && sameExtent(pending.domain, xDomain) && sameExtent(pending.bounds, bounds),
+  });
+
+  const mode = tooltipOpts?.mode ?? preset.tooltipMode ?? 'shared';
+  const tooltip = useCartesianTooltip(
     prepared,
     specs,
     root,
     props as unknown as InternalCartesianProps<object>,
     preset,
-    tooltipOpts?.mode ?? preset.tooltipMode ?? 'shared',
+    mode,
   );
-  const frame = model.frame;
+  const adapter = useCartesianAdapter(model, prepared, specs, tooltip, preset, mode);
   const horizontal = model.orientation === 'horizontal';
   const valueScale = (horizontal ? frame.x : frame.y) as LinearScale;
   const showZero =
     valueScale.kind === 'linear' && valueScale.domain[0] < 0 && valueScale.domain[1] > 0;
   const zero = showZero ? valueScale.map(0) : null;
 
+  // From the settled data only: the table does not change while the view animates.
   const table = useMemo<DataTable | undefined>(() => {
     const limit = typeof props.accessibilityTable === 'number' ? props.accessibilityTable : 60;
     if (
       minimal ||
       props.accessibilityTable === false ||
-      (model.length > limit && props.accessibilityTable !== true)
+      (count > limit && props.accessibilityTable !== true)
     )
       return undefined;
     const rows: string[][] = [];
-    for (let p = 0; p < Math.min(model.length, limit); p++) {
-      const title = adapter.tooltip({ position: p, series: -1, x: 0, y: 0 });
+    for (let p = 0; p < Math.min(count, limit); p++) {
+      const title = tooltip.data({ position: p, series: -1, x: 0, y: 0 });
       if (title)
         rows.push([
           title.title,
@@ -490,7 +530,7 @@ export function CartesianChart<T extends object>({
         ]);
     }
     return { columns: [root.messages.category, ...specs.map((s) => s.label)], rows };
-  }, [adapter, model.length, minimal, props.accessibilityTable, specs, root.messages.category]);
+  }, [tooltip, count, minimal, props.accessibilityTable, specs, root.messages.category]);
 
   // Zoom & brush: a continuous x domain, or a window of categories (in category units:
   // band i spans [i, i + 1]; fractional zoom steps accumulate between whole categories).
@@ -498,8 +538,7 @@ export function CartesianChart<T extends object>({
     window: readonly [number, number] | null;
     domain: [number, number];
   } | null>(null);
-  const title = (p: number) =>
-    adapter.tooltip({ position: p, series: -1, x: 0, y: 0 })?.title ?? '';
+  const title = tooltip.title;
   const brushAxis = continuous || banded ? (horizontal ? 'y' : 'x') : null;
   let axes: ZoomAxis[] = [];
   if (continuous && limits) {
@@ -511,7 +550,7 @@ export function CartesianChart<T extends object>({
         minSpan: limits.minSpan,
         domain,
         pixels: [plotX.x, plotX.x + plotX.width],
-        set: setXDomain,
+        set: setX,
       },
     ];
   } else if (banded && count > 1) {
@@ -656,6 +695,7 @@ export function CartesianChart<T extends object>({
       }}
       {...(gestures.handlers ? { surfaceHandlers: gestures.handlers } : {})}
       legendForSingle={Boolean(props.legend)}
+      morphKey={OWN_MOTION}
       {...(props.syncId ? { syncId: props.syncId } : {})}
       {...(props.highlightedSeries !== undefined
         ? { highlightedSeries: props.highlightedSeries }
@@ -719,17 +759,25 @@ export function CartesianChart<T extends object>({
   );
 }
 
-function useCartesianAdapter(
-  model: CartesianModel,
+interface CartesianTooltip {
+  /** Tooltip rows of a position (the settled values: they never animate). */
+  data(active: ActiveItem): TooltipData | null;
+  /** Formatted x of a position. */
+  title(position: number): string;
+}
+
+/** Tooltip texts from the settled data; stable while the view animates. */
+function useCartesianTooltip(
   prepared: Prepared,
   specs: CartesianSeriesSpec[],
   root: ChartRoot,
   props: InternalCartesianProps<object>,
   preset: CartesianPreset,
   mode: 'shared' | 'item',
-): ChartAdapter {
+): CartesianTooltip {
   const { valueFormatter, xFormatter } = props;
-  return useMemo<ChartAdapter>(() => {
+  return useMemo<CartesianTooltip>(() => {
+    const count = Math.max(prepared.values.length, prepared.labels.length);
     const visible = specs.map((s, i) => (s.visible !== false ? i : -1)).filter((i) => i >= 0);
     const dateFmt =
       prepared.type === 'time'
@@ -753,28 +801,22 @@ function useCartesianAdapter(
       if (prepared.type === 'number') return formatAuto(prepared.values[p] as number, root.locale);
       return prepared.labels[p] ?? '';
     };
-    const anchor = (p: number, si: number): ActiveItem => {
-      const along = model.position(p);
-      let y = model.frame.plot.y + model.frame.plot.height / 2;
-      let x = along;
-      const pts = (si >= 0 ? [si] : visible)
-        .map((i) => model.point(i, p))
-        .filter((q): q is { x: number; y: number } => q !== null);
-      if (pts.length) {
-        if (model.orientation === 'horizontal') {
-          x = Math.max(...pts.map((q) => q.x));
-          y = along;
-        } else y = Math.min(...pts.map((q) => q.y));
-      } else if (model.orientation === 'horizontal') {
-        x = model.frame.plot.x + model.frame.plot.width / 2;
-        y = along;
-      }
-      return { position: p, series: si, x, y };
-    };
     const expand = preset.stackOffset === 'expand';
-    const tooltip = (a: ActiveItem): TooltipData | null => {
+    const totalFooter = (p: number) => {
+      let total = 0;
+      let any = false;
+      for (const i of visible) {
+        const v = specs[i]?.values[p] as number;
+        if (Number.isFinite(v)) {
+          total += v;
+          any = true;
+        }
+      }
+      return any ? `${root.messages.total}: ${fmtValue(total, visible[0] ?? 0)}` : undefined;
+    };
+    const data = (a: ActiveItem): TooltipData | null => {
       const p = a.position;
-      if (p < 0 || p >= model.length) return null;
+      if (p < 0 || p >= count) return null;
       const rows = visible
         .filter((i) => a.series < 0 || mode === 'shared' || i === a.series)
         .map((i) => {
@@ -804,17 +846,47 @@ function useCartesianAdapter(
         preset.footer?.(p) ?? (preset.stack && visible.length > 1 ? totalFooter(p) : undefined);
       return { title: title(p), rows, ...(footer ? { footer } : {}) };
     };
-    const totalFooter = (p: number) => {
-      let total = 0;
-      let any = false;
-      for (const i of visible) {
-        const v = specs[i]?.values[p] as number;
-        if (Number.isFinite(v)) {
-          total += v;
-          any = true;
-        }
+    return { data, title };
+  }, [
+    prepared,
+    specs,
+    root.locale,
+    root.messages,
+    valueFormatter,
+    xFormatter,
+    preset,
+    mode,
+    props.xAxis,
+  ]);
+}
+
+function useCartesianAdapter(
+  model: CartesianModel,
+  prepared: Prepared,
+  specs: CartesianSeriesSpec[],
+  tooltip: CartesianTooltip,
+  preset: CartesianPreset,
+  mode: 'shared' | 'item',
+): ChartAdapter {
+  return useMemo<ChartAdapter>(() => {
+    const visible = specs.map((s, i) => (s.visible !== false ? i : -1)).filter((i) => i >= 0);
+    const anchor = (p: number, si: number): ActiveItem => {
+      const along = model.position(p);
+      let y = model.frame.plot.y + model.frame.plot.height / 2;
+      let x = along;
+      const pts = (si >= 0 ? [si] : visible)
+        .map((i) => model.point(i, p))
+        .filter((q): q is { x: number; y: number } => q !== null);
+      if (pts.length) {
+        if (model.orientation === 'horizontal') {
+          x = Math.max(...pts.map((q) => q.x));
+          y = along;
+        } else y = Math.min(...pts.map((q) => q.y));
+      } else if (model.orientation === 'horizontal') {
+        x = model.frame.plot.x + model.frame.plot.width / 2;
+        y = along;
       }
-      return any ? `${root.messages.total}: ${fmtValue(total, visible[0] ?? 0)}` : undefined;
+      return { position: p, series: si, x, y };
     };
     const activeMarks = (a: ActiveItem): Mark[] => {
       const out: Mark[] = [];
@@ -873,7 +945,7 @@ function useCartesianAdapter(
         const h = model.hitTest(x, y, mode);
         return h ? anchor(h.position, h.series) : null;
       },
-      tooltip,
+      tooltip: tooltip.data,
       activeMarks,
       move,
       itemAt: (p, si = -1) => (p >= 0 && p < model.length ? anchor(p, si) : null),
@@ -895,18 +967,7 @@ function useCartesianAdapter(
         return p >= model.visible[0] && p <= model.visible[1] ? anchor(p, -1) : null;
       },
     };
-  }, [
-    model,
-    prepared,
-    specs,
-    root.locale,
-    root.messages,
-    valueFormatter,
-    xFormatter,
-    preset,
-    mode,
-    props.xAxis,
-  ]);
+  }, [model, prepared, specs, tooltip, preset, mode]);
 }
 
 /**

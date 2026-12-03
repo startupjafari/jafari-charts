@@ -39,16 +39,20 @@ const scenarios = {
     15,
   ],
   // 20 chart models; apps only pay for the models they import (see the app rows).
-  'core: everything (incl. chart models)': [all('@startupjafari/charts-core'), 39],
+  // 39 → 41 KB (Dec 2026, measured +1.6 KB): parametric motion — redirectable `Motion`,
+  // `TickFlow`, value carrying across data changes, animated cartesian views and presence.
+  'core: everything (incl. chart models)': [all('@startupjafari/charts-core'), 41],
   'react layer: LineChart (core external)': [
     use('LineChart', '@startupjafari/charts-react'),
     25,
     CORE_EXTERNAL,
   ],
   // 30 → 32 KB: 2D scatter zoom/brush, calendar range selection, controlled drill-down.
+  // 32 → 34 KB (Dec 2026, measured +2.0 KB): the cartesian motion driver (frame clock,
+  // animated model, per-axis tick flow, label-width motion).
   'react layer: all components (core external)': [
     all('@startupjafari/charts-react'),
-    32,
+    34,
     CORE_EXTERNAL,
   ],
   // Includes the stylesheet (~2.6 KB) and the Kazakh ICU fallback (~1.2 KB).
@@ -59,12 +63,16 @@ const scenarios = {
   // with hyphen breaks, multi-line axis layout and <tspan> rendering, ~0.6 KB), integer
   // value ticks (~0.1 KB) and per-bar `colorBy` colours (~0.2 KB); the cartesian engine
   // ships them to every cartesian chart. The same +1 KB applies to the two rows below.
-  'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 38],
+  // 38 → 42 KB (Dec 2026, measured +3.4 KB): cartesian charts animate their parameters
+  // (x and value domains, series presence, values carried along x) instead of tweening
+  // marks after the entry, with ticks flowing on the moving scales; the mark tween stays
+  // for the entry animation. The same +4 KB applies to the two rows below.
+  'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 42],
   'app: AreaChart + BarChart + Sparkline': [
     use('AreaChart, BarChart, Sparkline', '@startupjafari/charts'),
-    38,
+    42,
   ],
-  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 71],
+  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 75],
   'canvas renderer (lazy chunk, core external)': [
     all('@startupjafari/charts-canvas'),
     3,

@@ -642,6 +642,8 @@ export function ScatterChart<T extends object>(props: ScatterChartProps<T>): Rea
       }}
       {...(gestures.handlers ? { surfaceHandlers: gestures.handlers } : {})}
       controls={gestures.controls}
+      // Points morph when the data or the shown groups change; zoom and pan draw at once.
+      morphKey={groups}
       overlay={<BrushOverlay plot={plot} />}
       background={
         <>
