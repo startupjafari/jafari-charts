@@ -64,7 +64,7 @@ scripts           build helpers (vite-lib, size, pack-check, screenshots)
 
 ## Releasing
 
-The eight packages in `packages/*` share one version. Apps and benchmarks are private. The
+The nine packages in `packages/*` share one version. Apps and benchmarks are private. The
 Vue and Svelte adapters (`packages/vue`, `packages/svelte`) were added after 1.0.0: configure
 npm trusted publishing for them before their first release.
 
@@ -93,7 +93,7 @@ npm trusted publishing for them before their first release.
    creates the GitHub release from the `CHANGELOG.md` section and its compare link. Running the workflow by
    hand, or a pull request touching it, does everything except publishing.
 
-   npm credentials: configure npm trusted publishing for each of the eight packages
+   npm credentials: configure npm trusted publishing for each of the nine packages
    (package settings → Trusted Publisher → GitHub Actions, repository
    `startupjafari/jafari-charts`, workflow `release.yml`); until then the workflow uses the
    `NPM_TOKEN` secret (a granular token with read and write access to `@startupjafari`):
