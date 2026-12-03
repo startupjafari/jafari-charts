@@ -138,14 +138,17 @@ function PolarPie<T extends object>(
     [hidden, hiddenList, setHidden],
   );
 
+  // Default: percentages inside a pie, none on a donut (its centre shows the value).
   const labelMode =
     props.labels === true
       ? 'inside'
-      : props.labels === false || props.labels === undefined
-        ? props.donut
-          ? 'none'
-          : 'inside'
-        : props.labels;
+      : props.labels === false
+        ? 'none'
+        : props.labels === undefined
+          ? props.donut
+            ? 'none'
+            : 'inside'
+          : props.labels;
   const fmtValue = useCallback(
     (v: number) => (valueFormatter ? valueFormatter(v) : formatAuto(v, root.locale)),
     [valueFormatter, root.locale],

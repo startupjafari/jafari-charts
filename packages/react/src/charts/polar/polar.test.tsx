@@ -76,6 +76,11 @@ describe('PieChart', () => {
     );
     expect(outsideLabels).toContain('Students · 90%');
     expect(outsideLabels).toContain('Admins · <1%');
+    outside.unmount();
+    const none = render(
+      <PieChart data={roles} labelKey="role" valueKey="count" labels={false} animation={false} />,
+    );
+    expect(none.container.querySelectorAll('.jc-label')).toHaveLength(0);
   });
 
   it('keeps duplicate labels apart', () => {

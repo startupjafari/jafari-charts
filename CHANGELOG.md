@@ -137,6 +137,7 @@ keeps compiling and working after the upgrade. What to expect:
   could not follow them and the imported types were lost).
 - The npm README of `@startupjafari/charts` links to the changelog, licence and docs on
   GitHub instead of files that are not in the package.
+- `PieChart labels={false}` hides the slice labels (it drew them inside, as by default).
 
 ## [0.1.0] - 2026-11-27
 
