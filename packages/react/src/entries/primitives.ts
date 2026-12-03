@@ -5,7 +5,17 @@ export type {
   ChartProviderProps,
   AnimationOptions,
   Renderer,
+  RendererInput,
 } from '../providers/ChartProvider';
+export type {
+  MarkRenderer,
+  RendererModule,
+  RendererCreateOptions,
+  RenderOptions,
+  ColorResolver,
+} from '@startupjafari/charts-canvas';
+export { WEBGL_THRESHOLD } from '../internal/rendererChoice';
+export type { RendererDecision } from '../internal/rendererChoice';
 export { useChart, useOptionalChart } from '../providers/ChartContext';
 export type {
   ActiveItem,

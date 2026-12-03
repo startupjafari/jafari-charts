@@ -17,6 +17,7 @@ const CORE_EXTERNAL = [
   '@startupjafari/charts-core/internal',
   '@startupjafari/charts-themes',
   '@startupjafari/charts-canvas',
+  '@startupjafari/charts-webgl',
 ];
 
 /**
@@ -71,9 +72,13 @@ const scenarios = {
   // 34 → 36 KB (Dec 2026, measured +1.9 KB): the DrillDown component (see its row).
   // 36 → 41 KB (Dec 2026, measured +4.2 KB): the DrillDown morph (see its row) and the
   // scene that ChartView publishes to it.
+  // 41 → 42 KB (Dec 2026, measured +0.7 KB): pluggable renderers — the renderer decision
+  // (`'webgl'`, `'auto'` thresholds, GPU probe, fallback state, `data-jc-renderer`) and the
+  // canvas layer that loads Canvas 2D, WebGL or a custom `RendererModule`. The same +1 KB
+  // applies to the three app rows below.
   'react layer: all components (core external)': [
     all('@startupjafari/charts-react'),
-    41,
+    42,
     CORE_EXTERNAL,
   ],
   // Includes the stylesheet (~2.6 KB) and the Kazakh ICU fallback (~1.2 KB).
@@ -88,18 +93,32 @@ const scenarios = {
   // (x and value domains, series presence, values carried along x) instead of tweening
   // marks after the entry, with ticks flowing on the moving scales; the mark tween stays
   // for the entry animation. The same +4 KB applies to the two rows below.
-  'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 42],
+  'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 43],
   'app: AreaChart + BarChart + Sparkline': [
     use('AreaChart, BarChart, Sparkline', '@startupjafari/charts'),
-    42,
+    43,
   ],
   // 75 → 77 KB (Dec 2026, measured +2.1 KB): DrillDown and its en/ru/kk strings.
   // 77 → 82 KB (Dec 2026, measured +4.2 KB): the DrillDown morph between any two charts.
-  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 82],
+  // 82 → 83 KB (Dec 2026, measured +0.7 KB): pluggable renderers (see the react layer row).
+  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 83],
   'canvas renderer (lazy chunk, core external)': [
     all('@startupjafari/charts-canvas'),
     3,
     ['@startupjafari/charts-core', '@startupjafari/charts-core/internal'],
+  ],
+  // WebGL2 renderer (Dec 2026, measured 7.4 KB): flattening path sink, stencil fills,
+  // instanced capsule strokes and symbols, gradients, shaders (~1 KB), the canvas fallback
+  // layer, context-loss handling and the WebGL2 probe. Loaded only by renderer="webgl" (or
+  // "auto" on a large scene with a hardware GPU), never part of the initial bundle.
+  'webgl renderer (lazy chunk, core + canvas external)': [
+    all('@startupjafari/charts-webgl'),
+    8,
+    [
+      '@startupjafari/charts-core',
+      '@startupjafari/charts-core/internal',
+      '@startupjafari/charts-canvas',
+    ],
   ],
   'export module': [all('@startupjafari/charts/export'), 4],
   'themes: tokens only': [

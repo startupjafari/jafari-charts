@@ -22,8 +22,8 @@
   },
   {
     "scenario": "react layer: LineChart (core external)",
-    "min KB": "47.8",
-    "gzip KB": "17.9",
+    "min KB": "49.1",
+    "gzip KB": "18.5",
     "budget KB": 25,
     "status": "ok"
   },
@@ -36,37 +36,44 @@
   },
   {
     "scenario": "react layer: all components (core external)",
-    "min KB": "116.4",
-    "gzip KB": "40.3",
-    "budget KB": 41,
+    "min KB": "117.8",
+    "gzip KB": "41.0",
+    "budget KB": 42,
     "status": "ok"
   },
   {
     "scenario": "app: LineChart (React layer + core it needs)",
-    "min KB": "113.0",
-    "gzip KB": "41.3",
-    "budget KB": 42,
+    "min KB": "114.3",
+    "gzip KB": "42.0",
+    "budget KB": 43,
     "status": "ok"
   },
   {
     "scenario": "app: AreaChart + BarChart + Sparkline",
-    "min KB": "113.8",
-    "gzip KB": "41.6",
-    "budget KB": 42,
+    "min KB": "115.1",
+    "gzip KB": "42.3",
+    "budget KB": 43,
     "status": "ok"
   },
   {
     "scenario": "app: everything from @startupjafari/charts",
-    "min KB": "228.0",
-    "gzip KB": "81.3",
-    "budget KB": 82,
+    "min KB": "229.4",
+    "gzip KB": "82.0",
+    "budget KB": 83,
     "status": "ok"
   },
   {
     "scenario": "canvas renderer (lazy chunk, core external)",
-    "min KB": "3.7",
-    "gzip KB": "1.7",
+    "min KB": "3.8",
+    "gzip KB": "1.8",
     "budget KB": 3,
+    "status": "ok"
+  },
+  {
+    "scenario": "webgl renderer (lazy chunk, core + canvas external)",
+    "min KB": "19.1",
+    "gzip KB": "7.4",
+    "budget KB": 8,
     "status": "ok"
   },
   {

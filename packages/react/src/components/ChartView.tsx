@@ -17,6 +17,7 @@ import {
 import { useEvent } from '../hooks/useControllableState';
 import { useMarkTransition } from '../hooks/useMarkTransition';
 import { useDrillScene } from '../internal/drillScene';
+import { useRendererDecision } from '../internal/rendererChoice';
 import { publishSync, readSync, subscribeSync } from '../internal/sync';
 import { useStoreSelector } from '../hooks/useStoreSelector';
 import type { BaseChartProps, ChartRoot } from '../internal/useChartRoot';
@@ -89,6 +90,11 @@ export interface ChartViewProps {
   clip?: boolean;
   /** Point count above which `renderer="auto"` switches to canvas (from benchmarks). */
   canvasThreshold?: number;
+  /**
+   * Point count above which `renderer="auto"` switches to WebGL on a hardware GPU
+   * (default `WEBGL_THRESHOLD`).
+   */
+  webglThreshold?: number;
   /** Controlled active position (`null` = none). */
   activePosition?: number | null;
   /** Called when the active item changes (pointer, touch, keyboard). */
@@ -240,13 +246,14 @@ export function ChartView(props: ChartViewProps) {
 
   // Large scenes get their static and interactive layers promoted to compositor
   // layers, so hover repaints never re-rasterise thousands of data marks.
-  const heavy = markComplexity(adapter.marks) > HEAVY_SCENE;
-  const rendererChoice =
-    root.renderer === 'auto'
-      ? markComplexity(adapter.marks) > (props.canvasThreshold ?? Number.POSITIVE_INFINITY)
-        ? 'canvas'
-        : 'svg'
-      : root.renderer;
+  const complexity = markComplexity(adapter.marks);
+  const heavy = complexity > HEAVY_SCENE;
+  const renderer = useRendererDecision(
+    root.renderer,
+    complexity,
+    props.canvasThreshold,
+    props.webglThreshold,
+  );
 
   const instance = useMemo<ChartInstance>(
     () => ({
@@ -261,7 +268,7 @@ export function ChartView(props: ChartViewProps) {
       series,
       toggleSeries: props.toggleSeries,
       adapter,
-      renderer: rendererChoice,
+      renderer: renderer.name,
       reducedMotion: !root.animation.enabled,
     }),
     [
@@ -276,7 +283,7 @@ export function ChartView(props: ChartViewProps) {
       series,
       props.toggleSeries,
       adapter,
-      rendererChoice,
+      renderer.name,
       root.animation.enabled,
     ],
   );
@@ -413,7 +420,7 @@ export function ChartView(props: ChartViewProps) {
     };
     el.addEventListener('wheel', listener, { passive: false });
     return () => el.removeEventListener('wheel', listener);
-  }, [onWheel, rendererChoice]);
+  }, [onWheel, renderer.raster]);
 
   const onPointerMove = (e: PointerEvent<SVGSVGElement>) => {
     if (handlers?.onPointerMove) {
@@ -518,6 +525,8 @@ export function ChartView(props: ChartViewProps) {
       data-jc-theme={root.themeMode}
       data-jc-scope={id}
       data-jc-loading={base.loading && !empty ? '' : undefined}
+      data-jc-renderer={renderer.name}
+      data-jc-renderer-reason={renderer.reason}
       style={{ ...root.themeStyle, ...base.style }}
       role="figure"
       aria-label={base.title ?? root.messages.chart}
@@ -546,7 +555,7 @@ export function ChartView(props: ChartViewProps) {
             onBlur={onBlur}
           >
             {showContent ? (
-              rendererChoice === 'canvas' ? (
+              renderer.raster ? (
                 <>
                   <svg
                     className="jc-surface"
@@ -564,6 +573,8 @@ export function ChartView(props: ChartViewProps) {
                     height={height}
                     clip={props.clip === false ? undefined : inflate(plot, pad)}
                     themeKey={root.themeMode}
+                    renderer={renderer.raster}
+                    onFallback={renderer.fallback}
                   />
                   <svg {...svgProps} style={{ position: 'absolute', left: 0, top: 0 }}>
                     <ActiveLayer chartId={id} />
