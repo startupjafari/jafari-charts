@@ -113,6 +113,16 @@ npm trusted publishing for them before their first release.
 
 ## Progress log
 
+### 2026-12-04 — release 1.0.0
+
+- 1.0.0 was never tagged on 2026-12-03, so the owner decided to release it with everything
+  merged since: the `[Unreleased]` notes (WebGL renderer, the eleven new chart types,
+  PDF/JSON export, plugins, `createChart` with the Vue and Svelte adapters, Benchmark Lab)
+  moved into the 1.0.0 section, dated 2026-12-04. `pnpm release:check` passes.
+- Published by the Release workflow from tag `v1.0.0` with the `NPM_TOKEN` secret;
+  `@startupjafari/charts-webgl`, `-vue` and `-svelte` are new on npm, so trusted publishing
+  can be configured for them only now.
+
 ### 2026-12-03 — release 1.0.0 prepared
 
 - Branch `release/v1.0.0`: smooth motion steps 1–3 (cartesian charts animate the view,

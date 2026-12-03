@@ -8,7 +8,96 @@ migration note.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
+The first stable release. From this version on the public API follows Semantic
+Versioning (see the README). Code that uses the charts, the components and the
+documented core utilities keeps working after the upgrade from 0.1.0. A few documented
+changes can affect other code, each with a migration note:
+
+- **Engine internals moved** (see "Changed" → "Packages"): `@startupjafari/charts-core`
+  (and `@startupjafari/charts/core`) now export an explicit public API. Chart models
+  such as `buildPieModel`, layout helpers and the other `@internal` names come from
+  `@startupjafari/charts-core/internal`, which has no stability promise.
+- **Small type-level changes** (see "Changed" → "Types"): `DURATION`, `lightTheme` and
+  `darkTheme` are read-only, and the unused type `Orientation` is removed. Only code
+  that wrote into these constants or imported `Orientation` needs a change.
+- **Deprecations** (see "Deprecated"): `texts` on `FunnelChart` / `TreemapChart`,
+  `lightTheme` / `darkTheme` and `TreemapChart onDrilldown` keep working in 1.x and are
+  removed in 2.0.
+
+What else to expect:
+
+- Cartesian charts now animate zoom, pan, new data and hidden series differently (see
+  "Changed"); the `animation` prop and its options are unchanged, and
+  `animation={false}` still turns every animation off.
+- Type-level note: `ChartMessages` gained required strings (`drilldown`, `drillLevel` and
+  the texts of the new chart types: `count`, `range`, `open`, `high`, `low`, `close`,
+  `volume`, `task`, `duration`, `progress`, `dependsOn`). Overrides passed to `messages` or
+  `ChartProvider` are `Partial` and need no change; only a variable you typed as a complete
+  `ChartMessages` (for example a locale of your own) must add them.
+- Type-level note: `ChartInstance.renderer` (from `useChart()`) is now
+  `'svg' | 'canvas' | 'webgl' | (string & {})`; a `switch` that was exhaustive over
+  `'svg' | 'canvas'` needs a default branch.
+
 ### Added
+
+#### Charts (`@startupjafari/charts`, `@startupjafari/charts-react`)
+
+- `DrillDown`: drill-down between charts. Clicking an item shows its children as the
+  next level, drawn by `render` with any chart (spread `{...level.drill}` into it to wire
+  the clicks and the loading and error states), to any depth. Breadcrumbs, a back button
+  and Backspace go back up; children are nested in the data or loaded on demand
+  (`loadChildren`, `isLeaf`, with retry); the path is controlled (`path` /
+  `onPathChange`) or uncontrolled (`defaultPath`); `onLeafClick` for items without
+  children; focus and a live region follow the level. Also available as the
+  `@startupjafari/charts-react/drilldown` subpath.
+- `DrillDown` morph (`transition`, default `"morph"`): the clicked shape is cut into one
+  piece per mark of the next level (slices into thinner slices, bars into thinner bars,
+  a slice into bars) and each piece flows into its mark, changing colour on the way;
+  going up, the marks gather back into the shape they came from. Works with every chart
+  of the library, with no chart-specific code. Levels without a chart, still loading, or
+  with more than 400 marks use `"zoom"` (the next level grows out of the clicked point).
+- `ChartView` `morphKey`: marks tween only when this key changes (for custom charts built
+  on `ChartView`).
+- Messages `drilldown` and `drillLevel` in en, ru and kk.
+
+#### Core (`@startupjafari/charts-core`)
+
+- `AxisTick.opacity` and `CartesianFrame.labelWidths` (public types the React layer
+  exposes): the opacity of a flowing tick and the measured label column widths.
+- `@startupjafari/charts-core/internal`: the engine internals the sibling packages share,
+  **with no stability promise** (outside Semantic Versioning, may change in any release).
+  The motion engine of this release lives there and is not public API: `createMotion` /
+  `createDomainMotion` (redirectable, additive animation that keeps its momentum when the
+  target changes mid-way), `createTickFlow` (axis ticks that ride a moving scale and fade
+  in and out), `carryValues` / `carryCategories` (match previous values to new data by x
+  or by label), `cartesianDomains(spec)`, `CartesianSpec.view`, `AxisSpec.tickDomain`,
+  `CartesianSeriesSpec.presence` and `FrameOptions.labelWidths`.
+
+#### Themes (`@startupjafari/charts-themes`)
+
+- `lightTokens` / `darkTokens`: the default token values under names that say what they
+  are (tokens, not a `Theme`), typed `Readonly<ThemeTokens>`. They replace `lightTheme` /
+  `darkTheme` (see "Deprecated"); also exported from `@startupjafari/charts`.
+
+#### Documentation site and playground
+
+- Drill-down page with six examples, among them "Any chart at any level".
+- Kazakh (`#/kk/…`) as a third site language next to English and Russian, with browser
+  language detection; the playground interface is available in English, Russian and
+  Kazakh too.
+- The "Motion" playground scene: zoom presets and drag, live data, new data, hiding
+  stacked and grouped series, a category window.
+- "Upgrading from 0.1" section on the Installation page.
+
+#### Tooling
+
+- Release workflow: pushing a `vX.Y.Z` tag checks the versions, runs
+  `pnpm release:check`, publishes the packages to npm with provenance and creates the
+  GitHub release from this changelog.
+
+#### More charts, renderers, export, plugins and adapters
 
 - `HistogramChart`: bins raw values (numbers, or rows with `valueKey` / `series`) in the core —
   Sturges (default), Freedman–Diaconis, Scott, a bin count with round widths, or explicit
@@ -130,118 +219,6 @@ props)` → `{ update, destroy, ready }` at `@startupjafari/charts/vanilla` (and
 
 ### Changed
 
-- Large line and area charts: only the visible x window is decimated, on a bucket grid that
-  stays put while panning, and the result is cached. The default `lttb` method runs on a
-  min-max preselection above about 8 points per pixel (MinMaxLTTB), so spikes are never
-  dropped; `minmax` keeps the first, lowest, highest and last point of every bucket. Gaps
-  stay gaps.
-- Faster and leaner large data (measured with `pnpm bench` steps): columns are read in one
-  pass over the rows; stacks and value domains are reused across animation frames; value
-  extents and decimation reuse their work on pans and appends; unstacked series no longer
-  allocate a zero baseline. With 1 M points, replacing the data takes 40–60% less time,
-  pans are 2–3× cheaper and the heap is 15–25% smaller; with `incremental`, appending 100
-  points to a 1 M-point line takes ~10× less time.
-- New data above 250 000 values (positions × series) is drawn at once instead of morphing
-  point by point; domains, ticks and series presence still animate.
-- Types: `ChartInstance.renderer` (from `useChart()`) is now
-  `'svg' | 'canvas' | 'webgl' | (string & {})` — the effective renderer after `'auto'`
-  and fallbacks. Code that switches exhaustively over `'svg' | 'canvas'` needs a default
-  branch.
-- Bundle size: the plugin slots add about 0.7 KB gzip to each chart; the lazily loaded
-  export module grows from 2.5 to 11.5 KB with the PDF writer.
-
-### Fixed
-
-- Cartesian presets with per-datum arrays (the Waterfall chart's tops, bases and colours)
-  follow the sort order of unsorted time or number x values.
-
-## [1.0.0] - 2026-12-03
-
-The first stable release. From this version on the public API follows Semantic
-Versioning (see the README). Code that uses the charts, the components and the
-documented core utilities keeps working after the upgrade from 0.1.0. A few documented
-changes can affect other code, each with a migration note:
-
-- **Engine internals moved** (see "Changed" → "Packages"): `@startupjafari/charts-core`
-  (and `@startupjafari/charts/core`) now export an explicit public API. Chart models
-  such as `buildPieModel`, layout helpers and the other `@internal` names come from
-  `@startupjafari/charts-core/internal`, which has no stability promise.
-- **Small type-level changes** (see "Changed" → "Types"): `DURATION`, `lightTheme` and
-  `darkTheme` are read-only, and the unused type `Orientation` is removed. Only code
-  that wrote into these constants or imported `Orientation` needs a change.
-- **Deprecations** (see "Deprecated"): `texts` on `FunnelChart` / `TreemapChart`,
-  `lightTheme` / `darkTheme` and `TreemapChart onDrilldown` keep working in 1.x and are
-  removed in 2.0.
-
-What else to expect:
-
-- Cartesian charts now animate zoom, pan, new data and hidden series differently (see
-  "Changed"); the `animation` prop and its options are unchanged, and
-  `animation={false}` still turns every animation off.
-- Type-level note: `ChartMessages` gained two required strings, `drilldown` and
-  `drillLevel`. Overrides passed to `messages` or `ChartProvider` are `Partial` and need
-  no change; only a variable you typed as a complete `ChartMessages` (for example a
-  locale of your own) must add the two strings.
-
-### Added
-
-#### Charts (`@startupjafari/charts`, `@startupjafari/charts-react`)
-
-- `DrillDown`: drill-down between charts. Clicking an item shows its children as the
-  next level, drawn by `render` with any chart (spread `{...level.drill}` into it to wire
-  the clicks and the loading and error states), to any depth. Breadcrumbs, a back button
-  and Backspace go back up; children are nested in the data or loaded on demand
-  (`loadChildren`, `isLeaf`, with retry); the path is controlled (`path` /
-  `onPathChange`) or uncontrolled (`defaultPath`); `onLeafClick` for items without
-  children; focus and a live region follow the level. Also available as the
-  `@startupjafari/charts-react/drilldown` subpath.
-- `DrillDown` morph (`transition`, default `"morph"`): the clicked shape is cut into one
-  piece per mark of the next level (slices into thinner slices, bars into thinner bars,
-  a slice into bars) and each piece flows into its mark, changing colour on the way;
-  going up, the marks gather back into the shape they came from. Works with every chart
-  of the library, with no chart-specific code. Levels without a chart, still loading, or
-  with more than 400 marks use `"zoom"` (the next level grows out of the clicked point).
-- `ChartView` `morphKey`: marks tween only when this key changes (for custom charts built
-  on `ChartView`).
-- Messages `drilldown` and `drillLevel` in en, ru and kk.
-
-#### Core (`@startupjafari/charts-core`)
-
-- `AxisTick.opacity` and `CartesianFrame.labelWidths` (public types the React layer
-  exposes): the opacity of a flowing tick and the measured label column widths.
-- `@startupjafari/charts-core/internal`: the engine internals the sibling packages share,
-  **with no stability promise** (outside Semantic Versioning, may change in any release).
-  The motion engine of this release lives there and is not public API: `createMotion` /
-  `createDomainMotion` (redirectable, additive animation that keeps its momentum when the
-  target changes mid-way), `createTickFlow` (axis ticks that ride a moving scale and fade
-  in and out), `carryValues` / `carryCategories` (match previous values to new data by x
-  or by label), `cartesianDomains(spec)`, `CartesianSpec.view`, `AxisSpec.tickDomain`,
-  `CartesianSeriesSpec.presence` and `FrameOptions.labelWidths`.
-
-#### Themes (`@startupjafari/charts-themes`)
-
-- `lightTokens` / `darkTokens`: the default token values under names that say what they
-  are (tokens, not a `Theme`), typed `Readonly<ThemeTokens>`. They replace `lightTheme` /
-  `darkTheme` (see "Deprecated"); also exported from `@startupjafari/charts`.
-
-#### Documentation site and playground
-
-- Drill-down page with six examples, among them "Any chart at any level".
-- Kazakh (`#/kk/…`) as a third site language next to English and Russian, with browser
-  language detection; the playground interface is available in English, Russian and
-  Kazakh too.
-- The "Motion" playground scene: zoom presets and drag, live data, new data, hiding
-  stacked and grouped series, a category window.
-- "Upgrading from 0.1" section on the Installation page.
-
-#### Tooling
-
-- Release workflow: pushing a `vX.Y.Z` tag checks the versions, runs
-  `pnpm release:check`, publishes the packages to npm with provenance and creates the
-  GitHub release from this changelog.
-
-### Changed
-
 #### Charts
 
 - Cartesian charts (line, area, bar and their stacked, grouped and combo forms) animate
@@ -328,6 +305,28 @@ What else to expect:
 - The site reads the library version from `@startupjafari/charts`; status notes describe
   the 1.0 stability promise.
 
+#### Large data, renderers and bundle size
+
+- Large line and area charts: only the visible x window is decimated, on a bucket grid that
+  stays put while panning, and the result is cached. The default `lttb` method runs on a
+  min-max preselection above about 8 points per pixel (MinMaxLTTB), so spikes are never
+  dropped; `minmax` keeps the first, lowest, highest and last point of every bucket. Gaps
+  stay gaps.
+- Faster and leaner large data (measured with `pnpm bench` steps): columns are read in one
+  pass over the rows; stacks and value domains are reused across animation frames; value
+  extents and decimation reuse their work on pans and appends; unstacked series no longer
+  allocate a zero baseline. With 1 M points, replacing the data takes 40–60% less time,
+  pans are 2–3× cheaper and the heap is 15–25% smaller; with `incremental`, appending 100
+  points to a 1 M-point line takes ~10× less time.
+- New data above 250 000 values (positions × series) is drawn at once instead of morphing
+  point by point; domains, ticks and series presence still animate.
+- Types: `ChartInstance.renderer` (from `useChart()`) is now
+  `'svg' | 'canvas' | 'webgl' | (string & {})` — the effective renderer after `'auto'`
+  and fallbacks. Code that switches exhaustively over `'svg' | 'canvas'` needs a default
+  branch.
+- Bundle size: the plugin slots add about 0.7 KB gzip to each chart; the lazily loaded
+  export module grows from 2.5 to 11.5 KB with the PDF writer.
+
 ### Deprecated
 
 Deprecated names keep working in 1.x and are removed in 2.0.
@@ -356,6 +355,8 @@ Deprecated names keep working in 1.x and are removed in 2.0.
 - The npm README of `@startupjafari/charts` links to the changelog, licence and docs on
   GitHub instead of files that are not in the package.
 - `PieChart labels={false}` hides the slice labels (it drew them inside, as by default).
+- Cartesian presets with per-datum arrays (the Waterfall chart's tops, bases and colours)
+  follow the sort order of unsorted time or number x values.
 
 ## [0.1.0] - 2026-11-27
 
