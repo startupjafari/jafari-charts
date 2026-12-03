@@ -67,7 +67,7 @@ describe('createChart', () => {
   });
 
   it('loads every named type', async () => {
-    expect(CHART_TYPES).toHaveLength(20);
+    expect(CHART_TYPES).toHaveLength(31);
     expect(isChartType('donut')).toBe(true);
     expect(isChartType('toString')).toBe(false);
     for (const type of CHART_TYPES) expect(typeof (await loadChart(type))).toBe('function');

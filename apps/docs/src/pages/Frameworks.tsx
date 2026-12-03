@@ -1,8 +1,18 @@
 import type { ReactNode } from 'react';
+import { CHART_TYPES } from '@startupjafari/charts/vanilla';
 import { useT, useText, type L } from '../i18n';
 import { Callout, Section } from '../ui/Callout';
 import { CodeBlock } from '../ui/CodeBlock';
 import { PageHeader } from '../ui/page-header';
+
+function TypeNames(): ReactNode {
+  return CHART_TYPES.map((type, i) => (
+    <span key={type}>
+      {i > 0 ? ', ' : null}
+      <code>{type}</code>
+    </span>
+  ));
+}
 
 interface PageText {
   lead: string;
@@ -40,14 +50,8 @@ const TEXT: L<PageText> = {
       ),
       types: (
         <p>
-          Type names: <code>line</code>, <code>area</code>, <code>stacked-area</code>,{' '}
-          <code>bar</code>, <code>horizontal-bar</code>, <code>grouped-bar</code>,{' '}
-          <code>stacked-bar</code>, <code>combo</code>, <code>sparkline</code>,{' '}
-          <code>waterfall</code>, <code>pie</code>, <code>donut</code>, <code>radial-progress</code>
-          , <code>gauge</code>, <code>scatter</code>, <code>radar</code>, <code>heatmap</code>,{' '}
-          <code>calendar-heatmap</code>, <code>funnel</code>, <code>treemap</code> (
-          <code>CHART_TYPES</code>). <code>DrillDown</code> takes a render function and is
-          React-only.
+          Type names: <TypeNames /> (<code>CHART_TYPES</code>). <code>DrillDown</code> takes a
+          render function and is React-only.
         </p>
       ),
     },
@@ -117,14 +121,8 @@ const TEXT: L<PageText> = {
       ),
       types: (
         <p>
-          Имена типов: <code>line</code>, <code>area</code>, <code>stacked-area</code>,{' '}
-          <code>bar</code>, <code>horizontal-bar</code>, <code>grouped-bar</code>,{' '}
-          <code>stacked-bar</code>, <code>combo</code>, <code>sparkline</code>,{' '}
-          <code>waterfall</code>, <code>pie</code>, <code>donut</code>, <code>radial-progress</code>
-          , <code>gauge</code>, <code>scatter</code>, <code>radar</code>, <code>heatmap</code>,{' '}
-          <code>calendar-heatmap</code>, <code>funnel</code>, <code>treemap</code> (
-          <code>CHART_TYPES</code>). <code>DrillDown</code> принимает функцию отрисовки и доступен
-          только в React.
+          Имена типов: <TypeNames /> (<code>CHART_TYPES</code>). <code>DrillDown</code> принимает
+          функцию отрисовки и доступен только в React.
         </p>
       ),
     },
@@ -196,14 +194,8 @@ const TEXT: L<PageText> = {
       ),
       types: (
         <p>
-          Түр атаулары: <code>line</code>, <code>area</code>, <code>stacked-area</code>,{' '}
-          <code>bar</code>, <code>horizontal-bar</code>, <code>grouped-bar</code>,{' '}
-          <code>stacked-bar</code>, <code>combo</code>, <code>sparkline</code>,{' '}
-          <code>waterfall</code>, <code>pie</code>, <code>donut</code>, <code>radial-progress</code>
-          , <code>gauge</code>, <code>scatter</code>, <code>radar</code>, <code>heatmap</code>,{' '}
-          <code>calendar-heatmap</code>, <code>funnel</code>, <code>treemap</code> (
-          <code>CHART_TYPES</code>). <code>DrillDown</code> салу функциясын қабылдайды және тек
-          React-те қолжетімді.
+          Түр атаулары: <TypeNames /> (<code>CHART_TYPES</code>). <code>DrillDown</code> салу
+          функциясын қабылдайды және тек React-те қолжетімді.
         </p>
       ),
     },

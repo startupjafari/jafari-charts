@@ -83,6 +83,9 @@ migration note.
 props)` → `{ update, destroy, ready }` at `@startupjafari/charts/vanilla` (and
   `@startupjafari/charts-react/vanilla`); a type name such as `'line'` loads its chart
   family on demand.
+- `createChart` also accepts `column`, `bubble`, `histogram`, `candlestick`, `timeline`,
+  `gantt`, `sunburst`, `sankey`, `tree`, `network` and `geo` (31 type names in
+  `CHART_TYPES`).
 - **`@startupjafari/charts-vue`**: a Vue 3 `<JafariChart>` component, and
   **`@startupjafari/charts-svelte`**: a `use:chart` action. Both mount the React
   implementation through `createChart` (React and React DOM are peer dependencies); they

@@ -61,11 +61,17 @@ must be numeric fields of your data type.
 
 ## Charts
 
-| Core                                                                                                                                                                    | Advanced                                                                                       | Professional                                                             |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `LineChart` · `AreaChart` · `BarChart` · `HorizontalBarChart` · `GroupedBarChart` · `StackedBarChart` · `DonutChart` · `PieChart` · `Sparkline` · `RadialProgressChart` | `HeatmapChart` · `RadarChart` · `ScatterChart` · `FunnelChart` · `TreemapChart` · `GaugeChart` | `WaterfallChart` · `ComboChart` · `CalendarHeatmap` · `StackedAreaChart` |
+| Family                  | Charts                                                                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cartesian               | `LineChart` · `AreaChart` · `StackedAreaChart` · `BarChart` · `ColumnChart` · `HorizontalBarChart` · `GroupedBarChart` · `StackedBarChart` · `ComboChart` · `WaterfallChart` · `Sparkline` |
+| Statistics and finance  | `HistogramChart` · `CandlestickChart` · `ScatterChart` · `BubbleChart`                                                                                                                     |
+| Parts of a whole        | `PieChart` · `DonutChart` · `FunnelChart` · `TreemapChart` · `SunburstChart`                                                                                                               |
+| Progress and comparison | `RadialProgressChart` · `GaugeChart` · `RadarChart`                                                                                                                                        |
+| Time                    | `TimelineChart` · `GanttChart` · `CalendarHeatmap` · `HeatmapChart`                                                                                                                        |
+| Flows, graphs and maps  | `SankeyChart` · `TreeChart` · `NetworkChart` · `GeoChart` (your own GeoJSON; no map data ships with the library)                                                                           |
 
-All 20 chart types are implemented, plus `DrillDown`, which turns any of them into levels
+All of them share tooltips, keyboard navigation, an accessible data table, en/ru/kk texts,
+themes and server rendering, and work with `DrillDown`, which turns any of them into levels
 of a drill-down. See [ROADMAP.md](ROADMAP.md) for project status.
 
 ### Drill-down between charts
@@ -296,7 +302,8 @@ export default { experimental: { optimizePackageImports: ['@startupjafari/charts
 Measured with Next.js 15 (`LineChart` + `DonutChart` imported in a Server
 Component): 41 KB of route JS with the option, 74 KB without it. Each chart
 family is also available as a subpath (`@startupjafari/charts-react/cartesian`, `/pie`,
-`/radial`, `/scatter`, `/radar`, `/heatmap`, `/funnel`, `/treemap`, `/drilldown`,
+`/radial`, `/scatter`, `/radar`, `/heatmap`, `/funnel`, `/treemap`, `/timeline`,
+`/sunburst`, `/sankey`, `/tree`, `/network`, `/geo`, `/drilldown`, `/plugins`,
 `/primitives`).
 
 ## Server rendering
@@ -314,15 +321,20 @@ without mismatches, then adapt to the real width. React components ship with the
 
 Measured with `pnpm size` (consumer build, minified + gzip, React external):
 
-| Import                                                   | gzip    |
-| -------------------------------------------------------- | ------- |
-| Base core (scales, geometry, curves, data, formatting)   | 11.2 KB |
-| React layer for `LineChart` (core external)              | 17.9 KB |
-| `LineChart` total (React layer + all math it uses + CSS) | 41.3 KB |
-| `DrillDown` (core external)                              | 8.0 KB  |
-| Everything from `@startupjafari/charts` (all charts)     | 81.3 KB |
-| Canvas renderer (lazy chunk)                             | 1.7 KB  |
-| Export module (separate entry)                           | 2.5 KB  |
+| Import                                                   | gzip     |
+| -------------------------------------------------------- | -------- |
+| Base core (scales, geometry, curves, data, formatting)   | 12.3 KB  |
+| React layer for `LineChart` (core external)              | 20.0 KB  |
+| `LineChart` total (React layer + all math it uses + CSS) | 46.0 KB  |
+| `DrillDown` (core external)                              | 8.0 KB   |
+| Everything from `@startupjafari/charts` (all charts)     | 114.3 KB |
+| `createChart` (vanilla; chart families load lazily)      | 1.6 KB   |
+| Canvas renderer (lazy chunk)                             | 1.8 KB   |
+| WebGL renderer (lazy chunk)                              | 7.4 KB   |
+| Export module with PDF and JSON (separate entry)         | 11.5 KB  |
+
+Apps pay only for the charts they import: the five hierarchy, flow, graph and map charts
+together add 48.3 KB to an app that uses only them; one `LineChart` stays at 46.0 KB.
 
 ## Performance
 

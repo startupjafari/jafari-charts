@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import type {
   AreaChartProps,
   BarChartProps,
+  ColumnChartProps,
   ComboChartProps,
   GroupedBarChartProps,
   HorizontalBarChartProps,
@@ -13,13 +14,22 @@ import type {
   StackedBarChartProps,
   WaterfallChartProps,
 } from '../charts/cartesian/charts';
+import type { CandlestickChartProps } from '../charts/cartesian/CandlestickChart';
+import type { HistogramChartProps } from '../charts/cartesian/HistogramChart';
 import type { FunnelChartProps } from '../charts/funnel/FunnelChart';
+import type { GeoChartProps } from '../charts/geo/GeoChart';
 import type { CalendarHeatmapProps } from '../charts/heatmap/CalendarHeatmap';
 import type { HeatmapChartProps } from '../charts/heatmap/HeatmapChart';
 import type { DonutChartProps, PieChartProps } from '../charts/polar/PieChart';
 import type { GaugeChartProps, RadialProgressChartProps } from '../charts/polar/RadialCharts';
+import type { NetworkChartProps } from '../charts/network/NetworkChart';
 import type { RadarChartProps } from '../charts/radar/RadarChart';
+import type { SankeyChartProps } from '../charts/sankey/SankeyChart';
+import type { BubbleChartProps } from '../charts/scatter/BubbleChart';
 import type { ScatterChartProps } from '../charts/scatter/ScatterChart';
+import type { SunburstChartProps } from '../charts/sunburst/SunburstChart';
+import type { GanttChartProps, TimelineChartProps } from '../charts/timeline/TimelineChart';
+import type { TreeChartProps } from '../charts/tree/TreeChart';
 import type { TreemapChartProps } from '../charts/treemap/TreemapChart';
 
 /** A data row when no row type is given. */
@@ -50,6 +60,17 @@ export interface ChartTypeProps<T extends object = ChartRow> {
   'calendar-heatmap': CalendarHeatmapProps<T>;
   funnel: FunnelChartProps<T>;
   treemap: TreemapChartProps<T>;
+  column: ColumnChartProps<T>;
+  bubble: BubbleChartProps<T>;
+  histogram: HistogramChartProps<T>;
+  candlestick: CandlestickChartProps<T>;
+  timeline: TimelineChartProps<T>;
+  gantt: GanttChartProps<T>;
+  sunburst: SunburstChartProps<T>;
+  sankey: SankeyChartProps<T>;
+  tree: TreeChartProps;
+  network: NetworkChartProps;
+  geo: GeoChartProps<T>;
 }
 
 /** Name of a chart type for `createChart` (`'line'`, `'donut'`, `'calendar-heatmap'`…). */
@@ -86,6 +107,17 @@ const LOADERS: Record<ChartType, Loader> = {
   'calendar-heatmap': pick(() => import('../entries/heatmap'), 'CalendarHeatmap'),
   funnel: pick(() => import('../entries/funnel'), 'FunnelChart'),
   treemap: pick(() => import('../entries/treemap'), 'TreemapChart'),
+  column: pick(cartesian, 'ColumnChart'),
+  bubble: pick(() => import('../entries/scatter'), 'BubbleChart'),
+  histogram: pick(cartesian, 'HistogramChart'),
+  candlestick: pick(cartesian, 'CandlestickChart'),
+  timeline: pick(() => import('../entries/timeline'), 'TimelineChart'),
+  gantt: pick(() => import('../entries/timeline'), 'GanttChart'),
+  sunburst: pick(() => import('../entries/sunburst'), 'SunburstChart'),
+  sankey: pick(() => import('../entries/sankey'), 'SankeyChart'),
+  tree: pick(() => import('../entries/tree'), 'TreeChart'),
+  network: pick(() => import('../entries/network'), 'NetworkChart'),
+  geo: pick(() => import('../entries/geo'), 'GeoChart'),
 };
 
 /** The chart types `createChart` accepts by name. */
