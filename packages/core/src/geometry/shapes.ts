@@ -442,7 +442,12 @@ export function drawSymbol(
   }
 }
 
-/** Closed or open polygon through the points. */
+/**
+ * Closed or open polygon through the points. A non-finite coordinate ends the current ring
+ * and the next finite point starts a new one, so one mark can hold several rings (map
+ * regions with islands and holes: holes wound opposite to their outer ring are cut out
+ * under the nonzero fill rule).
+ */
 export function drawPolygon(
   sink: PathSink,
   xs: ArrayLike<number>,
@@ -450,8 +455,20 @@ export function drawPolygon(
   closed = true,
 ): void {
   const n = Math.min(xs.length, ys.length);
-  if (n === 0) return;
-  sink.moveTo(xs[0] as number, ys[0] as number);
-  for (let i = 1; i < n; i++) sink.lineTo(xs[i] as number, ys[i] as number);
-  if (closed) sink.closePath();
+  let open = false;
+  for (let i = 0; i < n; i++) {
+    const x = xs[i] as number;
+    const y = ys[i] as number;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+      if (open && closed) sink.closePath();
+      open = false;
+      continue;
+    }
+    if (open) sink.lineTo(x, y);
+    else {
+      sink.moveTo(x, y);
+      open = true;
+    }
+  }
+  if (open && closed) sink.closePath();
 }

@@ -500,4 +500,127 @@ export const WHEN_TO_USE: Record<string, L<UseGuide>> = {
         'Барлық деңгейді бірден көру үшін `TreemapChart`, екі деңгейді қатар көру үшін `StackedBarChart` таңдаңыз.',
     },
   },
+  'sunburst-chart': {
+    en: {
+      good: [
+        'Part-to-whole across several levels of a hierarchy',
+        'Exploring a hierarchy level by level (click to zoom)',
+      ],
+      instead:
+        'For precise comparison of sizes use `TreemapChart`; for one level use `DonutChart`.',
+    },
+    ru: {
+      good: [
+        'Доли целого на нескольких уровнях иерархии',
+        'Исследование иерархии уровень за уровнем (приближение по нажатию)',
+      ],
+      instead:
+        'Для точного сравнения размеров подойдёт `TreemapChart`, для одного уровня — `DonutChart`.',
+    },
+    kk: {
+      good: [
+        'Иерархияның бірнеше деңгейіндегі тұтастың бөліктері',
+        'Иерархияны деңгейлеп зерттеу (басқанда жақындату)',
+      ],
+      instead:
+        'Өлшемдерді дәл салыстыру үшін `TreemapChart`, бір деңгей үшін `DonutChart` таңдаңыз.',
+    },
+  },
+  'sankey-chart': {
+    en: {
+      good: [
+        'Where amounts come from and where they go: budgets, energy, traffic',
+        'Conversion between stages that split and merge',
+      ],
+      instead: 'A single path of shrinking stages reads better as `FunnelChart`.',
+    },
+    ru: {
+      good: [
+        'Откуда приходят объёмы и куда уходят: бюджеты, энергия, трафик',
+        'Переходы между этапами, которые разветвляются и сливаются',
+      ],
+      instead: 'Один путь с убывающими этапами нагляднее в `FunnelChart`.',
+    },
+    kk: {
+      good: [
+        'Көлемдер қайдан келіп, қайда кетеді: бюджеттер, энергия, трафик',
+        'Тармақталып, қайта қосылатын кезеңдер арасындағы ауысулар',
+      ],
+      instead: 'Кішірейетін кезеңдердің бір жолы `FunnelChart` арқылы көрнекірек.',
+    },
+  },
+  'tree-chart': {
+    en: {
+      good: [
+        'The structure of a hierarchy: org charts, file trees, taxonomies',
+        'Large trees explored by collapsing and expanding branches',
+      ],
+      instead:
+        'When the sizes matter more than the structure use `TreemapChart` or `SunburstChart`.',
+    },
+    ru: {
+      good: [
+        'Структура иерархии: оргструктуры, деревья файлов, классификации',
+        'Большие деревья, которые изучают, сворачивая и разворачивая ветви',
+      ],
+      instead: 'Если размеры важнее структуры, подойдёт `TreemapChart` или `SunburstChart`.',
+    },
+    kk: {
+      good: [
+        'Иерархия құрылымы: ұйым құрылымы, файлдар ағашы, жіктемелер',
+        'Тармақтарды жинап, ашып зерттейтін үлкен ағаштар',
+      ],
+      instead:
+        'Құрылымнан гөрі өлшемдер маңызды болса, `TreemapChart` немесе `SunburstChart` таңдаңыз.',
+    },
+  },
+  'network-chart': {
+    en: {
+      good: [
+        'Relationships: who works with whom, what depends on what',
+        'Clusters and bridges in a graph of up to a few thousand nodes',
+      ],
+      instead: 'For flows with amounts use `SankeyChart`; for a strict hierarchy use `TreeChart`.',
+    },
+    ru: {
+      good: [
+        'Связи: кто с кем работает, что от чего зависит',
+        'Кластеры и мосты в графе до нескольких тысяч узлов',
+      ],
+      instead: 'Для потоков с объёмами подойдёт `SankeyChart`, для строгой иерархии — `TreeChart`.',
+    },
+    kk: {
+      good: [
+        'Байланыстар: кім кіммен жұмыс істейді, не неге тәуелді',
+        'Бірнеше мың түйінге дейінгі графтағы кластерлер мен көпірлер',
+      ],
+      instead: 'Көлемі бар ағындар үшін `SankeyChart`, қатаң иерархия үшін `TreeChart` таңдаңыз.',
+    },
+  },
+  'geo-chart': {
+    en: {
+      good: [
+        'Values by country, region or district (choropleth)',
+        'Places with an amount: cities, offices, events (bubbles)',
+      ],
+      instead:
+        'When geography is not the point, a sorted `HorizontalBarChart` compares regions more precisely.',
+    },
+    ru: {
+      good: [
+        'Значения по странам, регионам или районам (хороплет)',
+        'Места с величиной: города, офисы, события (пузырьки)',
+      ],
+      instead:
+        'Если география не главное, отсортированный `HorizontalBarChart` сравнивает регионы точнее.',
+    },
+    kk: {
+      good: [
+        'Елдер, өңірлер немесе аудандар бойынша мәндер (хороплет)',
+        'Шамасы бар орындар: қалалар, кеңселер, оқиғалар (көпіршіктер)',
+      ],
+      instead:
+        'География басты болмаса, сұрыпталған `HorizontalBarChart` өңірлерді дәлірек салыстырады.',
+    },
+  },
 };

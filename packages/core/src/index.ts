@@ -183,3 +183,11 @@ export { type AxisTick } from './layout/axis';
 export { type AnyScale, type CartesianFrame } from './layout/cartesian';
 export { type GaugeBand } from './charts/polar';
 export { type FunnelVariant, type FunnelPercentBase } from './charts/funnel';
+export {
+  type GeoPosition,
+  type GeoGeometry,
+  type GeoFeature,
+  type GeoFeatureCollection,
+  type GeoProjectionName,
+  type GeoBounds,
+} from './geo/projection';

@@ -18,6 +18,11 @@ export * from './react/heatmap';
 export * from './react/funnel';
 export * from './react/treemap';
 export * from './react/drilldown';
+export * from './react/sunburst';
+export * from './react/sankey';
+export * from './react/tree';
+export * from './react/network';
+export * from './react/geo';
 export {
   createTheme,
   darkTheme,

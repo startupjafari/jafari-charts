@@ -12,6 +12,11 @@ const families = [
   'funnel',
   'treemap',
   'drilldown',
+  'sunburst',
+  'sankey',
+  'tree',
+  'network',
+  'geo',
 ];
 
 export default defineConfig(

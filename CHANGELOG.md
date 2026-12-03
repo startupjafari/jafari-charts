@@ -10,6 +10,34 @@ migration note.
 
 ### Added
 
+- **`SunburstChart`** (`/sunburst`): a hierarchy as rings of arcs, from the same data as
+  `TreemapChart` (nodes or flat rows). Click an arc to zoom into it (the arcs morph to
+  their new angles); the centre, Backspace or the breadcrumb zoom out; controlled with
+  `drilldownPath`. Labels run along the radius or across wide arcs; the centre shows the
+  total or the hovered arc. It publishes its marks to `DrillDown` like every chart.
+- **`SankeyChart`** (`/sankey`): flows as bands between nodes. Columns follow the longest
+  path, nodes are placed by iterative relaxation, flows that close a cycle are left out;
+  horizontal or vertical, source / target / gradient / custom band colours.
+- **`TreeChart`** (`/tree`): a tidy tree (Buchheim's linear-time Reingold–Tilford),
+  horizontal, vertical or radial, with curved, straight or elbow links. Parents collapse
+  and expand on click or Enter (controlled with `collapsed`, or `defaultCollapsedDepth`).
+- **`NetworkChart`** (`/network`): a force-directed graph computed in the core —
+  deterministic (seeded start, fixed step budget), exact repulsion up to 256 nodes and a
+  Barnes–Hut quadtree above, collision. Drag nodes (they stay pinned and the graph
+  settles), zoom and pan; groups with a legend; sizes and widths by value.
+- **`GeoChart`** (`/geo`): choropleth of user-supplied GeoJSON plus a point / bubble
+  layer. Projections in the core — `equalEarth` (default), `equirectangular`, `mercator`
+  and `albers` (centred on the data) — fitted to the features or to `fit`, with
+  antimeridian cutting, holes and multipolygons. Colour steps as in the heatmap; zoom and
+  pan. No map data is bundled; the docs examples use Natural Earth (public domain).
+- Every new chart has a tooltip, keyboard navigation, an accessible data table, en/ru/kk
+  texts (`from`, `to`, `incoming`, `outgoing`, `connections`, `expanded`, `collapsed` are
+  new optional `ChartMessages` strings), light and dark themes, server rendering and both
+  renderers. GeoJSON types (`GeoFeature`, `GeoFeatureCollection`, `GeoGeometry`,
+  `GeoBounds`, `GeoProjectionName`, `GeoPosition`) are exported from the core.
+- Polygon marks may hold several rings (separated by a non-finite point), drawn with the
+  nonzero rule, so a region with islands and holes is one mark.
+
 ### Changed
 
 ### Fixed

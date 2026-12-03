@@ -12,3 +12,8 @@ export * from './entries/heatmap';
 export * from './entries/funnel';
 export * from './entries/treemap';
 export * from './entries/drilldown';
+export * from './entries/sunburst';
+export * from './entries/sankey';
+export * from './entries/tree';
+export * from './entries/network';
+export * from './entries/geo';

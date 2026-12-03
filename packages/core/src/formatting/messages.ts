@@ -57,6 +57,20 @@ export interface ChartMessages {
   more: string;
   /** Calendar heatmap: data table header for months. */
   month: string;
+  /** Sankey: data table header for the node a flow leaves. Optional: defaults to English. */
+  from?: string;
+  /** Sankey: data table header for the node a flow enters. */
+  to?: string;
+  /** Sankey: tooltip row for the total flowing into a node. */
+  incoming?: string;
+  /** Sankey: tooltip row for the total flowing out of a node. */
+  outgoing?: string;
+  /** Network: data table header and tooltip row for the number of links of a node. */
+  connections?: string;
+  /** Tree: announced after expanding a node (its name follows). */
+  expanded?: string;
+  /** Tree: announced after collapsing a node. */
+  collapsed?: string;
   /** Localised chart type names for accessible descriptions, keyed by the English name. */
   chartNames: Readonly<Record<string, string>>;
 }
@@ -101,6 +115,13 @@ const en: ChartMessages = {
   less: 'Less',
   more: 'More',
   month: 'Month',
+  from: 'From',
+  to: 'To',
+  incoming: 'Incoming',
+  outgoing: 'Outgoing',
+  connections: 'Connections',
+  expanded: 'expanded',
+  collapsed: 'collapsed',
   chartNames: {},
 };
 
@@ -153,6 +174,13 @@ const ru: ChartMessages = {
   less: 'Меньше',
   more: 'Больше',
   month: 'Месяц',
+  from: 'Откуда',
+  to: 'Куда',
+  incoming: 'Входящий поток',
+  outgoing: 'Исходящий поток',
+  connections: 'Связи',
+  expanded: 'развёрнут',
+  collapsed: 'свёрнут',
   chartNames: {
     'Line chart': 'Линейный график',
     'Area chart': 'Диаграмма с областями',
@@ -176,6 +204,11 @@ const ru: ChartMessages = {
     'Calendar heatmap': 'Календарь активности',
     'Funnel chart': 'Воронка',
     Treemap: 'Древовидная карта',
+    'Sunburst chart': 'Диаграмма «солнечные лучи»',
+    'Sankey chart': 'Диаграмма Санкея',
+    'Tree chart': 'Древовидная диаграмма',
+    'Network chart': 'Сетевой граф',
+    'Geo chart': 'Географическая карта',
   },
 };
 
@@ -218,6 +251,13 @@ const kk: ChartMessages = {
   less: 'Аз',
   more: 'Көп',
   month: 'Ай',
+  from: 'Қайдан',
+  to: 'Қайда',
+  incoming: 'Кіріс ағын',
+  outgoing: 'Шығыс ағын',
+  connections: 'Байланыстар',
+  expanded: 'ашылды',
+  collapsed: 'жабылды',
   chartNames: {
     'Line chart': 'Сызықтық график',
     'Area chart': 'Аймақтық диаграмма',
@@ -241,6 +281,11 @@ const kk: ChartMessages = {
     'Calendar heatmap': 'Белсенділік күнтізбесі',
     'Funnel chart': 'Воронка',
     Treemap: 'Ағаштық карта',
+    'Sunburst chart': 'Күн шуағы диаграммасы',
+    'Sankey chart': 'Санкей диаграммасы',
+    'Tree chart': 'Ағаш диаграммасы',
+    'Network chart': 'Желілік граф',
+    'Geo chart': 'Географиялық карта',
   },
 };
 

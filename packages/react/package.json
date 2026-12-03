@@ -91,6 +91,36 @@
       "import": "./dist/entries/drilldown.js",
       "default": "./dist/entries/drilldown.js"
     },
+    "./sunburst": {
+      "@startupjafari/source": "./src/entries/sunburst.ts",
+      "types": "./dist/entries/sunburst.d.ts",
+      "import": "./dist/entries/sunburst.js",
+      "default": "./dist/entries/sunburst.js"
+    },
+    "./sankey": {
+      "@startupjafari/source": "./src/entries/sankey.ts",
+      "types": "./dist/entries/sankey.d.ts",
+      "import": "./dist/entries/sankey.js",
+      "default": "./dist/entries/sankey.js"
+    },
+    "./tree": {
+      "@startupjafari/source": "./src/entries/tree.ts",
+      "types": "./dist/entries/tree.d.ts",
+      "import": "./dist/entries/tree.js",
+      "default": "./dist/entries/tree.js"
+    },
+    "./network": {
+      "@startupjafari/source": "./src/entries/network.ts",
+      "types": "./dist/entries/network.d.ts",
+      "import": "./dist/entries/network.js",
+      "default": "./dist/entries/network.js"
+    },
+    "./geo": {
+      "@startupjafari/source": "./src/entries/geo.ts",
+      "types": "./dist/entries/geo.d.ts",
+      "import": "./dist/entries/geo.js",
+      "default": "./dist/entries/geo.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
@@ -165,6 +195,31 @@
         "types": "./dist/entries/drilldown.d.ts",
         "import": "./dist/entries/drilldown.js",
         "default": "./dist/entries/drilldown.js"
+      },
+      "./sunburst": {
+        "types": "./dist/entries/sunburst.d.ts",
+        "import": "./dist/entries/sunburst.js",
+        "default": "./dist/entries/sunburst.js"
+      },
+      "./sankey": {
+        "types": "./dist/entries/sankey.d.ts",
+        "import": "./dist/entries/sankey.js",
+        "default": "./dist/entries/sankey.js"
+      },
+      "./tree": {
+        "types": "./dist/entries/tree.d.ts",
+        "import": "./dist/entries/tree.js",
+        "default": "./dist/entries/tree.js"
+      },
+      "./network": {
+        "types": "./dist/entries/network.d.ts",
+        "import": "./dist/entries/network.js",
+        "default": "./dist/entries/network.js"
+      },
+      "./geo": {
+        "types": "./dist/entries/geo.d.ts",
+        "import": "./dist/entries/geo.js",
+        "default": "./dist/entries/geo.js"
       },
       "./package.json": "./package.json"
     }

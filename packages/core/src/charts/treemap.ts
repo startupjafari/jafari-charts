@@ -131,8 +131,13 @@ const SEP = '/';
 /** Width factor of semibold label text relative to the regular-weight estimate. */
 const BOLD = 1.1;
 
-/** De-duplicated child keys (`name`, `name#1`, …) so siblings with equal names stay distinct. */
-function childKeys(parentKey: string, kids: readonly { data: HierarchyInput }[]): string[] {
+/**
+ * De-duplicated child keys (`name`, `name#1`, …) so siblings with equal names stay distinct.
+ * Shared by the hierarchical charts (treemap, sunburst, tree) so paths address nodes alike.
+ *
+ * @internal
+ */
+export function childKeys(parentKey: string, kids: readonly { data: HierarchyInput }[]): string[] {
   const seen = new Map<string, number>();
   return kids.map((k) => {
     const name = k.data.name;

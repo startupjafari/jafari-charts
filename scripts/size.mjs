@@ -46,9 +46,12 @@ const scenarios = {
   // `TickFlow`, value carrying across data changes, animated cartesian views and presence.
   // Since 1.0 the chart models, layout and motion live in `@startupjafari/charts-core/internal`;
   // the row covers both entries, as before.
+  // 41 → 54 KB (Dec 2026, measured +12.9 KB): sunburst, sankey (layout + relaxation), tidy
+  // tree, force layout (Barnes–Hut), network, GeoJSON projections (antimeridian cut, fitting)
+  // and the geo model. Each lives in its own module, so only apps using a chart pay for it.
   'core: everything (incl. chart models)': [
     `${all('@startupjafari/charts-core')}\nimport * as i from '@startupjafari/charts-core/internal';\nglobalThis.__jci = i;`,
-    41,
+    54,
   ],
   'react layer: LineChart (core external)': [
     use('LineChart', '@startupjafari/charts-react'),
@@ -71,9 +74,11 @@ const scenarios = {
   // 34 → 36 KB (Dec 2026, measured +1.9 KB): the DrillDown component (see its row).
   // 36 → 41 KB (Dec 2026, measured +4.2 KB): the DrillDown morph (see its row) and the
   // scene that ChartView publishes to it.
+  // 41 → 48 KB (Dec 2026, measured +7.3 KB): SunburstChart, SankeyChart, TreeChart,
+  // NetworkChart (drag, zoom) and GeoChart (choropleth, points, zoom); see their rows.
   'react layer: all components (core external)': [
     all('@startupjafari/charts-react'),
-    41,
+    48,
     CORE_EXTERNAL,
   ],
   // Includes the stylesheet (~2.6 KB) and the Kazakh ICU fallback (~1.2 KB).
@@ -89,13 +94,49 @@ const scenarios = {
   // marks after the entry, with ticks flowing on the moving scales; the mark tween stays
   // for the entry animation. The same +4 KB applies to the two rows below.
   'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 42],
+  // 42 → 43 KB (Dec 2026, measured +0.4 KB, 42.0 KB): the shared en/ru/kk strings of the
+  // sunburst, sankey, tree, network and geo charts (accessible names, table and tooltip
+  // labels) ship with the messages every chart uses; the LineChart row grew by the same.
   'app: AreaChart + BarChart + Sparkline': [
     use('AreaChart, BarChart, Sparkline', '@startupjafari/charts'),
-    42,
+    43,
   ],
   // 75 → 77 KB (Dec 2026, measured +2.1 KB): DrillDown and its en/ru/kk strings.
   // 77 → 82 KB (Dec 2026, measured +4.2 KB): the DrillDown morph between any two charts.
-  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 82],
+  // 82 → 102 KB (Dec 2026, measured +19.9 KB): the five hierarchy, flow, graph and map charts.
+  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 102],
+  // Measured Dec 2026 (gzip): SunburstChart 10.9, SankeyChart 9.7, TreeChart 9.6,
+  // NetworkChart 12.9, GeoChart 13.3 KB with the core external (ChartView included in each);
+  // the five in one app with the core they need 46.5 KB.
+  'react layer: SunburstChart (core external)': [
+    use('SunburstChart', '@startupjafari/charts-react'),
+    12,
+    CORE_EXTERNAL,
+  ],
+  'react layer: SankeyChart (core external)': [
+    use('SankeyChart', '@startupjafari/charts-react'),
+    11,
+    CORE_EXTERNAL,
+  ],
+  'react layer: TreeChart (core external)': [
+    use('TreeChart', '@startupjafari/charts-react'),
+    11,
+    CORE_EXTERNAL,
+  ],
+  'react layer: NetworkChart (core external)': [
+    use('NetworkChart', '@startupjafari/charts-react'),
+    14,
+    CORE_EXTERNAL,
+  ],
+  'react layer: GeoChart (core external)': [
+    use('GeoChart', '@startupjafari/charts-react'),
+    15,
+    CORE_EXTERNAL,
+  ],
+  'app: SunburstChart + SankeyChart + TreeChart + NetworkChart + GeoChart': [
+    use('SunburstChart, SankeyChart, TreeChart, NetworkChart, GeoChart', '@startupjafari/charts'),
+    48,
+  ],
   'canvas renderer (lazy chunk, core external)': [
     all('@startupjafari/charts-canvas'),
     3,

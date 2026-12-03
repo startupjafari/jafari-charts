@@ -1,5 +1,10 @@
 import {
   ListTree,
+  Sun,
+  Waypoints,
+  Network,
+  Share2,
+  Earth,
   Activity,
   BookOpen,
   Braces,
@@ -85,6 +90,11 @@ const CHART_ICONS: Record<string, LucideIcon> = {
   'calendar-heatmap': CalendarDays,
   'stacked-area-chart': Layers,
   'drill-down': ListTree,
+  'sunburst-chart': Sun,
+  'sankey-chart': Waypoints,
+  'tree-chart': Network,
+  'network-chart': Share2,
+  'geo-chart': Earth,
 };
 
 export function chartIcon(slug: string): LucideIcon {
