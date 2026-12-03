@@ -110,26 +110,34 @@ if (problems.length) {
 // Consumer: install the tarballs + React from the registry.
 const app = join(work, 'app');
 mkdirSync(app);
-const overrides = Object.fromEntries(Object.entries(tarballs).map(([n, t]) => [n, `file:${t}`]));
-writeFileSync(
-  join(app, 'package.json'),
-  JSON.stringify(
-    {
-      name: 'consumer',
-      private: true,
-      type: 'module',
-      dependencies: {
-        ...overrides,
-        react: '^19.0.0',
-        'react-dom': '^19.0.0',
-        '@types/react': '^19.0.0',
-      },
-      overrides,
-    },
-    null,
-    2,
-  ),
+const local = Object.fromEntries(Object.entries(tarballs).map(([n, t]) => [n, `file:${t}`]));
+// Overrides point the packages' dependencies on each other at the tarballs. The umbrella
+// package is only a peer (of the Vue and Svelte adapters), which the root dependency
+// satisfies; npm 11 fails with ERESOLVE when a peer is overridden.
+const overrides = Object.fromEntries(
+  Object.entries(local).filter(([n]) => n !== '@startupjafari/charts'),
 );
+const writeManifest = (react) =>
+  writeFileSync(
+    join(app, 'package.json'),
+    JSON.stringify(
+      {
+        name: 'consumer',
+        private: true,
+        type: 'module',
+        dependencies: {
+          ...local,
+          react: `^${react}`,
+          'react-dom': `^${react}`,
+          '@types/react': `^${react}`,
+        },
+        overrides,
+      },
+      null,
+      2,
+    ),
+  );
+writeManifest('19.0.0');
 writeFileSync(
   join(app, 'smoke.mjs'),
   `import { createLinearScale, lttb } from '@startupjafari/charts-core';
@@ -230,9 +238,11 @@ const consumer = (react) => {
 };
 run('npm install --no-audit --no-fund --loglevel=error', app);
 consumer(19);
-run(
-  'npm install --no-audit --no-fund --loglevel=error react@^18.2.0 react-dom@^18.2.0 @types/react@^18.2.0',
-  app,
-);
+// A fresh install with React 18: updating React in place makes npm 11 re-resolve the
+// adapters' peer on the umbrella package from the registry.
+writeManifest('18.2.0');
+rmSync(join(app, 'node_modules'), { recursive: true, force: true });
+rmSync(join(app, 'package-lock.json'), { force: true });
+run('npm install --no-audit --no-fund --loglevel=error', app);
 consumer(18);
 rmSync(work, { recursive: true, force: true });
