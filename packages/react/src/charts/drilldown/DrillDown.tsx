@@ -1,4 +1,9 @@
-import { getMessages, type ChartMessages, type Locale } from '@startupjafari/charts-core';
+import {
+  getMessages,
+  type ChartMessages,
+  type KeysMatching,
+  type Locale,
+} from '@startupjafari/charts-core';
 import { normalizeTheme, themeInlineVars, type ThemeInput } from '@startupjafari/charts-themes';
 import {
   useEffect,
@@ -78,11 +83,11 @@ export interface DrillDownProps<T extends object> {
   /** Draws a level, usually as a chart: `({ items, depth, drill }) => <PieChart data={items} {...drill} />`. */
   render: (level: DrillDownLevel<T>) => ReactNode;
   /** Field naming an item in the breadcrumbs. Default `"name"`. */
-  labelKey?: keyof T & string;
+  labelKey?: KeysMatching<T, string | number>;
   /** Field holding an item's children. Default `"children"`. */
-  childrenKey?: keyof T & string;
+  childrenKey?: KeysMatching<T, readonly unknown[]>;
   /** Field identifying an item among its siblings in `path`. Default: `labelKey`. */
-  idKey?: keyof T & string;
+  idKey?: KeysMatching<T, string | number>;
   /**
    * Loads the children of an item without a `childrenKey` array (once per item; failures
    * show the error state with a retry button).
@@ -181,8 +186,8 @@ const SEP = '\u0000';
  */
 export function DrillDown<T extends object>(props: DrillDownProps<T>) {
   const config = useChartConfig();
-  const labelKey = props.labelKey ?? ('name' as keyof T & string);
-  const childrenKey = props.childrenKey ?? ('children' as keyof T & string);
+  const labelKey = props.labelKey ?? ('name' as KeysMatching<T, string | number>);
+  const childrenKey = props.childrenKey ?? ('children' as KeysMatching<T, readonly unknown[]>);
   const idKey = props.idKey ?? labelKey;
   const locale = props.locale ?? config.locale ?? 'en';
   const messages =
