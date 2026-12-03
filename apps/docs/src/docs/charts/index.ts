@@ -4,6 +4,7 @@ import { barChart } from './bar-chart';
 import { calendarHeatmap } from './calendar-heatmap';
 import { comboChart } from './combo-chart';
 import { donutChart } from './donut-chart';
+import { drillDown } from './drill-down';
 import { funnelChart } from './funnel-chart';
 import { gaugeChart } from './gauge-chart';
 import { groupedBarChart } from './grouped-bar-chart';
@@ -46,4 +47,5 @@ export const CHARTS: readonly ChartDoc[] = [
   comboChart,
   calendarHeatmap,
   stackedAreaChart,
+  drillDown,
 ];

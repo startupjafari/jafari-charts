@@ -50,6 +50,26 @@ must be numeric fields of your data type.
 
 All 20 chart types are implemented. See [ROADMAP.md](ROADMAP.md) for project status.
 
+### Drill-down between charts
+
+`DrillDown` turns any charts into levels of a hierarchy: clicking an item opens its
+children as the next level, drawn with whatever chart fits it, to any depth.
+Breadcrumbs, a back button and Backspace lead back up; children can be nested or loaded
+on demand (`loadChildren`), and the path can be controlled (`path` / `onPathChange`).
+
+```tsx
+<DrillDown
+  data={faculties} // { name, value, children? }
+  render={({ items, depth, drill }) =>
+    depth === 0 ? (
+      <DonutChart data={items} labelKey="name" valueKey="value" {...drill} />
+    ) : (
+      <BarChart data={items} xKey="name" yKey="value" {...drill} />
+    )
+  }
+/>
+```
+
 ## Common props
 
 | Prop                                                         | Description                                                                                                                                                                                                                                                             |

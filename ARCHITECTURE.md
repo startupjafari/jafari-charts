@@ -20,7 +20,7 @@ contributors; the user-facing API lives in the README and the docs site.
 
 ```
 @startupjafari/charts            umbrella: React components + selected core/themes exports
-├── @startupjafari/charts-react  React adapter: ChartView shell, primitives, 20 chart components
+├── @startupjafari/charts-react  React adapter: ChartView shell, primitives, 20 chart components, DrillDown
 │   ├── @startupjafari/charts-core    math core (no deps)
 │   ├── @startupjafari/charts-themes  tokens, light/dark, CSS variables, stylesheet
 │   └── @startupjafari/charts-canvas  Canvas 2D renderer (loaded lazily)

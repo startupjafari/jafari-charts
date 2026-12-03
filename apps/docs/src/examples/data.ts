@@ -322,3 +322,33 @@ export const courseLoad = [
   { faculty: 'Law', department: 'Civil law', course: 'Contracts', hours: 160 },
   { faculty: 'Law', department: 'Civil law', course: 'Property', hours: 120 },
 ];
+
+/** A node of the enrolment hierarchy: students, with the sum of the children on parents. */
+export interface Unit {
+  name: string;
+  value: number;
+  children?: Unit[];
+}
+
+const unit = (name: string, children: Unit[] | number): Unit =>
+  typeof children === 'number'
+    ? { name, value: children }
+    : { name, value: children.reduce((s, c) => s + c.value, 0), children };
+
+/** Students by faculty → department → group. */
+export const enrolment: Unit[] = [
+  unit('Engineering', [
+    unit('Computer science', [unit('CS-21', 28), unit('CS-22', 31), unit('CS-23', 26)]),
+    unit('Mechanics', [unit('ME-21', 22), unit('ME-22', 19)]),
+    unit('Electronics', [unit('EE-21', 24), unit('EE-22', 21), unit('EE-23', 17)]),
+  ]),
+  unit('Medicine', [
+    unit('General medicine', [unit('GM-21', 34), unit('GM-22', 30)]),
+    unit('Pharmacy', [unit('PH-21', 18), unit('PH-22', 16)]),
+  ]),
+  unit('Economics', [
+    unit('Finance', [unit('FN-21', 25), unit('FN-22', 23)]),
+    unit('Statistics', [unit('ST-21', 14)]),
+  ]),
+  unit('Law', [unit('Civil law', [unit('CL-21', 27), unit('CL-22', 20)])]),
+];

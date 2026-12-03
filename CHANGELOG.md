@@ -16,6 +16,14 @@ the public API; such changes are listed under "Changed" with a migration note.
   `AxisSpec.tickDomain`, `CartesianSeriesSpec.presence`, `AxisTick.opacity`,
   `FrameOptions.labelWidths` and `CartesianFrame.labelWidths`.
 - React: `ChartView` `morphKey` — marks tween only when the key changes.
+- `DrillDown`: drill-down between charts — clicking an item shows its children as the
+  next level, drawn by `render` with any chart (`{...level.drill}` wires the clicks and
+  the loading/error states), to any depth. Breadcrumbs, a back button and Backspace go
+  back up; children nested in the data or loaded on demand (`loadChildren`, `isLeaf`,
+  with retry); controlled or uncontrolled `path`; `onLeafClick`; the new level grows out
+  of the clicked point; focus and a live region follow the level. Also as the
+  `@startupjafari/charts-react/drilldown` subpath. New messages `drilldown` and
+  `drillLevel` (en/ru/kk). Docs page with five examples.
 - Playground: the “Motion” scene — zoom presets and drag, live data, new data, hiding
   stacked and grouped series, a category window.
 

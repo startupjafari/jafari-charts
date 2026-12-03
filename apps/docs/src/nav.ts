@@ -1,4 +1,5 @@
 import {
+  ListTree,
   Activity,
   BookOpen,
   Braces,
@@ -83,6 +84,7 @@ const CHART_ICONS: Record<string, LucideIcon> = {
   'combo-chart': ChartNoAxesCombined,
   'calendar-heatmap': CalendarDays,
   'stacked-area-chart': Layers,
+  'drill-down': ListTree,
 };
 
 export function chartIcon(slug: string): LucideIcon {

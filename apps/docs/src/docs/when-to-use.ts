@@ -471,4 +471,33 @@ export const WHEN_TO_USE: Record<string, L<UseGuide>> = {
       instead: 'Әр қатардың өз трендін салыстыру үшін `LineChart` пайдаланыңыз.',
     },
   },
+  'drill-down': {
+    en: {
+      good: [
+        'Hierarchies: organisation → unit → team, region → city → store',
+        'Overview first, details on demand',
+        'Each level reads best as a different chart',
+      ],
+      instead:
+        'To see all levels at once use `TreemapChart`; for two levels side by side use `StackedBarChart`.',
+    },
+    ru: {
+      good: [
+        'Иерархии: организация → подразделение → команда, регион → город → магазин',
+        'Сначала общая картина, подробности — по запросу',
+        'Каждый уровень лучше читается своей диаграммой',
+      ],
+      instead:
+        'Чтобы видеть все уровни сразу, подойдёт `TreemapChart`; для двух уровней рядом — `StackedBarChart`.',
+    },
+    kk: {
+      good: [
+        'Иерархиялар: ұйым → бөлім → команда, өңір → қала → дүкен',
+        'Алдымен жалпы көрініс, толығырақ — сұраныс бойынша',
+        'Әр деңгей өз диаграммасымен жақсырақ оқылады',
+      ],
+      instead:
+        'Барлық деңгейді бірден көру үшін `TreemapChart`, екі деңгейді қатар көру үшін `StackedBarChart` таңдаңыз.',
+    },
+  },
 };
