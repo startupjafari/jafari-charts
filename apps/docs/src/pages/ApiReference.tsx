@@ -246,9 +246,9 @@ const BUILDING_BLOCKS: ApiEntry[] = [
     name: 'ChartView',
     signature: '(props: ChartViewProps) => ReactNode',
     description: {
-      en: 'The shell every chart uses: layers, interaction, tooltip, legend, states and accessibility. For building new chart types.',
-      ru: 'Оболочка, на которой построены все диаграммы: слои, взаимодействие, подсказка, легенда, состояния и доступность. Для создания новых типов диаграмм.',
-      kk: 'Барлық диаграмма құрылған қабық: қабаттар, өзара әрекеттесу, қалқымалы кеңес, шартты белгілер, күйлер және қолжетімділік. Диаграмманың жаңа түрлерін жасауға арналған.',
+      en: 'The shell every chart uses: layers, interaction, tooltip, legend, states and accessibility. For building new chart types: inside a `DrillDown` they morph like the built-in charts, and `morphKey` limits mark tweens to changes of that key (for example the data, not the zoom).',
+      ru: 'Оболочка, на которой построены все диаграммы: слои, взаимодействие, подсказка, легенда, состояния и доступность. Для создания новых типов диаграмм: внутри `DrillDown` они перетекают так же, как встроенные, а `morphKey` ограничивает анимацию фигур изменениями этого ключа (например, данных, а не масштаба).',
+      kk: 'Барлық диаграмма құрылған қабық: қабаттар, өзара әрекеттесу, қалқымалы кеңес, шартты белгілер, күйлер және қолжетімділік. Диаграмманың жаңа түрлерін жасауға арналған: `DrillDown` ішінде олар кірістірілген диаграммалар сияқты біркелкі ауысады, ал `morphKey` пішіндер анимациясын осы кілттің өзгерістерімен шектейді (мысалы, масштаб емес, деректер өзгергенде).',
     },
   },
   {

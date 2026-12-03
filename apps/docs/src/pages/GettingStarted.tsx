@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CHARTS } from '../docs/charts';
+import { CHART_TYPES } from '../docs/charts';
 import { kkPlural, ruPlural, useT, useText, type L } from '../i18n';
 import { Link } from '../lib/router';
 import { VERSION } from '../lib/version';
@@ -39,9 +39,9 @@ interface GettingStartedText {
 const TEXT: L<GettingStartedText> = {
   en: {
     lead: 'Jafari Charts is a data visualisation library for React, built from scratch: its own scales, tick algorithms, curves, layouts, interactions, SVG and Canvas renderers.',
-    statusTitle: `Status: ${VERSION}, the first public release`,
+    statusTitle: `Status: ${VERSION}, stable`,
     status:
-      'The library is on npm. Until 1.0 a minor version may change the API; the changelog lists every change. This site documents the current source in the repository.',
+      'The library is on npm and follows Semantic Versioning: a breaking change to the public API (components, props, hooks, functions, types and the --jc-* CSS variables) comes only with a new major version, with a migration note in the changelog. Minor versions add features, patch versions fix bugs. This site documents the current source in the repository.',
     principles: 'Principles',
     principleItems: [
       <>
@@ -99,14 +99,14 @@ const TEXT: L<GettingStartedText> = {
     next: 'Next steps',
     installation: 'Peer dependencies, entry points, CSP and server rendering.',
     quickStart: 'Your first chart, several series, locale, theme and interactions.',
-    charts: (n) => `${n} chart types with live examples and props tables.`,
+    charts: (n) => `${n} chart types and DrillDown, with live examples and props tables.`,
     playground: 'Configure a chart, see the code, and measure it in your browser.',
   },
   ru: {
     lead: 'Jafari Charts — библиотека визуализации данных для React, написанная с нуля: собственные шкалы, алгоритмы делений, кривые, раскладки, взаимодействия, SVG- и Canvas-рендереры.',
-    statusTitle: `Статус: ${VERSION}, первый публичный релиз`,
+    statusTitle: `Статус: ${VERSION}, стабильная версия`,
     status:
-      'Библиотека опубликована в npm. До версии 1.0 минорная версия может менять API; все изменения перечислены в журнале изменений. Этот сайт описывает текущие исходники в репозитории.',
+      'Библиотека опубликована в npm и следует семантическому версионированию: несовместимые изменения публичного API (компоненты, пропсы, хуки, функции, типы и CSS-переменные --jc-*) выходят только в новой мажорной версии, с заметкой о миграции в журнале изменений. Минорные версии добавляют возможности, патч-версии исправляют ошибки. Этот сайт описывает текущие исходники в репозитории.',
     principles: 'Принципы',
     principleItems: [
       <>
@@ -165,14 +165,14 @@ const TEXT: L<GettingStartedText> = {
     installation: 'Peer-зависимости, точки входа, CSP и серверный рендеринг.',
     quickStart: 'Первая диаграмма, несколько рядов, локаль, тема и взаимодействие.',
     charts: (n) =>
-      `${n} ${ruPlural(n, ['тип', 'типа', 'типов'])} диаграмм с живыми примерами и таблицами пропсов.`,
+      `${n} ${ruPlural(n, ['тип', 'типа', 'типов'])} диаграмм и DrillDown — с живыми примерами и таблицами пропсов.`,
     playground: 'Настройте диаграмму, посмотрите код и измерьте её скорость в своём браузере.',
   },
   kk: {
     lead: 'Jafari Charts — React үшін нөлден жазылған деректерді визуализациялау кітапханасы: өз шкалалары, бөліктерді таңдау алгоритмдері, қисықтары, орналасулары, өзара әрекеттесулері, SVG және Canvas рендерерлері бар.',
-    statusTitle: `Күйі: ${VERSION}, алғашқы жария шығарылым`,
+    statusTitle: `Күйі: ${VERSION}, тұрақты нұсқа`,
     status:
-      'Кітапхана npm-де жарияланған. 1.0 нұсқасына дейін кіші нұсқа API-ді өзгертуі мүмкін; барлық өзгеріс өзгерістер журналында көрсетілген. Бұл сайт репозиторийдегі ағымдағы бастапқы кодты сипаттайды.',
+      'Кітапхана npm-де жарияланған және семантикалық нұсқалауды (Semantic Versioning) ұстанады: жария API-дегі үйлесімсіз өзгерістер (компоненттер, пропстар, хуктар, функциялар, типтер және --jc-* CSS айнымалылары) тек жаңа негізгі (major) нұсқада, өзгерістер журналындағы көшу нұсқауымен шығады. Кіші нұсқалар мүмкіндіктер қосады, патч нұсқалары қателерді түзетеді. Бұл сайт репозиторийдегі ағымдағы бастапқы кодты сипаттайды.',
     principles: 'Қағидаттар',
     principleItems: [
       <>
@@ -231,7 +231,7 @@ const TEXT: L<GettingStartedText> = {
     installation: 'Peer тәуелділіктер, кіру нүктелері, CSP және серверлік рендеринг.',
     quickStart: 'Алғашқы диаграмма, бірнеше қатар, локаль, тақырып және өзара әрекеттесу.',
     charts: (n) =>
-      `Интерактивті мысалдары мен пропстар кестелері бар ${n} ${kkPlural(n, 'диаграмма түрі')}.`,
+      `Интерактивті мысалдары мен пропстар кестелері бар ${n} ${kkPlural(n, 'диаграмма түрі')} және DrillDown.`,
     playground:
       'Диаграмманы баптаңыз, кодын көріңіз және оның жылдамдығын өз браузеріңізде өлшеңіз.',
   },
@@ -310,7 +310,7 @@ export function GettingStarted() {
                 {ui.pages.charts}
               </Link>
             </h3>
-            <p>{t.charts(CHARTS.length)}</p>
+            <p>{t.charts(CHART_TYPES.length)}</p>
           </div>
           <div className="card">
             <h3>

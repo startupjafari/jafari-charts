@@ -22,6 +22,9 @@ interface InstallationText {
   onNpm: string;
   install: string;
   peers: ReactNode;
+  upgrading: string;
+  upgradingLead: ReactNode;
+  upgradingItems: ReactNode[];
   entryPoints: string;
   importCol: string;
   contentsCol: string;
@@ -44,7 +47,7 @@ const TEXT: L<InstallationText> = {
     lead: 'One package, two peer dependencies, no CSS import required.',
     onNpmTitle: `On npm: ${VERSION}`,
     onNpm:
-      'Every package is published under the @startupjafari scope. Until 1.0 a minor version may change the API; the changelog lists every change.',
+      'Every package is published under the @startupjafari scope, all with the same version. From 1.0 a breaking change to the public API comes only with a new major version; the changelog lists every change.',
     install: 'Install',
     peers: (
       <>
@@ -52,6 +55,32 @@ const TEXT: L<InstallationText> = {
         no other runtime dependencies.
       </>
     ),
+    upgrading: 'Upgrading from 0.1',
+    upgradingLead: (
+      <>
+        1.0 has <strong>no breaking changes</strong>: update the package and your code keeps
+        compiling and working. What you may notice:
+      </>
+    ),
+    upgradingItems: [
+      <>
+        Cartesian charts (line, area, bar and their stacked, grouped and combo forms) animate the
+        view: drag and pinch follow the pointer, the value axis glides to the visible data, ticks
+        fade in and out, and a hidden series fades while its stack collapses. The{' '}
+        <code>animation</code> prop is unchanged; <code>animation={'{false}'}</code> still turns
+        animation off.
+      </>,
+      <>Scatter charts draw zoom and pan at once; points still morph when the data changes.</>,
+      <>
+        <code>ChartMessages</code> has two new strings, <code>drilldown</code> and{' '}
+        <code>drillLevel</code>. Overrides passed to <code>messages</code> are partial and need no
+        change; only an object typed as a complete <code>ChartMessages</code> (a locale of your own)
+        must add them.
+      </>,
+      <>
+        New: <Link to="/charts/drill-down">DrillDown</Link> connects any charts into a drill-down.
+      </>,
+    ],
     entryPoints: 'Entry points',
     importCol: 'Import',
     contentsCol: 'Contents',
@@ -111,7 +140,7 @@ const TEXT: L<InstallationText> = {
     lead: 'Один пакет, две peer-зависимости, импортировать CSS не нужно.',
     onNpmTitle: `В npm: ${VERSION}`,
     onNpm:
-      'Все пакеты опубликованы в npm в области @startupjafari. До версии 1.0 минорная версия может менять API; все изменения перечислены в журнале изменений.',
+      'Все пакеты опубликованы в npm в области @startupjafari, с общей версией. Начиная с 1.0 несовместимые изменения публичного API выходят только в новой мажорной версии; все изменения перечислены в журнале изменений.',
     install: 'Установка',
     peers: (
       <>
@@ -119,6 +148,37 @@ const TEXT: L<InstallationText> = {
         зависимостей во время выполнения нет.
       </>
     ),
+    upgrading: 'Переход с 0.1',
+    upgradingLead: (
+      <>
+        В 1.0 <strong>нет несовместимых изменений</strong>: обновите пакет — код продолжит
+        компилироваться и работать. Что вы можете заметить:
+      </>
+    ),
+    upgradingItems: [
+      <>
+        Декартовы диаграммы (линейные, с областями, столбчатые и их накопительные, сгруппированные и
+        комбинированные варианты) анимируют область просмотра: перетаскивание и щипок следуют за
+        указателем, ось значений плавно подстраивается под видимые данные, деления появляются и
+        исчезают плавно, а скрытый ряд гаснет, пока его слой в стопке схлопывается. Проп{' '}
+        <code>animation</code> не изменился; <code>animation={'{false}'}</code> по-прежнему
+        отключает анимацию.
+      </>,
+      <>
+        Точечные диаграммы рисуют масштабирование и панорамирование сразу; при смене данных точки
+        по-прежнему плавно перетекают.
+      </>,
+      <>
+        В <code>ChartMessages</code> две новые строки: <code>drilldown</code> и{' '}
+        <code>drillLevel</code>. Переопределения в <code>messages</code> частичные, их менять не
+        нужно; добавить строки нужно только в объект, объявленный полным <code>ChartMessages</code>{' '}
+        (например, собственную локаль).
+      </>,
+      <>
+        Новое: <Link to="/charts/drill-down">DrillDown</Link> связывает любые диаграммы в
+        детализацию.
+      </>,
+    ],
     entryPoints: 'Точки входа',
     importCol: 'Импорт',
     contentsCol: 'Содержимое',
@@ -180,7 +240,7 @@ const TEXT: L<InstallationText> = {
     lead: 'Бір пакет, екі peer тәуелділік, CSS импорттау қажет емес.',
     onNpmTitle: `npm-де: ${VERSION}`,
     onNpm:
-      'Барлық пакет npm-де @startupjafari аясында жарияланған. 1.0 нұсқасына дейін кіші нұсқа API-ді өзгертуі мүмкін; барлық өзгеріс өзгерістер журналында көрсетілген.',
+      'Барлық пакет npm-де @startupjafari аясында бір нұсқамен жарияланған. 1.0 нұсқасынан бастап жария API-дегі үйлесімсіз өзгерістер тек жаңа негізгі (major) нұсқада шығады; барлық өзгеріс өзгерістер журналында көрсетілген.',
     install: 'Орнату',
     peers: (
       <>
@@ -188,6 +248,37 @@ const TEXT: L<InstallationText> = {
         тәуелділіктер. Орындалу кезінде басқа тәуелділіктер жоқ.
       </>
     ),
+    upgrading: '0.1 нұсқасынан көшу',
+    upgradingLead: (
+      <>
+        1.0 нұсқасында <strong>үйлесімсіз өзгерістер жоқ</strong>: пакетті жаңартыңыз — кодыңыз
+        бұрынғыдай компиляцияланып, жұмыс істей береді. Байқауыңыз мүмкін өзгерістер:
+      </>
+    ),
+    upgradingItems: [
+      <>
+        Декарттық диаграммалар (сызықтық, аймақтық, бағаналы және олардың жинақталған,
+        топтастырылған және аралас түрлері) көріністі анимациялайды: сүйреу мен екі саусақпен
+        масштабтау меңзердің соңынан жүреді, мәндер осі көрінетін деректерге біртіндеп бейімделеді,
+        бөліктер біртіндеп пайда болып, жоғалады, ал жасырылған қатар оның жинақтағы қабаты
+        жиырылғанша біртіндеп өшеді. <code>animation</code> пропы өзгерген жоқ;{' '}
+        <code>animation={'{false}'}</code> бұрынғыдай анимацияны өшіреді.
+      </>,
+      <>
+        Нүктелік диаграммалар масштабтау мен жылжытуды бірден салады; деректер өзгергенде нүктелер
+        бұрынғыдай біркелкі ауысады.
+      </>,
+      <>
+        <code>ChartMessages</code> ішінде екі жаңа мәтін бар: <code>drilldown</code> және{' '}
+        <code>drillLevel</code>. <code>messages</code> арқылы берілетін өзгертулер ішінара, оларды
+        өзгерту қажет емес; бұл мәтіндерді тек толық <code>ChartMessages</code> ретінде сипатталған
+        объектіге (мысалы, өз локаліңізге) қосу керек.
+      </>,
+      <>
+        Жаңа: <Link to="/charts/drill-down">DrillDown</Link> кез келген диаграммаларды тереңдеп
+        қарауға біріктіреді.
+      </>,
+    ],
     entryPoints: 'Кіру нүктелері',
     importCol: 'Импорт',
     contentsCol: 'Мазмұны',
@@ -265,6 +356,15 @@ export function Installation() {
           ]}
         />
         <p>{t.peers}</p>
+      </Section>
+
+      <Section id="upgrading" title={t.upgrading}>
+        <p>{t.upgradingLead}</p>
+        <ul>
+          {t.upgradingItems.map((item, i) => (
+            <li key={i}>{item}</li>
+          ))}
+        </ul>
       </Section>
 
       <Section id="entry-points" title={t.entryPoints}>

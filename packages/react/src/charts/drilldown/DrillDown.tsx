@@ -168,8 +168,9 @@ const SEP = '\u0000';
  * level, drawn by `render` — a pie of faculties, then a bar chart of a faculty's groups,
  * and so on to any depth. Breadcrumbs and a back button (also Backspace) go back up; the
  * path can be controlled (`path`, e.g. kept in the URL). Children are nested in the data
- * or loaded on demand (`loadChildren`). The new level grows out of the clicked point while
- * the old one fades through it; going up reverses it.
+ * or loaded on demand (`loadChildren`). By default the clicked shape morphs into the marks
+ * of the next level and gathers back on the way up (`transition`, any chart of the library);
+ * with `transition="zoom"` the new level grows out of the clicked point instead.
  */
 export function DrillDown<T extends object>(props: DrillDownProps<T>) {
   const config = useChartConfig();

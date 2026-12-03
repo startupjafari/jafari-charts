@@ -267,9 +267,9 @@ export const drillDown: ChartDoc = {
           type: "'morph' | 'zoom'",
           default: "'morph'",
           description: {
-            en: '`morph`: the clicked shape is cut into pieces that flow into the marks of the next level (with any chart) and gather back on the way up. `zoom`: the level grows out of the clicked point. Levels without a chart, or still loading, zoom.',
-            ru: '`morph`: нажатая фигура разрезается на части, которые перетекают в фигуры следующего уровня (с любой диаграммой) и собираются обратно при возврате. `zoom`: уровень вырастает из точки нажатия. Уровни без диаграммы или ещё загружающиеся — всегда `zoom`.',
-            kk: '`morph`: басылған пішін бөліктерге бөлініп, келесі деңгейдің пішіндеріне ағып өтеді (кез келген диаграммамен) және қайтқанда қайта жиналады. `zoom`: деңгей басылған нүктеден өседі. Диаграммасыз немесе әлі жүктелетін деңгейлер — әрқашан `zoom`.',
+            en: '`morph`: the clicked shape is cut into pieces that flow into the marks of the next level (with any chart) and gather back on the way up. `zoom`: the level grows out of the clicked point. Levels without a chart, still loading, or with more than 400 marks zoom.',
+            ru: '`morph`: нажатая фигура разрезается на части, которые перетекают в фигуры следующего уровня (с любой диаграммой) и собираются обратно при возврате. `zoom`: уровень вырастает из точки нажатия. Уровни без диаграммы, ещё загружающиеся или с более чем 400 фигурами — всегда `zoom`.',
+            kk: '`morph`: басылған пішін бөліктерге бөлініп, келесі деңгейдің пішіндеріне ағып өтеді (кез келген диаграммамен) және қайтқанда қайта жиналады. `zoom`: деңгей басылған нүктеден өседі. Диаграммасыз, әлі жүктелетін немесе 400-ден көп пішіні бар деңгейлер — әрқашан `zoom`.',
           },
         },
         {

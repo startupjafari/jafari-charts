@@ -49,3 +49,6 @@ export const CHARTS: readonly ChartDoc[] = [
   stackedAreaChart,
   drillDown,
 ];
+
+/** Chart types proper: every page but `DrillDown`, which connects charts rather than draws one. */
+export const CHART_TYPES: readonly ChartDoc[] = CHARTS.filter((c) => c.component !== 'DrillDown');

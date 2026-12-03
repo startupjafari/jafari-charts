@@ -92,9 +92,9 @@ export const BASE_PROPS: readonly PropDef[] = [
     type: 'boolean | AnimationOptions',
     default: 'true',
     description: {
-      en: '`false` disables all animation; `{ duration, easing, initial, maxComplexity }` tunes it. Reduced-motion preferences are always respected.',
-      ru: '`false` отключает всю анимацию; `{ duration, easing, initial, maxComplexity }` настраивает её. Системная настройка «уменьшить движение» (reduced motion) соблюдается всегда.',
-      kk: '`false` барлық анимацияны өшіреді; `{ duration, easing, initial, maxComplexity }` оны баптайды. Жүйедегі «қозғалысты азайту» (reduced motion) баптауы әрқашан ескеріледі.',
+      en: '`false` disables all animation; `{ duration, easing, initial, maxComplexity }` tunes it. Cartesian charts animate the view — zoom, pan, new data and hidden series move the axes, stacks and values, while drag and pinch follow the pointer; other charts morph their shapes. Reduced-motion preferences are always respected.',
+      ru: '`false` отключает всю анимацию; `{ duration, easing, initial, maxComplexity }` настраивает её. Декартовы диаграммы анимируют область просмотра — при масштабировании, панорамировании, новых данных и скрытии рядов плавно движутся оси, стопки и значения, а перетаскивание и щипок следуют за указателем; остальные диаграммы плавно перетекают из фигуры в фигуру. Системная настройка «уменьшить движение» (reduced motion) соблюдается всегда.',
+      kk: '`false` барлық анимацияны өшіреді; `{ duration, easing, initial, maxComplexity }` оны баптайды. Декарттық диаграммалар көріністі анимациялайды — масштабтау, жылжыту, жаңа деректер және қатарларды жасыру кезінде осьтер, жинақтар мен мәндер біркелкі қозғалады, ал сүйреу мен екі саусақпен масштабтау меңзердің соңынан жүреді; басқа диаграммалардың пішіндері біркелкі ауысады. Жүйедегі «қозғалысты азайту» (reduced motion) баптауы әрқашан ескеріледі.',
     },
   },
   {

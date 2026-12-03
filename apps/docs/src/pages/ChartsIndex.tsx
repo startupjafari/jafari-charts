@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CHARTS } from '../docs/charts';
+import { CHARTS, CHART_TYPES } from '../docs/charts';
 import type { ChartDoc, ChartGroup } from '../docs/types';
 import { kkPlural, ruPlural, useLang, useT, useText, type L } from '../i18n';
 import { Link } from '../lib/router';
@@ -18,7 +18,7 @@ interface ChartsIndexText {
 const TEXT: L<ChartsIndexText> = {
   en: {
     lead: (n) =>
-      `${n} chart types, one engine. Every chart shares the same props for theming, locale, animation, states, accessibility and interaction — learn one and you know them all.`,
+      `${n} chart types, one engine. Every chart shares the same props for theming, locale, animation, states, accessibility and interaction — learn one and you know them all. DrillDown connects any of them into a drill-down.`,
     groupLeads: {
       Core: 'The charts most dashboards are made of.',
       Advanced: 'Distributions, relationships, hierarchies and single values.',
@@ -27,7 +27,7 @@ const TEXT: L<ChartsIndexText> = {
   },
   ru: {
     lead: (n) =>
-      `${n} ${ruPlural(n, ['тип', 'типа', 'типов'])} диаграмм — один движок. У всех диаграмм одни и те же пропсы для темы, локали, анимации, состояний, доступности и взаимодействия: освоив одну, вы знаете их все.`,
+      `${n} ${ruPlural(n, ['тип', 'типа', 'типов'])} диаграмм — один движок. У всех диаграмм одни и те же пропсы для темы, локали, анимации, состояний, доступности и взаимодействия: освоив одну, вы знаете их все. DrillDown связывает любые из них в детализацию.`,
     groupLeads: {
       Core: 'Диаграммы, из которых состоит большинство дашбордов.',
       Advanced: 'Распределения, взаимосвязи, иерархии и отдельные показатели.',
@@ -36,7 +36,7 @@ const TEXT: L<ChartsIndexText> = {
   },
   kk: {
     lead: (n) =>
-      `${n} ${kkPlural(n, 'түрлі')} диаграмма — бір қозғалтқыш. Барлық диаграмманың тақырып, локаль, анимация, күйлер, қолжетімділік және өзара әрекеттесу пропстары бірдей: біреуін меңгерсеңіз, бәрін білесіз.`,
+      `${n} ${kkPlural(n, 'түрлі')} диаграмма — бір қозғалтқыш. Барлық диаграмманың тақырып, локаль, анимация, күйлер, қолжетімділік және өзара әрекеттесу пропстары бірдей: біреуін меңгерсеңіз, бәрін білесіз. DrillDown кез келгенін тереңдеп қарауға біріктіреді.`,
     groupLeads: {
       Core: 'Бақылау тақталарының көбі осы диаграммалардан құралады.',
       Advanced: 'Үлестірімдер, өзара байланыстар, иерархиялар және жеке көрсеткіштер.',
@@ -92,7 +92,7 @@ export function ChartsIndex() {
   const t = useText(TEXT);
   return (
     <article>
-      <PageHeader title={ui.pages.charts} lead={t.lead(CHARTS.length)} />
+      <PageHeader title={ui.pages.charts} lead={t.lead(CHART_TYPES.length)} />
       {GROUPS.map((group) => {
         const docs = CHARTS.filter((c) => c.group === group);
         if (!docs.length) return null;
