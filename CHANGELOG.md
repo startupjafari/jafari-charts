@@ -120,6 +120,14 @@ props)` → `{ update, destroy, ready }` at `@startupjafari/charts/vanilla` (and
 - Polygon marks may hold several rings (separated by a non-finite point), drawn with the
   nonzero rule, so a region with islands and holes is one mark.
 
+- Benchmark Lab (`pnpm bench:compare`, `benchmarks/compare/`): the same seeded scenarios
+  (line, area, bar, scatter; 1 k–1 M points; single chart and 24-chart dashboards) through
+  the public APIs of Jafari Charts, Chart.js, ECharts and uPlot in one Playwright container —
+  first render, data update, pan/zoom and live-append FPS, main-thread time, memory, leaks
+  and bundle size — with an optional no-GPU and CPU-throttled matrix. `COMPARE.md` lists
+  where Jafari loses, generated from the numbers. `pnpm bench:targets` checks the
+  project's performance targets and exits non-zero when one fails.
+
 ### Changed
 
 - Large line and area charts: only the visible x window is decimated, on a bucket grid that
