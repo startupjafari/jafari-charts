@@ -306,7 +306,9 @@ export function DrillDown<T extends object>(props: DrillDownProps<T>) {
     entering: () => !!planned.current?.morph || !!waiting.current,
   }));
   // Re-renders after every navigation, also when a controlled `path` does not follow it.
-  const [, bump] = useState(0);
+  const [moves, bump] = useState(0);
+  /** Keyboard focus waits for the level to draw something focusable (children loading). */
+  const focusLater = useRef(false);
 
   const centerOf = (): Origin | null => {
     const el = stageRef.current;
@@ -641,17 +643,24 @@ export function DrillDown<T extends object>(props: DrillDownProps<T>) {
   useIsomorphicLayoutEffect(() => {
     const plan = planned.current;
     planned.current = null;
+    const level = levelRef.current;
+    // Keyboard focus follows the level. A level still loading has nothing to focus yet: it
+    // takes the focus once it has, unless the focus went somewhere else meanwhile.
+    if (plan) focusLater.current = plan.focus && plan.from !== levelKey;
+    if (focusLater.current && level) {
+      const active = level.ownerDocument.activeElement;
+      const lost = !active || active === level.ownerDocument.body;
+      const target = level.querySelector<HTMLElement>('.jc-layers[tabindex="0"], [tabindex="0"]');
+      if (target && (plan || lost)) target.focus();
+      if (target || !lost) focusLater.current = false;
+    }
     if (!plan) return;
     if (plan.from === levelKey) {
       stopTransition();
       return;
     }
-    const level = levelRef.current;
     const ghost = ghostRef.current;
     const stage = stageRef.current;
-    if (plan.focus && level) {
-      level.querySelector<HTMLElement>('.jc-layers[tabindex="0"], [tabindex="0"]')?.focus();
-    }
     if (!animate || !level || !stage || typeof level.animate !== 'function') {
       ghost?.replaceChildren();
       return;
@@ -772,7 +781,8 @@ export function DrillDown<T extends object>(props: DrillDownProps<T>) {
         />
       </div>
       <div className="jc-sr-only" aria-live="polite" aria-atomic="true">
-        {depth > 0 || state !== 'ready' ? announcement : ''}
+        {/* Silent on the first render only: going back up to the top is announced too. */}
+        {depth > 0 || state !== 'ready' || moves > 0 ? announcement : ''}
       </div>
     </div>
   );
