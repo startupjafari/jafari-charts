@@ -7,7 +7,29 @@ the public API; such changes are listed under "Changed" with a migration note.
 
 ## [Unreleased]
 
+### Added
+
+- Core: `createMotion`/`createDomainMotion` (redirectable additive animation with
+  momentum), `createTickFlow` (ticks that ride a moving scale and fade in and out),
+  `carryValues`/`carryCategories` (match old values to new data by x or label),
+  `cartesianDomains(spec)`, `CartesianSpec.view` (drawn domains and label column widths),
+  `AxisSpec.tickDomain`, `CartesianSeriesSpec.presence`, `AxisTick.opacity`,
+  `FrameOptions.labelWidths` and `CartesianFrame.labelWidths`.
+- React: `ChartView` `morphKey` — marks tween only when the key changes.
+- Playground: the “Motion” scene — zoom presets and drag, live data, new data, hiding
+  stacked and grouped series, a category window.
+
 ### Changed
+
+- Cartesian charts animate the view instead of the drawn shapes: drag, pinch and
+  trackpad pans move x with the pointer while the value axis glides to the visible data;
+  presets and keys animate both axes. Animations are redirected without restarting, so
+  quick successive changes keep their momentum. Axis ticks ride the moving scale and fade
+  in and out instead of jumping. A hidden series fades out while its stacked layer
+  collapses or its bar slot narrows, and the axis rescales with it. New data moves point
+  by point along x, so a live window slides instead of every point taking its
+  neighbour's value. The `animation={{ duration, easing }}` prop is unchanged.
+- Scatter charts draw zoom and pan at once; points still morph on data changes.
 
 - Site: the playground is no longer a separate app on its own port. Its scenes live in
   the documentation site under `#/playground/<scene>` (one dev server: `pnpm dev`);

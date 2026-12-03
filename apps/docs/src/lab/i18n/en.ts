@@ -72,6 +72,11 @@ export const en = {
       title: 'Zoom & brush',
       summary: 'Zoom, pan and selection on every chart type, from the pointer, keyboard or props.',
     },
+    motion: {
+      title: 'Motion',
+      summary:
+        'Zoom, pan, live data and hidden series: scales and axes glide, points keep their dates.',
+    },
     export: {
       title: 'Export',
       summary: 'Save a rendered chart as SVG, PNG or WebP, or its data as CSV.',

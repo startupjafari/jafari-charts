@@ -119,11 +119,43 @@ same markup, then re-lays out at the measured width. IDs come from `useId`
 
 ### Animation
 
-`useMarkTransition` plans one tween per data change (default 200 ms, cubic-out),
-interpolating marks matched by key (enter from `enter` state, exit back to it).
-Transitions are skipped for size changes, for scenes above 4 000 points, when the
-user prefers reduced motion, and during hydration. A finished tween schedules no
-further frames; pending frames are cancelled on unmount.
+Cartesian charts (line, area, bar and their stacked, grouped and combo forms) animate
+their **parameters**, not their marks: the x domain, the value domains, each series'
+presence and, after a data change, the values themselves. At every frame the scene is
+laid out again from the parameters as they are at that frame, so points keep their x
+while the view moves and axes move with the data.
+
+- Every parameter is a core `Motion`: a redirectable, additive animation. A new target
+  adds a segment (the jump between the old and the new target, eased away over the
+  duration) on top of the running ones, so a redirect never jumps and keeps its momentum;
+  a target moved every frame (a drag) draws one smooth curve. Log domains move in log10
+  space. Segments start at the next frame stamp: renders never read the clock.
+- x follows the pointer: drag pans, pinches, trackpad pans and streaming wheel zoom set
+  the domain without animation; presets, buttons, keys and stepped wheel zoom animate it.
+  The value axes always glide to the visible data.
+- `CartesianSpec.view` carries the drawn domains (and label column widths, so the plot
+  edge glides when the value labels change width); tick values and margins come from the
+  settled domains (`AxisSpec.tickDomain`), positions from the drawn scale. A `TickFlow`
+  per axis keeps ticks by value: they ride the moving scale, new ones fade in, old ones
+  fade out (`AxisTick.opacity`).
+- Hidden series fade (`CartesianSeriesSpec.presence`): a stacked layer collapses and the
+  layers above settle, a grouped bar slot narrows and its neighbours widen; a fading
+  series is drawn but takes no part in domains, hit tests or labels.
+- New data morphs point by point along x (`carryValues`/`carryCategories`): a window
+  shifted by one point keeps every shared value, so a live line slides instead of each
+  point taking its neighbour's value.
+
+`useAnimatedModel` drives this with one `requestAnimationFrame` at a time while anything
+moves (`useFrameClock`); a settled chart schedules no frames. The same skips as before
+apply (reduced motion, hydration, resizes, scenes above 4 000 points): the chart then
+jumps to the target.
+
+Other charts keep `useMarkTransition`: one tween per data change (default 200 ms,
+cubic-out) interpolating marks matched by key (enter from `enter` state, exit back to
+it); `ChartView`'s `morphKey` limits it to changes of that key (scatter: data and shown
+groups, so zoom and pan draw at once). Transitions are skipped for size changes, for
+scenes above 4 000 points, when the user prefers reduced motion, and during hydration.
+A finished tween schedules no further frames; pending frames are cancelled on unmount.
 
 ## 5. Theming
 
@@ -200,3 +232,4 @@ unused chart code; without it, 74 KB (documented in the README).
 | `includeZero: 'auto'` for lines                      | Counts start at zero; prices/temperatures zoom to their range.                                                           |
 | No dual axis by default                              | Secondary axis only when a series opts in (`axis: 'right'`, Combo chart).                                                |
 | Tooltips enhance, never gate                         | Every value is also in the data table / keyboard announcements.                                                          |
+| Cartesian motion animates parameters, not marks      | A drag follows the pointer; axes and stacks stay consistent every frame; redirects keep momentum (Telegram-like feel).   |
