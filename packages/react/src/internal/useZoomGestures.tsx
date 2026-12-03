@@ -12,6 +12,7 @@ import type { SurfaceHandlers } from '../components/ChartView';
 import { useStoreSelector } from '../hooks/useStoreSelector';
 import { useChart, type InteractionState } from '../providers/ChartContext';
 import type { ChartRoot } from './useChartRoot';
+import { emitZoom } from './zoomEvents';
 
 export type Domain = readonly [number, number];
 type Point = { x: number; y: number };
@@ -153,15 +154,20 @@ export function useZoomGestures(options: ZoomGestureOptions): ZoomGestures {
   const clampY = (y: number) => Math.min(plot.y + plot.height, Math.max(plot.y, y));
   const at = (s: AxisState, x: number, y: number) => (s.axis.dim === 'x' ? x : y);
   /** Applies a (linear) domain; the full extent becomes `null`. Unchanged domains are skipped. */
+  /** Sets an axis domain and reports it to the chart's plugins. */
+  const setAxis = (axis: ZoomAxis, domain: [number, number] | null, instant = false) => {
+    axis.set(domain, instant);
+    emitZoom(store, { axis: axis.dim, domain, instant });
+  };
   const apply = (s: AxisState, d: [number, number], instant = false) => {
     if (d[0] === s.current[0] && d[1] === s.current[1]) return;
-    s.axis.set(isFullDomain(d, s.limits.bounds, 1e-6) ? null : fromLin(s.axis, d), instant);
+    setAxis(s.axis, isFullDomain(d, s.limits.bounds, 1e-6) ? null : fromLin(s.axis, d), instant);
   };
   const announce = (domains: readonly Domain[]) => {
     if (options.describe) store.setState({ announcement: options.describe(domains) });
   };
   const reset = (all: boolean) => {
-    for (const s of read()) if (all || s.axis.domain !== null) s.axis.set(null);
+    for (const s of read()) if (all || s.axis.domain !== null) setAxis(s.axis, null);
   };
   /** Pointer spread along the zoomed directions (pinch). */
   const spread = () => {

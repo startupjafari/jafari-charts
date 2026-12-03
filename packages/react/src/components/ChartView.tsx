@@ -23,6 +23,7 @@ import type { BaseChartProps, ChartRoot } from '../internal/useChartRoot';
 import { CanvasMarks } from '../primitives/CanvasMarks';
 import { MarkList, SeriesLayer } from '../primitives/SeriesLayer';
 import { TextLabels } from '../primitives/TextLabels';
+import { ChartPluginLayer } from '../plugins/host';
 import {
   ChartInstanceProvider,
   useChart,
@@ -545,6 +546,7 @@ export function ChartView(props: ChartViewProps) {
             onKeyDown={onKeyDown}
             onBlur={onBlur}
           >
+            {showContent ? <ChartPluginLayer layer="background" plugins={base.plugins} /> : null}
             {showContent ? (
               rendererChoice === 'canvas' ? (
                 <>
@@ -610,6 +612,7 @@ export function ChartView(props: ChartViewProps) {
               )
             ) : null}
             {showContent ? props.html : null}
+            {showContent ? <ChartPluginLayer layer="foreground" plugins={base.plugins} /> : null}
             {showContent && tooltip ? <ChartTooltip {...tooltip} /> : null}
           </div>
           {showContent ? props.controls : null}
