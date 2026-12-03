@@ -1,0 +1,19 @@
+{
+  "name": "@startupjafari/charts-benchmarks-compare",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Benchmark Lab: Jafari Charts vs Chart.js, ECharts and uPlot under identical conditions (competitors are dev-only).",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@startupjafari/charts": "workspace:*",
+    "chart.js": "4.6.2",
+    "echarts": "6.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "uplot": "1.6.32"
+  }
+}
