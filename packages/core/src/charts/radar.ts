@@ -17,7 +17,11 @@ import type {
 // Radar (spider) chart
 // ---------------------------------------------------------------------------------------------
 
-/** One dataset: a polygon with a value on every spoke. */
+/**
+ * One dataset: a polygon with a value on every spoke.
+ *
+ * @internal
+ */
 export interface RadarSeriesSpec {
   id: string;
   label: string;
@@ -31,6 +35,7 @@ export interface RadarSeriesSpec {
   dash?: string;
 }
 
+/** @internal */
 export interface RadarSpec {
   width: number;
   height: number;
@@ -62,11 +67,13 @@ export interface RadarSpec {
   locale?: string;
 }
 
+/** @internal */
 export interface RadarRing {
   value: number;
   radius: number;
 }
 
+/** @internal */
 export interface RadarModel {
   cx: number;
   cy: number;
@@ -102,7 +109,11 @@ interface LabelBox {
   baseline: 'auto' | 'middle' | 'hanging';
 }
 
-/** Text anchor and baseline for a label at a chart angle, so it extends away from the centre. */
+/**
+ * Text anchor and baseline for a label at a chart angle, so it extends away from the centre.
+ *
+ * @internal
+ */
 export function radarLabelPlacement(angle: number): LabelBox {
   const s = Math.sin(angle);
   const c = Math.cos(angle);
@@ -117,6 +128,8 @@ export function radarLabelPlacement(angle: number): LabelBox {
  * polygons. The radius scale is linear from `min` at the centre to `max` at the outer
  * ring; values outside the domain are clamped. Missing values break the outline (no
  * vertex at that spoke) and the fill covers only the sectors where the outline exists.
+ *
+ * @internal
  */
 export function buildRadarModel(spec: RadarSpec): RadarModel {
   const { width, height, metrics, series } = spec;

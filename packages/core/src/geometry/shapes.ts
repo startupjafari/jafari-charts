@@ -126,13 +126,19 @@ export function drawRoundedRect(
   sink.closePath();
 }
 
+/** An annular sector (pie slice, donut segment, gauge arc). */
 export interface ArcSpec {
+  /** Centre x, px. */
   cx: number;
+  /** Centre y, px. */
   cy: number;
+  /** Inner radius, px (0 for a pie slice). */
   innerRadius: number;
+  /** Outer radius, px. */
   outerRadius: number;
   /** Chart angle in radians: 0 at 12 o'clock, increasing clockwise. */
   startAngle: number;
+  /** End angle, same convention as `startAngle`. */
   endAngle: number;
   /** Corner rounding, px. Clamped so corners never overlap. */
   cornerRadius?: number;
@@ -341,6 +347,7 @@ function unwrapBack(from: number, to: number): number {
   return t;
 }
 
+/** Marker shape of points, legends and `ChartMarker`. */
 export type SymbolShape =
   'circle' | 'square' | 'diamond' | 'triangle' | 'triangleDown' | 'cross' | 'star';
 

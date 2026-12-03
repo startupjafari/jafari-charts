@@ -15,6 +15,7 @@ import type { ArcMark, Mark, PolygonMark, RuleMark, TextMark } from '../scene/ma
 // Pie & donut
 // ---------------------------------------------------------------------------------------------
 
+/** @internal */
 export interface PieSpec {
   width: number;
   height: number;
@@ -40,6 +41,7 @@ export interface PieSpec {
   fontSize?: number;
 }
 
+/** @internal */
 export interface PieModel {
   cx: number;
   cy: number;
@@ -59,6 +61,7 @@ export interface PieModel {
 
 const LABEL_SPACE = 64;
 
+/** @internal */
 export function buildPieModel(spec: PieSpec): PieModel {
   const { width, height, keys, colors } = spec;
   const fontSize = spec.fontSize ?? 11;
@@ -213,6 +216,7 @@ export function buildPieModel(spec: PieSpec): PieModel {
 // Radial progress
 // ---------------------------------------------------------------------------------------------
 
+/** @internal */
 export interface RadialProgressSpec {
   width: number;
   height: number;
@@ -231,6 +235,7 @@ export interface RadialProgressSpec {
   padding?: number;
 }
 
+/** @internal */
 export interface RadialProgressModel {
   cx: number;
   cy: number;
@@ -251,6 +256,7 @@ export interface RadialProgressModel {
   anchor(ring: number): { x: number; y: number };
 }
 
+/** @internal */
 export function buildRadialProgressModel(spec: RadialProgressSpec): RadialProgressModel {
   const startAngle = spec.startAngle ?? 0;
   const endAngle = spec.endAngle ?? TAU;
@@ -332,13 +338,17 @@ export function buildRadialProgressModel(spec: RadialProgressSpec): RadialProgre
 // Gauge
 // ---------------------------------------------------------------------------------------------
 
+/** A coloured range of a gauge scale. */
 export interface GaugeBand {
   /** Upper bound of the band (bands are sorted ascending). */
   to: number;
+  /** Any CSS colour. */
   color: string;
+  /** Name of the range (shown under the value while the value is in it). */
   label?: string;
 }
 
+/** @internal */
 export interface GaugeSpec {
   width: number;
   height: number;
@@ -357,6 +367,7 @@ export interface GaugeSpec {
   bottomSpace?: number;
 }
 
+/** @internal */
 export interface GaugeModel {
   cx: number;
   cy: number;
@@ -378,6 +389,7 @@ const GAUGE_SPANS = {
   full: [0, TAU],
 } as const;
 
+/** @internal */
 export function buildGaugeModel(spec: GaugeSpec): GaugeModel {
   const variant = spec.variant ?? 'semi';
   const [startAngle, endAngle] = GAUGE_SPANS[variant];

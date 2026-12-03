@@ -148,8 +148,10 @@ export function minMaxDownsample(
   });
 }
 
+/** `'lttb'` keeps the visual shape; `'minmax'` keeps every extreme. */
 export type DownsampleMethod = 'lttb' | 'minmax';
 
+/** Indices of the points to keep (about `threshold`), by `lttb` or `minMaxDownsample`. */
 export function downsample(
   xs: ArrayLike<number>,
   ys: ArrayLike<number>,

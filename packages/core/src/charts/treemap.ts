@@ -9,6 +9,7 @@ import type { Rect } from '../types';
 // Treemap chart model (layout via the squarified algorithm in ../algorithms/treemap)
 // ---------------------------------------------------------------------------------------------
 
+/** @internal */
 export interface TreemapModelSpec<N extends HierarchyInput = HierarchyInput> {
   width: number;
   height: number;
@@ -43,6 +44,7 @@ export interface TreemapModelSpec<N extends HierarchyInput = HierarchyInput> {
   formatValue?: (value: number) => string;
 }
 
+/** @internal */
 export interface TreemapBranch {
   /** Stable identity (name, de-duplicated with `#n`). */
   key: string;
@@ -55,6 +57,7 @@ export interface TreemapBranch {
   hidden: boolean;
 }
 
+/** @internal */
 export interface TreemapTile<N extends HierarchyInput = HierarchyInput> {
   /** Stable identity: names from the root joined by `/` (siblings de-duplicated). */
   key: string;
@@ -81,6 +84,7 @@ export interface TreemapTile<N extends HierarchyInput = HierarchyInput> {
   y1: number;
 }
 
+/** @internal */
 export interface TreemapModel<N extends HierarchyInput = HierarchyInput> {
   /** Laid-out tiles below the layout root, depth-first (largest first among siblings). */
   tiles: TreemapTile<N>[];
@@ -139,6 +143,7 @@ function childKeys(parentKey: string, kids: readonly { data: HierarchyInput }[])
   });
 }
 
+/** @internal */
 export function buildTreemapModel<N extends HierarchyInput>(
   spec: TreemapModelSpec<N>,
 ): TreemapModel<N> {

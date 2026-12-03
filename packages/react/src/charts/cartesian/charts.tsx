@@ -9,6 +9,9 @@ import { useMemo, type ReactElement } from 'react';
 import { CartesianChart, connectorMarks, type CartesianPreset } from './CartesianChart';
 import type { BarOptions, CartesianChartProps } from './types';
 
+/** Props of `LineChart` (the cartesian chart props). */
+export type LineChartProps<T extends object> = CartesianChartProps<T>;
+
 const LINE: CartesianPreset = { kind: 'Line chart', type: 'line' };
 
 /**
@@ -19,10 +22,11 @@ const LINE: CartesianPreset = { kind: 'Line chart', type: 'line' };
  * <LineChart data={analytics} xKey="date" series={[{ key: 'students' }, { key: 'teachers' }]} />
  * ```
  */
-export function LineChart<T extends object>(props: CartesianChartProps<T>): ReactElement {
+export function LineChart<T extends object>(props: LineChartProps<T>): ReactElement {
   return <CartesianChart {...props} preset={LINE} />;
 }
 
+/** Props of `AreaChart`. */
 export interface AreaChartProps<T extends object> extends CartesianChartProps<T> {
   /** Gradient fill fading towards the baseline (default true). */
   gradient?: boolean;
@@ -39,6 +43,7 @@ export function AreaChart<T extends object>({
   return <CartesianChart {...props} preset={gradient ? AREA : AREA_SOLID} />;
 }
 
+/** Props of `StackedAreaChart`. */
 export interface StackedAreaChartProps<T extends object> extends AreaChartProps<T> {
   /** `absolute` stacks values; `percent` normalises each x to 100%. */
   mode?: 'absolute' | 'percent';
@@ -68,6 +73,7 @@ export function StackedAreaChart<T extends object>({
   );
 }
 
+/** Props of `BarChart`. */
 export interface BarChartProps<T extends object> extends CartesianChartProps<T>, BarOptions {
   /** `horizontal` draws categories on the y axis. */
   layout?: 'vertical' | 'horizontal';
@@ -111,9 +117,15 @@ export function BarChart<T extends object>({
   );
 }
 
-/** Horizontal bars for rankings and comparisons, with value labels by default. */
+/** Props of `HorizontalBarChart`: `BarChartProps` without `layout`. */
+export type HorizontalBarChartProps<T extends object> = Omit<BarChartProps<T>, 'layout'>;
+
+/**
+ * Horizontal bars for rankings and comparisons, with value labels by default. The height
+ * follows the number of categories unless `height` is set.
+ */
 export function HorizontalBarChart<T extends object>(
-  props: Omit<BarChartProps<T>, 'layout'>,
+  props: HorizontalBarChartProps<T>,
 ): ReactElement {
   const { stacked = false, ...rest } = props;
   const height = props.height ?? Math.max(160, Math.min(560, props.data.length * 32 + 40));
@@ -126,14 +138,16 @@ export function HorizontalBarChart<T extends object>(
   );
 }
 
+/** Props of `GroupedBarChart`: `BarChartProps` without `stacked`. */
+export type GroupedBarChartProps<T extends object> = Omit<BarChartProps<T>, 'stacked'>;
+
 /** Several series side by side within each category. */
-export function GroupedBarChart<T extends object>(
-  props: Omit<BarChartProps<T>, 'stacked'>,
-): ReactElement {
+export function GroupedBarChart<T extends object>(props: GroupedBarChartProps<T>): ReactElement {
   const { layout = 'vertical', ...rest } = props;
   return <CartesianChart {...rest} preset={barPreset(layout, false, 'Grouped bar chart')} />;
 }
 
+/** Props of `StackedBarChart`. */
 export interface StackedBarChartProps<T extends object> extends Omit<BarChartProps<T>, 'stacked'> {
   /** `absolute` stacks values (negatives below zero); `percent` normalises each category to 100%. */
   mode?: 'absolute' | 'percent';
@@ -157,18 +171,24 @@ export function StackedBarChart<T extends object>({
   );
 }
 
-/** Lines, areas and bars on one plot; series with `axis: 'right'` use a secondary axis. */
-export function ComboChart<T extends object>(
-  props: CartesianChartProps<T> & BarOptions,
-): ReactElement {
+/** Props of `ComboChart`: cartesian props plus the bar options. */
+export type ComboChartProps<T extends object> = CartesianChartProps<T> & BarOptions;
+
+/**
+ * Lines, areas and bars on one plot (`type` per series, default bars); series with
+ * `axis: 'right'` use a secondary axis.
+ */
+export function ComboChart<T extends object>(props: ComboChartProps<T>): ReactElement {
   return <CartesianChart {...props} preset={COMBO} />;
 }
 const COMBO: CartesianPreset = { kind: 'Combo chart', type: 'bar' };
 
+/** Props of `Sparkline`: cartesian props without axes, grid and legend. */
 export interface SparklineProps<T extends object> extends Omit<
   CartesianChartProps<T>,
   'xAxis' | 'yAxis' | 'grid' | 'legend'
 > {
+  /** Mark type (default `'line'`). */
   variant?: 'line' | 'area' | 'bar';
 }
 
@@ -202,6 +222,7 @@ export function Sparkline<T extends object>({
   );
 }
 
+/** Props of `WaterfallChart`: one value per datum (`yKey`, or the first numeric field). */
 export interface WaterfallChartProps<T extends object>
   extends Omit<CartesianChartProps<T>, 'series'>, BarOptions {
   /** Marks a datum as an intermediate or final total (its value is ignored). */

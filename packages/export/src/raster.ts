@@ -1,9 +1,10 @@
 import { chartToSvg, type SvgExportOptions } from './svg';
 
+/** Options of PNG and WebP export. */
 export interface RasterExportOptions extends SvgExportOptions {
   /** Pixel density multiplier: 1, 2 or 3 (default 2). */
   scale?: number;
-  /** WebP/JPEG quality 0–1. */
+  /** WebP quality 0–1 (the browser's default when omitted; ignored for PNG). */
   quality?: number;
 }
 
@@ -45,10 +46,12 @@ async function rasterize(
   }
 }
 
+/** The chart as a standalone SVG file (styles inlined). */
 export function toSvgBlob(target: Element, options: SvgExportOptions = {}): Blob {
   return new Blob([chartToSvg(target, options).svg], { type: 'image/svg+xml;charset=utf-8' });
 }
 
+/** The chart as a PNG image, rendered at `scale` × its size. */
 export function toPngBlob(target: Element, options: RasterExportOptions = {}): Promise<Blob> {
   return rasterize(target, 'image/png', options);
 }
@@ -61,6 +64,7 @@ export function isWebpSupported(): boolean {
   return c.toDataURL('image/webp').startsWith('data:image/webp');
 }
 
+/** The chart as a WebP image; rejects where the browser cannot encode WebP (`isWebpSupported`). */
 export function toWebpBlob(target: Element, options: RasterExportOptions = {}): Promise<Blob> {
   if (!isWebpSupported())
     return Promise.reject(new Error('WebP export is not supported in this browser'));

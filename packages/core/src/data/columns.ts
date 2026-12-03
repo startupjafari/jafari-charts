@@ -3,6 +3,7 @@ import { isDateString, toLabel, toNumber, toTime } from './values';
 /** Reads a field by key or computes it with a function. */
 export type Accessor<T, V = unknown> = (keyof T & string) | ((datum: T, index: number) => V);
 
+/** Reads a datum's value through a key or an accessor function. */
 export function access<T, V = unknown>(
   datum: T,
   accessor: Accessor<T, V>,
@@ -13,6 +14,7 @@ export function access<T, V = unknown>(
     : (datum as Record<string, unknown>)[accessor];
 }
 
+/** Kind of an x / category dimension. */
 export type DimensionType = 'number' | 'time' | 'category';
 
 // Integer timestamps between 2000-01-01 and 2100-01-01 (ms) are read as time.
@@ -56,6 +58,7 @@ export function timeColumn<T>(data: readonly T[], accessor: Accessor<T>): Float6
   return out;
 }
 
+/** Reads a column as display labels (`toLabel` of each value). */
 export function labelColumn<T>(data: readonly T[], accessor: Accessor<T>): string[] {
   const out: string[] = new Array<string>(data.length);
   for (let i = 0; i < data.length; i++) out[i] = toLabel(access(data[i] as T, accessor, i));

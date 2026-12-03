@@ -5,10 +5,13 @@ import type { LinearScale } from '../scales/linear';
 import type { LogScale } from '../scales/log';
 import type { TimeScale } from '../scales/time';
 
+/** A tick of an axis as laid out. */
 export interface AxisTick {
+  /** Tick value (a timestamp on time axes, the category index on band axes). */
   value: number;
   /** Pixel position along the axis. */
   position: number;
+  /** Formatted label (possibly truncated with an ellipsis). */
   label: string;
   /** Text anchor adjusted so edge labels stay inside the chart. */
   anchor: 'start' | 'middle' | 'end';
@@ -20,16 +23,26 @@ export interface AxisTick {
   opacity?: number;
 }
 
-/** Line height of wrapped tick labels, em. */
+/**
+ * Line height of wrapped tick labels, em.
+ *
+ * @internal
+ */
 export const LABEL_LINE_HEIGHT = 1.2;
 
-/** Estimated width of a tick label (its widest line when wrapped). */
+/**
+ * Estimated width of a tick label (its widest line when wrapped).
+ *
+ * @internal
+ */
 export function tickLabelWidth(tick: AxisTick, fontSize = 11): number {
   return Math.max(...(tick.lines ?? [tick.label]).map((l) => estimateTextWidth(l, fontSize)));
 }
 
+/** @internal */
 export type ContinuousScale = LinearScale | LogScale | TimeScale;
 
+/** @internal */
 export interface ContinuousTickOptions {
   scale: ContinuousScale;
   /** Axis direction: x ticks are spaced by label width, y ticks by line height. */
@@ -72,6 +85,8 @@ function formatterFor(
 /**
  * Picks tick values for a continuous axis so labels never overlap: starts from a
  * density-based count and decreases it until the widest label fits.
+ *
+ * @internal
  */
 export function continuousTicks(options: ContinuousTickOptions): AxisTick[] {
   const {
@@ -125,7 +140,11 @@ export function continuousTicks(options: ContinuousTickOptions): AxisTick[] {
   return best;
 }
 
-/** Switches edge labels to start/end anchoring when centring would overflow. */
+/**
+ * Switches edge labels to start/end anchoring when centring would overflow.
+ *
+ * @internal
+ */
 export function anchorEdges(
   ticks: AxisTick[],
   bounds: readonly [number, number],
@@ -158,6 +177,7 @@ export function anchorEdges(
   }
 }
 
+/** @internal */
 export interface BandTickOptions {
   scale: BandScale;
   direction: 'x' | 'y';
@@ -178,6 +198,8 @@ export interface BandTickOptions {
 /**
  * Category ticks: every band is labelled when there is room, otherwise every k-th
  * band, and labels are wrapped or truncated to the space available.
+ *
+ * @internal
  */
 export function bandTicks(options: BandTickOptions): AxisTick[] {
   const { scale, direction, fontSize = 11, minGap = direction === 'x' ? 8 : 2 } = options;
@@ -236,7 +258,11 @@ export function bandTicks(options: BandTickOptions): AxisTick[] {
   return ticks;
 }
 
-/** Widest estimated label among ticks (for margin computation). */
+/**
+ * Widest estimated label among ticks (for margin computation).
+ *
+ * @internal
+ */
 export function maxLabelWidth(ticks: readonly AxisTick[], fontSize = 11): number {
   let w = 0;
   for (const t of ticks) w = Math.max(w, tickLabelWidth(t, fontSize));

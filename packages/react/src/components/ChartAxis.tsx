@@ -2,7 +2,9 @@ import { LABEL_LINE_HEIGHT, type AxisTick, type Rect } from '@startupjafari/char
 import { memo } from 'react';
 import { useOptionalChart } from '../providers/ChartContext';
 
+/** Props of `ChartAxis`. Ticks and plot default to the surrounding chart's. */
 export interface ChartAxisProps {
+  /** Edge of the plot the axis is drawn along. */
   position: 'bottom' | 'left' | 'right' | 'top';
   /** Ticks; defaults to the surrounding chart's ticks for this position. */
   ticks?: readonly AxisTick[];
@@ -14,6 +16,7 @@ export interface ChartAxisProps {
   tickPadding?: number;
   /** Optional axis title. */
   title?: string;
+  /** Class name of the axis `<g>`. */
   className?: string;
 }
 
@@ -141,8 +144,16 @@ export const ChartAxis = memo(function ChartAxis({
   );
 });
 
-export type XAxisProps = Omit<ChartAxisProps, 'position'> & { position?: 'bottom' | 'top' };
-export type YAxisProps = Omit<ChartAxisProps, 'position'> & { position?: 'left' | 'right' };
+/** Props of `XAxis`: `ChartAxisProps` with a horizontal `position` (default bottom). */
+export type XAxisProps = Omit<ChartAxisProps, 'position'> & {
+  /** Edge of the plot (default bottom). */
+  position?: 'bottom' | 'top';
+};
+/** Props of `YAxis`: `ChartAxisProps` with a vertical `position` (default left). */
+export type YAxisProps = Omit<ChartAxisProps, 'position'> & {
+  /** Edge of the plot (default left). */
+  position?: 'left' | 'right';
+};
 
 /** Horizontal axis (bottom by default). */
 export function XAxis({ position = 'bottom', ...props }: XAxisProps) {

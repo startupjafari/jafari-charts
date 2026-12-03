@@ -9,6 +9,7 @@ import type { Margins, Rect } from '../types';
 // Quantized colour scale (shared by the heatmap and the calendar heatmap)
 // ---------------------------------------------------------------------------------------------
 
+/** @internal */
 export interface HeatmapColorOptions {
   /** `sequential`: one hue from light to dark. `diverging`: negative hue ← neutral → positive hue. */
   scale?: 'sequential' | 'diverging';
@@ -34,6 +35,7 @@ export interface HeatmapColorOptions {
   zeroAsEmpty?: boolean;
 }
 
+/** @internal */
 export interface HeatmapBucket {
   index: number;
   /** Value range covered by the bucket (`from` inclusive; `to` inclusive for the last one). */
@@ -46,7 +48,11 @@ export interface HeatmapBucket {
   ink: InkStyle;
 }
 
-/** Style of empty / missing cells. */
+/**
+ * Style of empty / missing cells.
+ *
+ * @internal
+ */
 export interface EmptyFill {
   fill: string;
   fillOpacity?: number;
@@ -59,7 +65,11 @@ export interface EmptyFill {
   dash?: string;
 }
 
-/** Visual style of a cell. */
+/**
+ * Visual style of a cell.
+ *
+ * @internal
+ */
 export interface HeatmapCellStyle {
   fill: string;
   fillOpacity?: number;
@@ -68,6 +78,7 @@ export interface HeatmapCellStyle {
   dash?: string;
 }
 
+/** @internal */
 export interface InkStyle {
   /** Explicit text colour (concrete fills). */
   fill?: string;
@@ -75,6 +86,7 @@ export interface InkStyle {
   tone?: 'primary';
 }
 
+/** @internal */
 export interface HeatmapColorScale {
   kind: 'sequential' | 'diverging';
   /** Resolved value domain the buckets span. */
@@ -105,6 +117,8 @@ function inkFor(fill: string, fillOpacity: number | undefined): InkStyle {
  * Quantizes values into a small number of colour steps. Single-hue steps differ only
  * by fill opacity, so every step renders as one batched SVG path whatever the grid
  * size; concrete `colors` ramps are sampled in OKLab instead.
+ *
+ * @internal
  */
 export function resolveHeatmapColors(
   values: ArrayLike<number>,
@@ -232,7 +246,11 @@ export function resolveHeatmapColors(
 // Shared cell helpers
 // ---------------------------------------------------------------------------------------------
 
-/** Style of a cell in bucket `b` (-1 = empty). */
+/**
+ * Style of a cell in bucket `b` (-1 = empty).
+ *
+ * @internal
+ */
 export function heatmapCellStyle(scale: HeatmapColorScale, bucket: number): HeatmapCellStyle {
   const b = bucket >= 0 ? scale.buckets[bucket] : undefined;
   if (!b) return { ...scale.empty };
@@ -244,6 +262,8 @@ export function heatmapCellStyle(scale: HeatmapColorScale, bucket: number): Heat
 /**
  * Emphasis marks for an active cell: a background halo (so the cell keeps its true
  * colour above the dimmed layer), the cell grown by `lift` px, and an outline.
+ *
+ * @internal
  */
 export function heatmapActiveMarks(
   rect: Rect,
@@ -274,6 +294,8 @@ export function heatmapActiveMarks(
 /**
  * Orders cell marks by legend slot (`series`) so that `batchMarks` merges every
  * colour step into one path. Counting sort: O(cells), stable within a slot.
+ *
+ * @internal
  */
 export function sortHeatmapCells<M extends Mark>(marks: readonly M[], slots: number): M[] {
   const starts = new Uint32Array(slots + 1);
@@ -297,6 +319,7 @@ export function sortHeatmapCells<M extends Mark>(marks: readonly M[], slots: num
 // Heatmap (categories × categories)
 // ---------------------------------------------------------------------------------------------
 
+/** @internal */
 export interface HeatmapFrameAxis {
   hidden?: boolean;
   format?: (label: string, index: number) => string;
@@ -304,6 +327,7 @@ export interface HeatmapFrameAxis {
   maxLabelWidth?: number;
 }
 
+/** @internal */
 export interface HeatmapSpec {
   width: number;
   height: number;
@@ -328,6 +352,7 @@ export interface HeatmapSpec {
   yAxis?: HeatmapFrameAxis;
 }
 
+/** @internal */
 export interface HeatmapModel {
   frame: CartesianFrame;
   columns: number;
@@ -348,6 +373,7 @@ export interface HeatmapModel {
   radius: number;
 }
 
+/** @internal */
 export function buildHeatmapModel(spec: HeatmapSpec): HeatmapModel {
   const { xLabels, yLabels, values } = spec;
   const nx = xLabels.length;

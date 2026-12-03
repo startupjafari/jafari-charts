@@ -1,4 +1,9 @@
-import { getMessages, type ChartMessages } from '@startupjafari/charts-core';
+import {
+  getMessages,
+  type ChartMessages,
+  type KeysMatching,
+  type Locale,
+} from '@startupjafari/charts-core';
 import { normalizeTheme, themeInlineVars, type ThemeInput } from '@startupjafari/charts-themes';
 import {
   useEffect,
@@ -71,17 +76,18 @@ export interface DrillDownLevel<T> {
   goTo: (depth: number) => void;
 }
 
+/** Props of `DrillDown`. */
 export interface DrillDownProps<T extends object> {
   /** Top-level items. Nested items sit in `childrenKey` or come from `loadChildren`. */
   data: readonly T[];
   /** Draws a level, usually as a chart: `({ items, depth, drill }) => <PieChart data={items} {...drill} />`. */
   render: (level: DrillDownLevel<T>) => ReactNode;
   /** Field naming an item in the breadcrumbs. Default `"name"`. */
-  labelKey?: keyof T & string;
+  labelKey?: KeysMatching<T, string | number>;
   /** Field holding an item's children. Default `"children"`. */
-  childrenKey?: keyof T & string;
+  childrenKey?: KeysMatching<T, readonly unknown[]>;
   /** Field identifying an item among its siblings in `path`. Default: `labelKey`. */
-  idKey?: keyof T & string;
+  idKey?: KeysMatching<T, string | number>;
   /**
    * Loads the children of an item without a `childrenKey` array (once per item; failures
    * show the error state with a retry button).
@@ -93,6 +99,7 @@ export interface DrillDownProps<T extends object> {
   path?: readonly string[];
   /** Initial path when uncontrolled. */
   defaultPath?: readonly string[];
+  /** Called with the new path (ids from the top down) when the user drills in or out. */
   onPathChange?: (path: string[]) => void;
   /** Called when an item without children is clicked. */
   onLeafClick?: (item: T, path: readonly T[]) => void;
@@ -100,9 +107,13 @@ export interface DrillDownProps<T extends object> {
   rootLabel?: string;
   /** Show the back button and breadcrumbs above the level. Default true. */
   breadcrumbs?: boolean;
+  /** Overrides for the drill-down strings (back button, breadcrumbs, announcements). */
   texts?: Partial<DrillDownTexts>;
-  locale?: string;
+  /** Locale of the built-in strings (default: `ChartProvider`, then `'en'`). */
+  locale?: Locale;
+  /** Overrides of built-in strings (as on charts). */
   messages?: Partial<ChartMessages>;
+  /** Theme of the breadcrumbs and transitions (as on charts). */
   theme?: ThemeInput;
   /**
    * How levels change. `"morph"` (default): the clicked shape is cut into pieces that flow
@@ -117,7 +128,9 @@ export interface DrillDownProps<T extends object> {
    * the morph, 320 ms for the zoom).
    */
   animation?: boolean | AnimationOptions;
+  /** Class name added to the root element. */
   className?: string;
+  /** Inline style of the root element. */
   style?: CSSProperties;
 }
 
@@ -174,8 +187,8 @@ const SEP = '\u0000';
  */
 export function DrillDown<T extends object>(props: DrillDownProps<T>) {
   const config = useChartConfig();
-  const labelKey = props.labelKey ?? ('name' as keyof T & string);
-  const childrenKey = props.childrenKey ?? ('children' as keyof T & string);
+  const labelKey = props.labelKey ?? ('name' as KeysMatching<T, string | number>);
+  const childrenKey = props.childrenKey ?? ('children' as KeysMatching<T, readonly unknown[]>);
   const idKey = props.idKey ?? labelKey;
   const locale = props.locale ?? config.locale ?? 'en';
   const messages =

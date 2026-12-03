@@ -41,8 +41,10 @@ import {
   type ScaleItem,
 } from './shared';
 
+/** A day: `Date`, timestamp or ISO string (`"2025-03-01"` is local midnight). */
 export type DateInput = Date | string | number;
 
+/** Payload of hover and click callbacks of a calendar heatmap. */
 export interface CalendarDayEvent<T> {
   /** Local midnight of the day. */
   date: Date;
@@ -56,10 +58,13 @@ export interface CalendarDayEvent<T> {
 
 /** Payload of `onBrush`: the selected days (local midnight), `from` ≤ `to`. */
 export interface CalendarBrushEvent {
+  /** First selected day. */
   from: Date;
+  /** Last selected day. */
   to: Date;
 }
 
+/** Options of the calendar's colour-scale legend. */
 export interface CalendarLegendOptions extends Omit<LegendOptions, 'render' | 'interactive'> {
   /** Text before the scale (default "Less"). */
   lessLabel?: string;
@@ -67,7 +72,9 @@ export interface CalendarLegendOptions extends Omit<LegendOptions, 'render' | 'i
   moreLabel?: string;
 }
 
+/** Props of `CalendarHeatmap`: daily values on a weeks × weekdays grid. */
 export interface CalendarHeatmapProps<T extends object> extends BaseChartProps {
+  /** Data rows; several rows on one day are summed. */
   data: readonly T[];
   /** Field with the day: Date, timestamp or ISO string ("2025-03-01" is local midnight). */
   dateKey: DimensionKey<T>;
@@ -97,24 +104,34 @@ export interface CalendarHeatmapProps<T extends object> extends BaseChartProps {
   cellSize?: number;
   /** Weekday labels: Mon/Wed/Fri (default), `all`, or `false`. */
   weekdayLabels?: boolean | 'all';
+  /** Month names above the weeks (default true). */
   monthLabels?: boolean;
+  /** Formats values in tooltips, the legend and the data table. */
   valueFormatter?: (value: number) => string;
+  /** Formats days in tooltips and the data table. */
   dateFormatter?: (date: Date) => string;
   /** Name of the value in tooltips (default "Value"). */
   valueLabel?: string;
+  /** Tooltip of the active day: `false` hides it. */
   tooltip?: boolean | TooltipOptions;
+  /** Colour-scale legend ("Less … More"): `false` hides it. */
   legend?: boolean | CalendarLegendOptions;
+  /** Called when the active day changes; `null` when the pointer leaves. */
   onHover?: (event: CalendarDayEvent<T> | null) => void;
+  /** Called on a click, tap or Enter on a day. */
   onClick?: (event: CalendarDayEvent<T>) => void;
   /** Controlled active (highlighted) day: Date, timestamp or ISO string; `null` = none. */
   activeDate?: DateInput | null;
+  /** Called when the active day changes (pointer, touch or keyboard). */
   onActiveDateChange?: (date: Date | null) => void;
   /**
    * Range selection: drag across days, or Shift + arrows from the focused day. The selected
    * days stay highlighted until Escape, a click or a new selection.
    */
   brush?: boolean;
+  /** Called with the selected days when a selection ends. */
   onBrush?: (range: CalendarBrushEvent) => void;
+  /** Extra SVG drawn above the days, in chart pixels. */
   children?: ReactNode;
 }
 

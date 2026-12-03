@@ -29,10 +29,15 @@ import {
 } from '../../providers/ChartContext';
 import { funnelTexts, type FunnelTexts } from './texts';
 
+/** Payload of hover and click callbacks of a funnel chart. */
 export interface FunnelStageEvent<T> {
+  /** The data row of the stage. */
   datum: T;
+  /** Index into `data`. */
   index: number;
+  /** The stage's label (`labelKey`). */
   label: string;
+  /** The stage's value. */
   value: number;
   /** Ratio to the first stage (NaN when undefined). */
   ofFirst: number;
@@ -44,6 +49,7 @@ export interface FunnelStageEvent<T> {
   dropOffRate: number;
 }
 
+/** Props of `FunnelChart`. */
 export interface FunnelChartProps<T extends object> extends BaseChartProps {
   /** One row per stage, in funnel order. */
   data: readonly T[];
@@ -65,15 +71,21 @@ export interface FunnelChartProps<T extends object> extends BaseChartProps {
   labels?: boolean;
   /** Loss labels between stages when there is room (default true). */
   dropOff?: boolean;
+  /** Formats values in labels, tooltips and the data table. */
   valueFormatter?: (value: number) => string;
   /** Formats a ratio (0.25 → "25%"). */
   percentFormatter?: (ratio: number) => string;
+  /** Tooltip of the active stage: `false` hides it. */
   tooltip?: boolean | TooltipOptions;
   /** Overrides for funnel-specific strings (tooltip rows, table headers). */
   texts?: Partial<FunnelTexts>;
+  /** Controlled active stage index (`null` = none). */
   activeIndex?: number | null;
+  /** Called when the active stage changes (pointer, touch or keyboard). */
   onActiveIndexChange?: (index: number | null) => void;
+  /** Called when the active stage changes; `null` when the pointer leaves. */
   onHover?: (event: FunnelStageEvent<T> | null) => void;
+  /** Called on a click, tap or Enter on a stage. */
   onClick?: (event: FunnelStageEvent<T>) => void;
 }
 

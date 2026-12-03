@@ -39,17 +39,27 @@ import { ChartEmptyState, ChartErrorState, ChartLoadingState } from './ChartStat
 import { ChartStyles } from './ChartStyles';
 import { ChartTooltip, type TooltipOptions } from './ChartTooltip';
 
+/** Props of `ChartView`, the shell every chart renders into. */
 export interface ChartViewProps {
+  /** Result of `useChartRoot` for this chart. */
   root: ChartRoot;
+  /** The chart's own props (states, accessibility, class name, style). */
   base: BaseChartProps;
   /** Human-readable chart type for the accessible description ("Line chart"). */
   kind: string;
+  /** Marks, hit testing, tooltips and keyboard navigation of the chart type. */
   adapter: ChartAdapter;
+  /** Cartesian frame (scales, ticks), or null for other charts. */
   frame: CartesianFrame | null;
+  /** Plot rectangle, px. */
   plot: Rect;
+  /** Series for the legend and tooltips. */
   series: SeriesInfo[];
+  /** Called by the legend to show or hide a series. */
   toggleSeries: (id: string) => void;
+  /** Text marks drawn above the data (value labels). */
   labels?: readonly TextMark[];
+  /** Shows the empty state instead of the data. */
   empty: boolean;
   /** Static SVG drawn below the data marks (grid). */
   background?: ReactNode;
@@ -63,8 +73,11 @@ export interface ChartViewProps {
   html?: ReactNode;
   /** User primitives (`<ChartReferenceLine>` …), drawn above the data. */
   children?: ReactNode;
+  /** Tooltip options, or `false` for none. */
   tooltip: false | TooltipOptions;
+  /** Legend options, or `false` for none. */
   legend: false | LegendOptions;
+  /** Content of the visually hidden data table. */
   table?: DataTable;
   /** Dim static marks while an item is active (bars, slices). */
   dimOnActive?: boolean;
@@ -74,7 +87,9 @@ export interface ChartViewProps {
   canvasThreshold?: number;
   /** Controlled active position (`null` = none). */
   activePosition?: number | null;
+  /** Called when the active item changes (pointer, touch, keyboard). */
   onActiveChange?: (item: ActiveItem | null) => void;
+  /** Called on a click, tap or Enter on an item. */
   onItemClick?: (item: ActiveItem) => void;
   /** Extra surface handlers (zoom / brush) — called before hover handling. */
   surfaceHandlers?: SurfaceHandlers;
@@ -94,13 +109,25 @@ export interface ChartViewProps {
   morphKey?: unknown;
 }
 
+/**
+ * Extra handlers on the chart surface (zoom, pan, brush), called before hover handling.
+ * `x`/`y` are surface pixels. Returning `true` marks the event as handled: the default
+ * hover (or keyboard navigation) is skipped.
+ */
 export interface SurfaceHandlers {
+  /** Pointer pressed on the surface. */
   onPointerDown?: (e: PointerEvent<SVGSVGElement>, x: number, y: number) => boolean | void;
+  /** Pointer moved over the surface. */
   onPointerMove?: (e: PointerEvent<SVGSVGElement>, x: number, y: number) => boolean | void;
+  /** Pointer released on the surface. */
   onPointerUp?: (e: PointerEvent<SVGSVGElement>, x: number, y: number) => void;
+  /** Wheel over the surface (a non-passive listener: may call `preventDefault`). */
   onWheel?: (e: WheelEvent, x: number, y: number) => void;
+  /** Double click on the surface. */
   onDoubleClick?: () => void;
+  /** Key pressed on the focused chart. */
   onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => boolean | void;
+  /** Marks the surface as zoomable (`touch-action: none`, so touch gestures reach the chart). */
   zoomable?: boolean;
 }
 

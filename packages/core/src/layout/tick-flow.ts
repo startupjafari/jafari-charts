@@ -5,6 +5,8 @@ import type { AxisTick } from './axis';
  * Axis ticks that flow with an animated scale instead of jumping: a tick keeps its value and
  * rides the scale to its new position; ticks that leave the settled set fade out while they
  * move, new ones fade in. Ticks present before and after never blink.
+ *
+ * @internal
  */
 export interface TickFlow {
   /**
@@ -24,6 +26,7 @@ export interface TickFlow {
 /** Below this opacity a fading tick is not drawn. */
 const INVISIBLE = 0.01;
 
+/** @internal */
 export function createTickFlow(): TickFlow {
   const entries = new Map<number, { tick: AxisTick; opacity: Motion }>();
   let started = false;

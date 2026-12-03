@@ -11,10 +11,14 @@ export {
   WaterfallChart,
 } from '../charts/cartesian/charts';
 export type {
+  LineChartProps,
   AreaChartProps,
   StackedAreaChartProps,
   BarChartProps,
+  HorizontalBarChartProps,
+  GroupedBarChartProps,
   StackedBarChartProps,
+  ComboChartProps,
   SparklineProps,
   WaterfallChartProps,
 } from '../charts/cartesian/charts';
@@ -26,6 +30,7 @@ export type {
   GridOptions,
   CrosshairOptions,
   ChartItemEvent,
+  CartesianBrushEvent,
   BarOptions,
   ZoomOptions,
   DownsampleOptions,

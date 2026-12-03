@@ -2,8 +2,11 @@ import { memo } from 'react';
 import { useStoreSelector } from '../hooks/useStoreSelector';
 import { useChart, type InteractionState } from '../providers/ChartContext';
 
+/** Content of the visually hidden data table: formatted cells, row by row. */
 export interface DataTable {
+  /** Column headers. */
   columns: string[];
+  /** Rows of formatted cells, in column order. */
   rows: string[][];
 }
 

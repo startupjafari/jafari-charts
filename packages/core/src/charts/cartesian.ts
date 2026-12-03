@@ -22,8 +22,10 @@ import type { LogScale } from '../scales/log';
 import { areaGradient, type Mark, type RectMark, type TextMark } from '../scene/marks';
 import type { Extent, Margins, Rect } from '../types';
 
+/** @internal */
 export type CartesianSeriesType = 'line' | 'area' | 'bar';
 
+/** @internal */
 export interface CartesianSeriesSpec {
   id: string;
   label: string;
@@ -60,6 +62,7 @@ export interface CartesianSeriesSpec {
   colors?: readonly (string | undefined)[];
 }
 
+/** @internal */
 export interface CartesianAxisOptions extends ValueDomainOptions {
   scale?: 'linear' | 'log';
   format?: (value: number) => string;
@@ -67,6 +70,7 @@ export interface CartesianAxisOptions extends ValueDomainOptions {
   tickCount?: number;
 }
 
+/** @internal */
 export interface CartesianSpec {
   width: number;
   height: number;
@@ -131,7 +135,11 @@ export interface CartesianSpec {
   view?: CartesianView;
 }
 
-/** Drawn domains of an animating view (see `CartesianSpec.view`). */
+/**
+ * Drawn domains of an animating view (see `CartesianSpec.view`).
+ *
+ * @internal
+ */
 export interface CartesianView {
   /** Drawn domain of a continuous x dimension (the settled one is `x.domain`). */
   x?: Extent;
@@ -143,13 +151,18 @@ export interface CartesianView {
   labelWidths?: { left?: number; right?: number };
 }
 
-/** Value domains a chart settles on, from the visible series in the visible x range. */
+/**
+ * Value domains a chart settles on, from the visible series in the visible x range.
+ *
+ * @internal
+ */
 export interface CartesianDomains {
   y: Extent;
   /** `null` without a secondary axis. */
   y2: Extent | null;
 }
 
+/** @internal */
 export interface CartesianHit {
   /** Position in the (sorted) x dimension. */
   position: number;
@@ -157,6 +170,7 @@ export interface CartesianHit {
   series: number;
 }
 
+/** @internal */
 export interface CartesianModel {
   frame: CartesianFrame;
   marks: Mark[];
@@ -337,11 +351,14 @@ function settle(spec: CartesianSpec) {
 /**
  * Value domains a cartesian chart settles on (what `buildCartesianModel` lays out without a
  * `view`): the targets an animated view moves towards.
+ *
+ * @internal
  */
 export function cartesianDomains(spec: CartesianSpec): CartesianDomains {
   return settle(spec).domains;
 }
 
+/** @internal */
 export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
   const orientation = spec.orientation ?? 'vertical';
   const horizontal = orientation === 'horizontal';
@@ -869,7 +886,11 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
   };
 }
 
-/** Value extent of the x dimension (for zoom bounds). */
+/**
+ * Value extent of the x dimension (for zoom bounds).
+ *
+ * @internal
+ */
 export function xExtent(values: Float64Array): Extent {
   return extent(values);
 }

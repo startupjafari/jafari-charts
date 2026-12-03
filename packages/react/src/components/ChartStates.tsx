@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 
+/** Props of the state overlays. */
 export interface ChartStateProps {
+  /** Message of the state. */
   children?: ReactNode;
 }
 
@@ -52,6 +54,7 @@ export function ChartLoadingState({
   );
 }
 
+/** Error overlay with an optional retry button (`role="alert"`). */
 export function ChartErrorState({
   children,
   onRetry,

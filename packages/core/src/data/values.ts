@@ -28,6 +28,7 @@ export function toNumber(value: unknown): number {
   }
 }
 
+/** True for a finite number (no coercion). */
 export function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }

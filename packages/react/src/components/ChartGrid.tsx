@@ -2,15 +2,22 @@ import type { AxisTick, Rect } from '@startupjafari/charts-core';
 import { memo } from 'react';
 import { useOptionalChart } from '../providers/ChartContext';
 
+/** Props of `ChartGrid`. Ticks and plot default to the surrounding chart's. */
 export interface ChartGridProps {
   /** Horizontal lines at y ticks (default true). */
   horizontal?: boolean;
   /** Vertical lines at x ticks (default false). */
   vertical?: boolean;
+  /** Ticks of the vertical lines (default: the chart's bottom axis ticks). */
   xTicks?: readonly AxisTick[];
+  /** Ticks of the horizontal lines (default: the chart's left axis ticks). */
   yTicks?: readonly AxisTick[];
+  /** Plot rectangle (default: the chart's plot). */
   plot?: Rect;
-  /** Emphasise the zero line when the value axis spans negative values. */
+  /**
+   * Pixel y of a zero line to draw in the axis colour (charts pass it when the value axis
+   * spans negative values); `null` or omitted: none.
+   */
   zeroLine?: number | null;
 }
 

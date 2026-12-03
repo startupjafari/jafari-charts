@@ -1,4 +1,6 @@
+/** `Intl.DateTimeFormat` options plus the locale. */
 export interface DateFormatOptions extends Intl.DateTimeFormatOptions {
+  /** BCP 47 locale (default `'en'`). */
   locale?: string;
 }
 
@@ -25,6 +27,7 @@ export function getDateFormat(
   return f;
 }
 
+/** Formats a date or timestamp with a cached formatter; missing or invalid dates print as "—". */
 export function formatDate(
   value: number | Date | null | undefined,
   options: DateFormatOptions = {},
