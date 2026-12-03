@@ -57,6 +57,28 @@ export interface ChartMessages {
   more: string;
   /** Calendar heatmap: data table header for months. */
   month: string;
+  /** Histogram: number of values in a bin. */
+  count: string;
+  /** Histogram: data table header for the bin ranges. */
+  range: string;
+  /** Candlestick: opening price. */
+  open: string;
+  /** Candlestick: highest price. */
+  high: string;
+  /** Candlestick: lowest price. */
+  low: string;
+  /** Candlestick: closing price. */
+  close: string;
+  /** Candlestick: traded volume. */
+  volume: string;
+  /** Timeline: data table header for task names. */
+  task: string;
+  /** Timeline: length of a task. */
+  duration: string;
+  /** Timeline: completed share of a task. */
+  progress: string;
+  /** Timeline: tasks a task waits for. */
+  dependsOn: string;
   /** Localised chart type names for accessible descriptions, keyed by the English name. */
   chartNames: Readonly<Record<string, string>>;
 }
@@ -101,6 +123,17 @@ const en: ChartMessages = {
   less: 'Less',
   more: 'More',
   month: 'Month',
+  count: 'Count',
+  range: 'Range',
+  open: 'Open',
+  high: 'High',
+  low: 'Low',
+  close: 'Close',
+  volume: 'Volume',
+  task: 'Task',
+  duration: 'Duration',
+  progress: 'Progress',
+  dependsOn: 'Depends on',
   chartNames: {},
 };
 
@@ -153,6 +186,17 @@ const ru: ChartMessages = {
   less: 'Меньше',
   more: 'Больше',
   month: 'Месяц',
+  count: 'Количество',
+  range: 'Интервал',
+  open: 'Открытие',
+  high: 'Максимум',
+  low: 'Минимум',
+  close: 'Закрытие',
+  volume: 'Объём',
+  task: 'Задача',
+  duration: 'Длительность',
+  progress: 'Выполнено',
+  dependsOn: 'Зависит от',
   chartNames: {
     'Line chart': 'Линейный график',
     'Area chart': 'Диаграмма с областями',
@@ -176,6 +220,11 @@ const ru: ChartMessages = {
     'Calendar heatmap': 'Календарь активности',
     'Funnel chart': 'Воронка',
     Treemap: 'Древовидная карта',
+    Histogram: 'Гистограмма',
+    'Candlestick chart': 'Свечной график',
+    'Timeline chart': 'Временная шкала',
+    'Gantt chart': 'Диаграмма Ганта',
+    'Bubble chart': 'Пузырьковая диаграмма',
   },
 };
 
@@ -218,6 +267,17 @@ const kk: ChartMessages = {
   less: 'Аз',
   more: 'Көп',
   month: 'Ай',
+  count: 'Саны',
+  range: 'Аралық',
+  open: 'Ашылу',
+  high: 'Ең жоғары',
+  low: 'Ең төмен',
+  close: 'Жабылу',
+  volume: 'Көлем',
+  task: 'Тапсырма',
+  duration: 'Ұзақтығы',
+  progress: 'Орындалды',
+  dependsOn: 'Тәуелді',
   chartNames: {
     'Line chart': 'Сызықтық график',
     'Area chart': 'Аймақтық диаграмма',
@@ -241,6 +301,11 @@ const kk: ChartMessages = {
     'Calendar heatmap': 'Белсенділік күнтізбесі',
     'Funnel chart': 'Воронка',
     Treemap: 'Ағаштық карта',
+    Histogram: 'Гистограмма',
+    'Candlestick chart': 'Шам графигі',
+    'Timeline chart': 'Уақыт шкаласы',
+    'Gantt chart': 'Гант диаграммасы',
+    'Bubble chart': 'Көпіршікті диаграмма',
   },
 };
 

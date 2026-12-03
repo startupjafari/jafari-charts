@@ -60,6 +60,12 @@ export interface CartesianSeriesSpec {
   fillOpacity?: number;
   /** Per-datum bar colours (e.g. waterfall increases/decreases). */
   colors?: readonly (string | undefined)[];
+  /**
+   * Bars only: a range drawn as a thin line through the middle of each bar, behind it
+   * (candlestick wicks, error bars). Included in the value domain. Bars with whiskers are
+   * at least 1px long, so a bar of zero length still shows.
+   */
+  whiskers?: { low: Float64Array; high: Float64Array };
 }
 
 /** @internal */
@@ -329,6 +335,12 @@ function settle(spec: CartesianSpec) {
             if (b > max) max = b;
           }
         }
+        if (s.whiskers) {
+          const a = s.whiskers.low[p] as number;
+          const b = s.whiskers.high[p] as number;
+          if (a < min) min = a;
+          if (b > max) max = b;
+        }
       }
     });
     const opts = axis === 'y' ? spec.y : spec.y2;
@@ -544,6 +556,28 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
       // A series being hidden is drawn, but not hit-tested or labelled.
       const counted = visibleOf(s);
       const base = s.base ? null : baselinePosition(scale);
+      const wh = s.whiskers;
+      if (wh) {
+        // Whiskers first: one batch behind the bars.
+        for (let p = v0; p <= v1; p++) {
+          const a = scale.map(wh.low[p] as number);
+          const b = scale.map(wh.high[p] as number);
+          if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(s.values[p] as number))
+            continue;
+          const c = Math.round(catPos(p) + slotOffset(slot) + size / 2) + 0.5;
+          marks.push({
+            type: 'rule',
+            key: `${s.id}|wh|${keyOf(p)}`,
+            ...(horizontal ? { x1: a, x2: b, y1: c, y2: c } : { x1: c, x2: c, y1: a, y2: b }),
+            stroke: s.colors?.[p] ?? s.color,
+            strokeWidth: 1,
+            ...(presence < 1 ? { opacity: presence } : {}),
+            series: i,
+            index: p,
+            enter: { opacity: 0 },
+          });
+        }
+      }
       for (let p = v0; p <= v1; p++) {
         const raw = s.values[p] as number;
         if (!Number.isFinite(raw)) continue;
@@ -556,6 +590,7 @@ export function buildCartesianModel(spec: CartesianSpec): CartesianModel {
         const isOuter = !s.stack || outer.get(`${slot}:${p}:${raw >= 0 ? '+' : '-'}`) === i;
         const start = v0p;
         let end = v1p;
+        if (wh && Math.abs(end - start) < 1) end = start + (end < start ? -1 : 1);
         // Surface gap between stacked segments: shorten inner segments at their far end.
         if (s.stack && !isOuter) {
           const dir = Math.sign(end - start);

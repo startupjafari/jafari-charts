@@ -6,15 +6,18 @@ import {
   CalendarDays,
   ChartArea,
   ChartBar,
+  ChartCandlestick,
   ChartColumn,
   ChartColumnBig,
   ChartColumnIncreasing,
   ChartColumnStacked,
+  ChartGantt,
   ChartLine,
   ChartNoAxesCombined,
   ChartPie,
   ChartRadar,
   ChartScatter,
+  ChartSpline,
   CircleDashed,
   Component,
   Donut,
@@ -85,6 +88,9 @@ const CHART_ICONS: Record<string, LucideIcon> = {
   'calendar-heatmap': CalendarDays,
   'stacked-area-chart': Layers,
   'drill-down': ListTree,
+  'histogram-chart': ChartSpline,
+  'candlestick-chart': ChartCandlestick,
+  'timeline-chart': ChartGantt,
 };
 
 export function chartIcon(slug: string): LucideIcon {

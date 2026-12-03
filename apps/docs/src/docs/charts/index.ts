@@ -20,6 +20,9 @@ import { stackedAreaChart } from './stacked-area-chart';
 import { stackedBarChart } from './stacked-bar-chart';
 import { treemapChart } from './treemap-chart';
 import { waterfallChart } from './waterfall-chart';
+import { histogramChart } from './histogram-chart';
+import { candlestickChart } from './candlestick-chart';
+import { timelineChart } from './timeline-chart';
 
 /**
  * Chart pages, in navigation order (grouped by `group` in the sidebar).
@@ -47,6 +50,9 @@ export const CHARTS: readonly ChartDoc[] = [
   comboChart,
   calendarHeatmap,
   stackedAreaChart,
+  histogramChart,
+  candlestickChart,
+  timelineChart,
   drillDown,
 ];
 

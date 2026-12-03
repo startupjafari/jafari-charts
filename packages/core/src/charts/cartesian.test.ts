@@ -129,6 +129,37 @@ describe('cartesian model: bars', () => {
     const missing = buildCartesianModel(base([series('a', f(NaN, NaN, NaN))]));
     expect(missing.marks).toEqual([]);
   });
+
+  it('draws whiskers behind floating bars and includes them in the domain', () => {
+    // Candlesticks: bodies 10–12, 11–11 (doji), 9–13; wicks 8–14, 10–12, 5–20.
+    const m = buildCartesianModel(
+      base(
+        [
+          series('ohlc', f(12, 11, 13), {
+            base: f(10, 11, 9),
+            whiskers: { low: f(8, 10, 5), high: f(14, 12, 20) },
+            colors: ['green', 'red', 'green'],
+          }),
+        ],
+        { y: { includeZero: false } },
+      ),
+    );
+    const y = m.frame.y as LinearScale;
+    expect(y.domain[0]).toBeLessThanOrEqual(5);
+    expect(y.domain[1]).toBeGreaterThanOrEqual(20);
+    const rules = m.marks.filter((k) => k.type === 'rule');
+    expect(rules).toHaveLength(3);
+    // All whiskers come before the bars (drawn behind them).
+    const firstRect = m.marks.findIndex((k) => k.type === 'rect');
+    expect(m.marks.slice(0, firstRect).every((k) => k.type === 'rule')).toBe(true);
+    const r = rects(m.marks);
+    const w = rules[2]!;
+    expect(w.type === 'rule' && w.x1).toBeCloseTo(r[2]!.x + r[2]!.width / 2, 0);
+    expect(w.type === 'rule' && Math.min(w.y1, w.y2)).toBeCloseTo(y.map(20));
+    expect(w.stroke).toBe('green');
+    // A body of zero length is still 1px tall.
+    expect(r[1]!.height).toBeCloseTo(1);
+  });
 });
 
 describe('cartesian model: lines and areas', () => {

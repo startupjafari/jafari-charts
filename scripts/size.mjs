@@ -46,9 +46,12 @@ const scenarios = {
   // `TickFlow`, value carrying across data changes, animated cartesian views and presence.
   // Since 1.0 the chart models, layout and motion live in `@startupjafari/charts-core/internal`;
   // the row covers both entries, as before.
+  // 41 → 45 KB (Dec 2026, measured 40.8 → 44.6 KB): histogram binning (Sturges,
+  // Freedman–Diaconis, Scott, nice and explicit edges), the timeline model (lanes, packing,
+  // milestones, progress, dependency arrows, hit tests, keyboard) and bar whiskers.
   'core: everything (incl. chart models)': [
     `${all('@startupjafari/charts-core')}\nimport * as i from '@startupjafari/charts-core/internal';\nglobalThis.__jci = i;`,
-    41,
+    45,
   ],
   'react layer: LineChart (core external)': [
     use('LineChart', '@startupjafari/charts-react'),
@@ -71,9 +74,11 @@ const scenarios = {
   // 34 → 36 KB (Dec 2026, measured +1.9 KB): the DrillDown component (see its row).
   // 36 → 41 KB (Dec 2026, measured +4.2 KB): the DrillDown morph (see its row) and the
   // scene that ChartView publishes to it.
+  // 41 → 46 KB (Dec 2026, measured 40.3 → 44.9 KB): HistogramChart, CandlestickChart,
+  // TimelineChart / GanttChart and the ColumnChart / BubbleChart aliases (see their rows).
   'react layer: all components (core external)': [
     all('@startupjafari/charts-react'),
-    41,
+    46,
     CORE_EXTERNAL,
   ],
   // Includes the stylesheet (~2.6 KB) and the Kazakh ICU fallback (~1.2 KB).
@@ -88,14 +93,46 @@ const scenarios = {
   // (x and value domains, series presence, values carried along x) instead of tweening
   // marks after the entry, with ticks flowing on the moving scales; the mark tween stays
   // for the entry animation. The same +4 KB applies to the two rows below.
-  'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 42],
+  // 42 → 43 KB (Dec 2026, measured 41.3 → 42.1 KB): the en/ru/kk strings of the histogram,
+  // candlestick and timeline charts (every chart ships the shared messages, ~0.4 KB), bar
+  // whiskers in the cartesian engine and preset tooltip rows (~0.4 KB). Also the row below
+  // (41.6 → 42.4 KB).
+  'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 43],
   'app: AreaChart + BarChart + Sparkline': [
     use('AreaChart, BarChart, Sparkline', '@startupjafari/charts'),
-    42,
+    43,
   ],
   // 75 → 77 KB (Dec 2026, measured +2.1 KB): DrillDown and its en/ru/kk strings.
   // 77 → 82 KB (Dec 2026, measured +4.2 KB): the DrillDown morph between any two charts.
-  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 82],
+  // 82 → 90 KB (Dec 2026, measured 81.3 → 89.5 KB): histogram, candlestick and timeline /
+  // Gantt charts with their core models and strings, and the two aliases.
+  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 90],
+  // Measured 18.9 KB (Dec 2026): the cartesian engine (as LineChart, 18.1 KB) plus the
+  // histogram preset (~0.8 KB); the binning itself is in the core.
+  'react layer: HistogramChart (core external)': [
+    use('HistogramChart', '@startupjafari/charts-react'),
+    20,
+    CORE_EXTERNAL,
+  ],
+  // Measured 19.0 KB (Dec 2026): the cartesian engine plus the OHLC preset (tooltip rows,
+  // volume bars, events, ~0.9 KB).
+  'react layer: CandlestickChart (core external)': [
+    use('CandlestickChart', '@startupjafari/charts-react'),
+    20,
+    CORE_EXTERNAL,
+  ],
+  // Measured 13.7 KB (Dec 2026): ChartView, axes, grid, legend, zoom gestures and the
+  // timeline component (lanes, groups, dependencies, tooltips, table).
+  'react layer: TimelineChart + GanttChart (core external)': [
+    use('TimelineChart, GanttChart', '@startupjafari/charts-react'),
+    15,
+    CORE_EXTERNAL,
+  ],
+  // Measured 33.7 KB (Dec 2026): no cartesian engine, so lighter than a LineChart app.
+  'app: TimelineChart (React layer + core it needs)': [
+    use('TimelineChart', '@startupjafari/charts'),
+    35,
+  ],
   'canvas renderer (lazy chunk, core external)': [
     all('@startupjafari/charts-canvas'),
     3,

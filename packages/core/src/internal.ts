@@ -166,6 +166,28 @@ export {
   type TreemapTile,
   type TreemapModel,
 } from './charts/treemap';
+export {
+  thresholdSturges,
+  thresholdFreedmanDiaconis,
+  thresholdScott,
+  niceThresholds,
+  histogramThresholds,
+  binIndex,
+  computeHistogram,
+  type HistogramBinning,
+  type HistogramNormalize,
+  type HistogramOptions,
+  type HistogramResult,
+} from './charts/histogram';
+export {
+  packTimelineRows,
+  formatTimelineDuration,
+  buildTimelineModel,
+  type TimelineTasks,
+  type TimelineSpec,
+  type TimelineStep,
+  type TimelineModel,
+} from './charts/timeline';
 
 // Locale fallback (Kazakh ICU data for runtimes without it)
 export {

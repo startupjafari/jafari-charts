@@ -113,6 +113,17 @@ export function BarChart<T extends object>({
   );
 }
 
+/** Props of `ColumnChart`: `BarChartProps` without `layout`. */
+export type ColumnChartProps<T extends object> = Omit<BarChartProps<T>, 'layout'>;
+
+/**
+ * Column chart: another name for the vertical `BarChart` (the name Excel and Google Sheets
+ * use). A thin alias with the same props, engine and output; `stacked` works as in `BarChart`.
+ */
+export function ColumnChart<T extends object>(props: ColumnChartProps<T>): ReactElement {
+  return <BarChart {...props} layout="vertical" />;
+}
+
 /** Props of `HorizontalBarChart`: `BarChartProps` without `layout`. */
 export type HorizontalBarChartProps<T extends object> = Omit<BarChartProps<T>, 'layout'>;
 

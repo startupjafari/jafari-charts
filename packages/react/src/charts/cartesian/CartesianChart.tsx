@@ -49,6 +49,7 @@ import type {
   ChartAdapter,
   SeriesInfo,
   TooltipData,
+  TooltipRow,
 } from '../../providers/ChartContext';
 import type {
   BarOptions,
@@ -87,9 +88,12 @@ export interface CartesianPreset {
   defaultHeight?: number;
   /** Sparkline mode: no axes, grid, legend or table. */
   minimal?: boolean;
-  /** Extra marks/labels (waterfall connectors). */
-  extraMarks?: (model: CartesianModel) => Mark[];
-  /** Per-datum bar colours (waterfall). */
+  /**
+   * Extra marks drawn behind the series (waterfall connectors, candlestick volume); `index`
+   * maps a position to its index in `data`.
+   */
+  extraMarks?: (model: CartesianModel, index: (position: number) => number) => Mark[];
+  /** Per-datum bar colours of the first series (waterfall), in data order like the arrays below. */
   colors?: readonly (string | undefined)[];
   /** Explicit bar bases (waterfall). */
   base?: Float64Array;
@@ -97,6 +101,12 @@ export interface CartesianPreset {
   values?: Float64Array;
   /** Values shown in labels and tooltips for the first series (waterfall changes). */
   display?: Float64Array;
+  /** Whiskers of the first series (candlestick wicks). */
+  whiskers?: { low: Float64Array; high: Float64Array };
+  /** Tooltip rows (and data table columns) of a datum, replacing the series rows. */
+  rows?: (index: number) => TooltipRow[];
+  /** Header of the data table's first column (default: the "Category" message). */
+  categoryLabel?: string;
   /** Default for the `labels` bar option. */
   labels?: boolean;
   /** Default tooltip mode. */
@@ -252,8 +262,19 @@ function useResolvedSeries(
   hidden: ReadonlySet<string>,
   datumColors: DatumColors,
 ) {
-  const { configs, columns } = prepared;
+  const { configs, columns, order } = prepared;
   return useMemo(() => {
+    // Preset arrays are in data order; positions are sorted by x.
+    const sorted = (a: Float64Array | undefined) => (a && order ? permute(a, order) : a);
+    const presetColors =
+      preset.colors && order ? Array.from(order, (k) => preset.colors?.[k]) : preset.colors;
+    const values = sorted(preset.values);
+    const presetBase = sorted(preset.base);
+    const display = sorted(preset.display);
+    const whiskers = preset.whiskers && {
+      low: sorted(preset.whiskers.low) as Float64Array,
+      high: sorted(preset.whiskers.high) as Float64Array,
+    };
     const specs: CartesianSeriesSpec[] = configs.map((c, i) => {
       const type = c.type ?? preset.type;
       const color = c.color ?? seriesColor(i);
@@ -270,7 +291,7 @@ function useResolvedSeries(
         label: c.label ?? String(c.key),
         color,
         type,
-        values: (i === 0 && preset.values ? preset.values : columns[i]) as Float64Array,
+        values: (i === 0 && values ? values : columns[i]) as Float64Array,
         visible: !hidden.has(String(c.key)),
         symbol,
         curve: c.curve ?? props.curve ?? 'monotone',
@@ -282,10 +303,11 @@ function useResolvedSeries(
       if (c.stackId) spec.stack = c.stackId;
       else if (preset.stack) spec.stack = 'stack';
       // Waterfall colours its own bars.
-      const colors = preset.colors && i === 0 ? preset.colors : datumColors?.[i];
+      const colors = presetColors && i === 0 ? presetColors : datumColors?.[i];
       if (colors) spec.colors = colors;
-      if (preset.base && i === 0) spec.base = preset.base;
-      if (preset.display && i === 0) spec.display = preset.display;
+      if (presetBase && i === 0) spec.base = presetBase;
+      if (display && i === 0) spec.display = display;
+      if (whiskers && i === 0) spec.whiskers = whiskers;
       return spec;
     });
     const info: SeriesInfo[] = specs.map((s) => ({
@@ -298,7 +320,17 @@ function useResolvedSeries(
       visible: s.visible !== false,
     }));
     return { specs, info };
-  }, [configs, columns, hidden, preset, props.curve, props.dots, props.differentiate, datumColors]);
+  }, [
+    configs,
+    columns,
+    order,
+    hidden,
+    preset,
+    props.curve,
+    props.dots,
+    props.differentiate,
+    datumColors,
+  ]);
 }
 
 /**
@@ -523,16 +555,21 @@ export function CartesianChart<T extends object>({
     )
       return undefined;
     const rows: string[][] = [];
+    let columns = specs.map((s) => s.label);
     for (let p = 0; p < Math.min(count, limit); p++) {
       const title = tooltip.data({ position: p, series: -1, x: 0, y: 0 });
-      if (title)
+      if (!title) continue;
+      if (preset.rows) {
+        if (p === 0) columns = title.rows.map((r) => r.label);
+        rows.push([title.title, ...title.rows.map((r) => r.value)]);
+      } else
         rows.push([
           title.title,
           ...specs.map((s) => title.rows.find((r) => r.key === s.id)?.value ?? '—'),
         ]);
     }
-    return { columns: [root.messages.category, ...specs.map((s) => s.label)], rows };
-  }, [tooltip, count, minimal, props.accessibilityTable, specs, root.messages.category]);
+    return { columns: [preset.categoryLabel ?? root.messages.category, ...columns], rows };
+  }, [tooltip, count, minimal, props.accessibilityTable, specs, preset, root.messages.category]);
 
   // Zoom & brush: a continuous x domain, or a window of categories (in category units:
   // band i spans [i, i + 1]; fractional zoom steps accumulate between whole categories).
@@ -819,6 +856,11 @@ function useCartesianTooltip(
     const data = (a: ActiveItem): TooltipData | null => {
       const p = a.position;
       if (p < 0 || p >= count) return null;
+      if (preset.rows) {
+        const footer = preset.footer?.(p);
+        const rows = preset.rows(prepared.order ? (prepared.order[p] as number) : p);
+        return { title: title(p), rows, ...(footer ? { footer } : {}) };
+      }
       const rows = visible
         .filter((i) => a.series < 0 || mode === 'shared' || i === a.series)
         .map((i) => {
@@ -942,7 +984,14 @@ function useCartesianAdapter(
       }
     };
     return {
-      marks: preset.extraMarks ? [...preset.extraMarks(model), ...model.marks] : model.marks,
+      marks: preset.extraMarks
+        ? [
+            ...preset.extraMarks(model, (p) =>
+              prepared.order ? (prepared.order[p] as number) : p,
+            ),
+            ...model.marks,
+          ]
+        : model.marks,
       hitTest: (x, y) => {
         const h = model.hitTest(x, y, mode);
         return h ? anchor(h.position, h.series) : null;

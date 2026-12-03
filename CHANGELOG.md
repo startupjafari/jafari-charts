@@ -10,9 +10,36 @@ migration note.
 
 ### Added
 
+- `HistogramChart`: bins raw values (numbers, or rows with `valueKey` / `series`) in the core —
+  Sturges (default), Freedman–Diaconis, Scott, a bin count with round widths, or explicit
+  edges — with `normalize` (`count`, `percent`, `density`), `domain`, `stacked` and
+  `binFormatter`. A preset of the cartesian bar engine (tooltips, keyboard, zoom, data table).
+- `CandlestickChart`: open/high/low/close candles with wicks in the theme's `positive` /
+  `negative` colours (`colors` overrides), optional `volumeKey` bars, OHLC tooltips and data
+  table, and events with `open`, `high`, `low`, `close`, `volume`. A preset of the cartesian bar
+  engine on a time (band) axis: zoom, pan, brush and `syncId` work as in `BarChart`.
+- `TimelineChart` and `GanttChart` (subpath `@startupjafari/charts-react/timeline`): tasks from
+  `startKey` to `endKey` on a time axis, in lanes (`laneKey`, overlapping items stack inside a
+  lane) or one row per task (Gantt), milestones, `progressKey`, dependency arrows
+  (`idKey` + `dependenciesKey`), groups with a legend, time-axis zoom, pan and brush, keyboard
+  navigation, tooltips and a data table. Laid out on the shared cartesian frame.
+- `ColumnChart` (the vertical `BarChart`) and `BubbleChart` (a `ScatterChart` with a required
+  `sizeKey`): thin, documented aliases with the same engines.
+- Cartesian engine: bar series can carry whiskers (candlestick wicks, error bars) that are
+  drawn behind the bars and included in the value domain.
+- `ChartMessages`: `count`, `range`, `open`, `high`, `low`, `close`, `volume`, `task`,
+  `duration`, `progress`, `dependsOn` (en/ru/kk) and the localised names of the new chart
+  types. Type-level note: a complete custom `ChartMessages` object needs the new keys; the
+  `messages` prop takes `Partial<ChartMessages>`.
+- Docs: Histogram, Candlestick and Timeline & Gantt pages (en/ru/kk) with examples; the Bar
+  and Scatter pages mention `ColumnChart` and `BubbleChart`.
+
 ### Changed
 
 ### Fixed
+
+- Cartesian presets with per-datum arrays (the Waterfall chart's tops, bases and colours)
+  follow the sort order of unsorted time or number x values.
 
 ## [1.0.0] - 2026-12-03
 

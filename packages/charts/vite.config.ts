@@ -12,6 +12,7 @@ const families = [
   'funnel',
   'treemap',
   'drilldown',
+  'timeline',
 ];
 
 export default defineConfig(

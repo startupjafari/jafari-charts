@@ -12,3 +12,4 @@ export * from './entries/heatmap';
 export * from './entries/funnel';
 export * from './entries/treemap';
 export * from './entries/drilldown';
+export * from './entries/timeline';

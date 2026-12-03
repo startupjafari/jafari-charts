@@ -500,4 +500,88 @@ export const WHEN_TO_USE: Record<string, L<UseGuide>> = {
         'Барлық деңгейді бірден көру үшін `TreemapChart`, екі деңгейді қатар көру үшін `StackedBarChart` таңдаңыз.',
     },
   },
+  'histogram-chart': {
+    en: {
+      good: [
+        'The shape of a distribution: scores, durations, prices, ages',
+        'Hundreds or thousands of raw values (binning is automatic)',
+        'Comparing two distributions on the same bins',
+      ],
+      instead:
+        'For values that are already counted per category use `BarChart`; for two measures per item use `ScatterChart`.',
+    },
+    ru: {
+      good: [
+        'Форма распределения: оценки, длительности, цены, возрасты',
+        'Сотни и тысячи исходных значений (интервалы подбираются автоматически)',
+        'Сравнение двух распределений на одних и тех же интервалах',
+      ],
+      instead:
+        'Для значений, уже посчитанных по категориям, используйте `BarChart`; для двух показателей на элемент — `ScatterChart`.',
+    },
+    kk: {
+      good: [
+        'Таралу пішіні: бағалар, ұзақтықтар, бағалар, жастар',
+        'Жүздеген және мыңдаған бастапқы мән (аралықтар автоматты түрде таңдалады)',
+        'Бір аралықтардағы екі таралуды салыстыру',
+      ],
+      instead:
+        'Санаттар бойынша есептелген мәндер үшін `BarChart`, бір элементтің екі көрсеткіші үшін `ScatterChart` қолданыңыз.',
+    },
+  },
+  'candlestick-chart': {
+    en: {
+      good: [
+        'Prices per period: open, high, low and close',
+        'Volatility and direction of each day at a glance',
+        'Trading days with weekend gaps closed (dates are bands)',
+      ],
+      instead: 'For a single price series over time use `LineChart` or `AreaChart`.',
+    },
+    ru: {
+      good: [
+        'Цены за период: открытие, максимум, минимум и закрытие',
+        'Волатильность и направление каждого дня с первого взгляда',
+        'Торговые дни без пропусков на выходные (даты — это полосы)',
+      ],
+      instead: 'Для одного ряда цен во времени подойдут `LineChart` или `AreaChart`.',
+    },
+    kk: {
+      good: [
+        'Кезең бойынша бағалар: ашылу, ең жоғары, ең төмен және жабылу',
+        'Әр күннің құбылмалылығы мен бағыты бір қарағанда',
+        'Демалыс күндеріне бос орын қалдырмайтын сауда күндері (күндер — жолақтар)',
+      ],
+      instead: 'Уақыт бойынша бір баға қатары үшін `LineChart` немесе `AreaChart` таңдаңыз.',
+    },
+  },
+  'timeline-chart': {
+    en: {
+      good: [
+        'Project plans with progress and dependencies (`GanttChart`)',
+        'Schedules and bookings in lanes: rooms, people, machines',
+        'Events with a duration, and milestones',
+      ],
+      instead:
+        'For counts per day use `CalendarHeatmap`; for a value changing over time use `LineChart`.',
+    },
+    ru: {
+      good: [
+        'Планы проектов с прогрессом и зависимостями (`GanttChart`)',
+        'Расписания и бронирования по дорожкам: аудитории, люди, оборудование',
+        'События с длительностью и вехи',
+      ],
+      instead:
+        'Для количеств по дням используйте `CalendarHeatmap`; для значения, меняющегося во времени, — `LineChart`.',
+    },
+    kk: {
+      good: [
+        'Орындалуы мен тәуелділіктері бар жоба жоспарлары (`GanttChart`)',
+        'Жолақтар бойынша кестелер мен броньдар: аудиториялар, адамдар, жабдық',
+        'Ұзақтығы бар оқиғалар және кезеңдік белгілер',
+      ],
+      instead:
+        'Күндер бойынша сандар үшін `CalendarHeatmap`, уақыт бойынша өзгеретін мән үшін `LineChart` қолданыңыз.',
+    },
+  },
 };

@@ -91,6 +91,12 @@
       "import": "./dist/entries/drilldown.js",
       "default": "./dist/entries/drilldown.js"
     },
+    "./timeline": {
+      "@startupjafari/source": "./src/entries/timeline.ts",
+      "types": "./dist/entries/timeline.d.ts",
+      "import": "./dist/entries/timeline.js",
+      "default": "./dist/entries/timeline.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
@@ -165,6 +171,11 @@
         "types": "./dist/entries/drilldown.d.ts",
         "import": "./dist/entries/drilldown.js",
         "default": "./dist/entries/drilldown.js"
+      },
+      "./timeline": {
+        "types": "./dist/entries/timeline.d.ts",
+        "import": "./dist/entries/timeline.js",
+        "default": "./dist/entries/timeline.js"
       },
       "./package.json": "./package.json"
     }
