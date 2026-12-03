@@ -1,4 +1,4 @@
-import type { ChartMessages, EasingFunction, EasingName } from '@startupjafari/charts-core';
+import type { ChartMessages, EasingFunction, EasingName, Locale } from '@startupjafari/charts-core';
 import type { ThemeInput } from '@startupjafari/charts-themes';
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 
@@ -23,7 +23,7 @@ export interface AnimationOptions {
 /** App-wide defaults; every chart prop overrides the matching provider value. */
 export interface ChartConfig {
   /** Default locale ("en", "ru", "kk" or any BCP 47 tag). */
-  locale?: string;
+  locale?: Locale;
   /** Default theme (`'auto'` when unset). */
   theme?: ThemeInput;
   /** Default animation: `false` disables it, an object tunes it. */

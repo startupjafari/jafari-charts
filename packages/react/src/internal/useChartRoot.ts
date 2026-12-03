@@ -4,6 +4,7 @@ import {
   resolveEasing,
   type ChartMessages,
   type EasingFunction,
+  type Locale,
   type Store,
 } from '@startupjafari/charts-core';
 import {
@@ -40,7 +41,7 @@ export interface BaseChartProps {
    */
   theme?: ThemeInput;
   /** BCP 47 locale for numbers, dates and built-in texts ("en", "ru", "kk"…). */
-  locale?: string;
+  locale?: Locale;
   /** Overrides of built-in strings (legend, tooltip, states, accessibility, chart-specific texts). */
   messages?: Partial<ChartMessages>;
   /** `false` disables all animation; an object tunes it. */

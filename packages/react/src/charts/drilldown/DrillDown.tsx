@@ -1,4 +1,4 @@
-import { getMessages, type ChartMessages } from '@startupjafari/charts-core';
+import { getMessages, type ChartMessages, type Locale } from '@startupjafari/charts-core';
 import { normalizeTheme, themeInlineVars, type ThemeInput } from '@startupjafari/charts-themes';
 import {
   useEffect,
@@ -105,7 +105,7 @@ export interface DrillDownProps<T extends object> {
   /** Overrides for the drill-down strings (back button, breadcrumbs, announcements). */
   texts?: Partial<DrillDownTexts>;
   /** Locale of the built-in strings (default: `ChartProvider`, then `'en'`). */
-  locale?: string;
+  locale?: Locale;
   /** Overrides of built-in strings (as on charts). */
   messages?: Partial<ChartMessages>;
   /** Theme of the breadcrumbs and transitions (as on charts). */
