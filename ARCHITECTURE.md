@@ -24,8 +24,20 @@ contributors; the user-facing API lives in the README and the docs site.
 │   ├── @startupjafari/charts-core    math core (no deps)
 │   ├── @startupjafari/charts-themes  tokens, light/dark, CSS variables, stylesheet
 │   └── @startupjafari/charts-canvas  Canvas 2D renderer (loaded lazily)
-└── @startupjafari/charts-export  SVG/PNG/WebP/CSV export (separate entry: @startupjafari/charts/export)
+└── @startupjafari/charts-export  SVG/PNG/WebP/PDF/CSV/JSON export (separate entry: @startupjafari/charts/export)
+
+@startupjafari/charts-vue        Vue 3 component  ┐ peer dependencies only; both mount the React
+@startupjafari/charts-svelte     Svelte action    ┘ charts through @startupjafari/charts/vanilla
 ```
+
+**Framework adapters without a second renderer.** `createChart(element, chart, props)`
+(`@startupjafari/charts-react/vanilla`, re-exported as `@startupjafari/charts/vanilla`) mounts a
+chart with `react-dom/client` and returns `{ update, destroy }`; a type name (`'line'`) loads its
+chart family on demand, a component is rendered synchronously. It is a subpath, not a package:
+it needs nothing beyond React DOM, which `charts-react` already peers on, and a new package
+would only add a manifest, a release step and an npm trusted-publisher setup. The Vue component
+and the Svelte action are thin wrappers over it and ship as packages so that Vue and Svelte
+users install a name they recognise; React and React DOM remain (peer) requirements.
 
 There is deliberately **no `@startupjafari/charts-svg` package yet**: the SVG renderer is
 the React layer (React owns the DOM), and everything renderer-independent —
@@ -180,6 +192,17 @@ data layers; at the end the overlay is cleared and the chart shows. Going up gat
 marks into the shape under the remembered point. A level that does not publish a scene
 in 450 ms (no chart, loading) zooms instead.
 
+### Plugins
+
+A `ChartPlugin` (`plugins` prop of every chart and of `ChartProvider`) contributes React
+components to two slots of `ChartView` — an SVG layer before the data layers (background) and
+an SVG + HTML layer after the interactive surface (foreground) — and observes interaction:
+hover from the interaction store, clicks and Enter/Space from native listeners on the layers
+element (hit-tested with the adapter, as `ChartView` does), zoom from `useZoomGestures`, which
+reports every domain it sets to a per-store channel. Layers render inside the chart context,
+so they use `useChart()`; their SVG is part of exports. Charts without plugins render nothing
+extra. The API is `@experimental` (outside semver) until a 1.x release declares it stable.
+
 ## 5. Theming
 
 Tokens (`themes/src/tokens.ts`) are the single source of truth for both the CSS
@@ -243,17 +266,19 @@ unused chart code; without it, 74 KB (documented in the README).
 
 ## 10. Decisions log
 
-| Decision                                             | Reason                                                                                                                   |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| TypeScript 5.9 (not 7.0)                             | typescript-eslint supports `< 6.1`; StudentHub uses 5.9.                                                                 |
-| Node 24 for development (`.nvmrc`)                   | Vitest 5 and jsdom 31 require Node ≥ 22; StudentHub requires ≥ 24. Global nvm default untouched.                         |
-| No Turborepo                                         | Six packages build in < 10 s with `pnpm -r` topological order; caching adds a dependency without measurable benefit yet. |
-| Vite library mode + `tsc` declarations               | Transparent, no extra bundler; `preserveModules` keeps tree shaking precise.                                             |
-| `"use client"` banner on React output                | Next.js App Router can import charts from server components.                                                             |
-| Styles auto-injected (React 19 `<style precedence>`) | Zero-config; deduplicated and SSR-safe. `injectStyles={false}` + `styles.css` for strict CSP.                            |
-| Category axis for bar charts over dates              | Bars need bands; dates are labelled with an inferred format and thinned.                                                 |
-| `includeZero: 'auto'` for lines                      | Counts start at zero; prices/temperatures zoom to their range.                                                           |
-| No dual axis by default                              | Secondary axis only when a series opts in (`axis: 'right'`, Combo chart).                                                |
-| Tooltips enhance, never gate                         | Every value is also in the data table / keyboard announcements.                                                          |
-| Cartesian motion animates parameters, not marks      | A drag follows the pointer; axes and stacks stay consistent every frame; redirects keep momentum (Telegram-like feel).   |
-| Drill-down morph on the scene model, not per chart   | One implementation for all 20 charts; charts only publish their marks, so new charts morph for free.                     |
+| Decision                                             | Reason                                                                                                                     |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript 5.9 (not 7.0)                             | typescript-eslint supports `< 6.1`; StudentHub uses 5.9.                                                                   |
+| Node 24 for development (`.nvmrc`)                   | Vitest 5 and jsdom 31 require Node ≥ 22; StudentHub requires ≥ 24. Global nvm default untouched.                           |
+| No Turborepo                                         | Eight packages build in < 10 s with `pnpm -r` topological order; caching adds a dependency without measurable benefit yet. |
+| Vite library mode + `tsc` declarations               | Transparent, no extra bundler; `preserveModules` keeps tree shaking precise.                                               |
+| `"use client"` banner on React output                | Next.js App Router can import charts from server components.                                                               |
+| Styles auto-injected (React 19 `<style precedence>`) | Zero-config; deduplicated and SSR-safe. `injectStyles={false}` + `styles.css` for strict CSP.                              |
+| Category axis for bar charts over dates              | Bars need bands; dates are labelled with an inferred format and thinned.                                                   |
+| `includeZero: 'auto'` for lines                      | Counts start at zero; prices/temperatures zoom to their range.                                                             |
+| No dual axis by default                              | Secondary axis only when a series opts in (`axis: 'right'`, Combo chart).                                                  |
+| Tooltips enhance, never gate                         | Every value is also in the data table / keyboard announcements.                                                            |
+| Cartesian motion animates parameters, not marks      | A drag follows the pointer; axes and stacks stay consistent every frame; redirects keep momentum (Telegram-like feel).     |
+| Drill-down morph on the scene model, not per chart   | One implementation for all 20 charts; charts only publish their marks, so new charts morph for free.                       |
+| Vue/Svelte adapters mount the React charts           | One implementation to test and size; a second (string) renderer would duplicate interaction, a11y and motion code.         |
+| PDF export converts the exported SVG to PDF vectors  | No dependency; Helvetica covers Latin text, other scripts are embedded as high-resolution images per text element.         |

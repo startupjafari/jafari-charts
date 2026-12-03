@@ -58,6 +58,12 @@
       "import": "./dist/export.js",
       "default": "./dist/export.js"
     },
+    "./vanilla": {
+      "@startupjafari/source": "./src/vanilla.ts",
+      "types": "./dist/vanilla.d.ts",
+      "import": "./dist/vanilla.js",
+      "default": "./dist/vanilla.js"
+    },
     "./package.json": "./package.json",
     "./styles.css": "./dist/styles.css"
   },
@@ -99,6 +105,11 @@
         "types": "./dist/export.d.ts",
         "import": "./dist/export.js",
         "default": "./dist/export.js"
+      },
+      "./vanilla": {
+        "types": "./dist/vanilla.d.ts",
+        "import": "./dist/vanilla.js",
+        "default": "./dist/vanilla.js"
       },
       "./package.json": "./package.json",
       "./styles.css": "./dist/styles.css"

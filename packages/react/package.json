@@ -91,6 +91,18 @@
       "import": "./dist/entries/drilldown.js",
       "default": "./dist/entries/drilldown.js"
     },
+    "./plugins": {
+      "@startupjafari/source": "./src/entries/plugins.ts",
+      "types": "./dist/entries/plugins.d.ts",
+      "import": "./dist/entries/plugins.js",
+      "default": "./dist/entries/plugins.js"
+    },
+    "./vanilla": {
+      "@startupjafari/source": "./src/entries/vanilla.ts",
+      "types": "./dist/entries/vanilla.d.ts",
+      "import": "./dist/entries/vanilla.js",
+      "default": "./dist/entries/vanilla.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
@@ -165,6 +177,16 @@
         "types": "./dist/entries/drilldown.d.ts",
         "import": "./dist/entries/drilldown.js",
         "default": "./dist/entries/drilldown.js"
+      },
+      "./plugins": {
+        "types": "./dist/entries/plugins.d.ts",
+        "import": "./dist/entries/plugins.js",
+        "default": "./dist/entries/plugins.js"
+      },
+      "./vanilla": {
+        "types": "./dist/entries/vanilla.d.ts",
+        "import": "./dist/entries/vanilla.js",
+        "default": "./dist/entries/vanilla.js"
       },
       "./package.json": "./package.json"
     }

@@ -8,7 +8,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-const packages = ['core', 'themes', 'canvas', 'export', 'react', 'charts'];
+// Vue and Svelte adapters last: they peer-depend on @startupjafari/charts.
+const packages = ['core', 'themes', 'canvas', 'export', 'react', 'charts', 'vue', 'svelte'];
 const work = mkdtempSync(join(tmpdir(), 'jc-pack-'));
 const tarballs = {};
 const subpaths = []; // every JS subpath of every package (incl. charts-core/internal), for the type check
@@ -128,6 +129,10 @@ import { buildPieModel } from '@startupjafari/charts-core/internal';
 import { LineChart, DonutChart, BarChart, DrillDown } from '@startupjafari/charts';
 import { DrillDown as DrillDownEntry } from '@startupjafari/charts-react/drilldown';
 import { toCsv } from '@startupjafari/charts/export';
+import { watermarkPlugin } from '@startupjafari/charts';
+import { createChart, CHART_TYPES } from '@startupjafari/charts/vanilla';
+import { JafariChart } from '@startupjafari/charts-vue';
+import { chart } from '@startupjafari/charts-svelte';
 import { createElement as h, version } from 'react';
 import { renderToString } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
@@ -151,6 +156,10 @@ const drill = renderToString(h(DrillDownEntry, {
 }));
 if (!drill.includes('jc-drilldown') || !drill.includes('<svg')) throw new Error('drilldown ssr');
 if (!toCsv([{ a: 1 }]).includes('a')) throw new Error('csv');
+const marked = renderToString(h(LineChart, { data: [{ d: 'a', v: 1 }], xKey: 'd', yKey: 'v', plugins: [watermarkPlugin({ text: 'Draft' })] }));
+if (!marked.includes('jc-watermark')) throw new Error('plugins ssr');
+if (typeof createChart !== 'function' || CHART_TYPES.length !== 20) throw new Error('vanilla');
+if (JafariChart.name !== 'JafariChart' || typeof chart !== 'function') throw new Error('vue/svelte adapters');
 const css = (spec) => readFileSync(new URL(import.meta.resolve(spec)), 'utf8');
 const styles = css('@startupjafari/charts/styles.css');
 if (!styles.includes('.jc-root{')) throw new Error('styles.css');

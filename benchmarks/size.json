@@ -22,8 +22,8 @@
   },
   {
     "scenario": "react layer: LineChart (core external)",
-    "min KB": "47.8",
-    "gzip KB": "17.9",
+    "min KB": "50.1",
+    "gzip KB": "18.6",
     "budget KB": 25,
     "status": "ok"
   },
@@ -36,30 +36,37 @@
   },
   {
     "scenario": "react layer: all components (core external)",
-    "min KB": "116.4",
-    "gzip KB": "40.3",
-    "budget KB": 41,
+    "min KB": "121.4",
+    "gzip KB": "42.0",
+    "budget KB": 43,
     "status": "ok"
   },
   {
     "scenario": "app: LineChart (React layer + core it needs)",
-    "min KB": "113.0",
-    "gzip KB": "41.3",
-    "budget KB": 42,
+    "min KB": "115.3",
+    "gzip KB": "42.1",
+    "budget KB": 43,
     "status": "ok"
   },
   {
     "scenario": "app: AreaChart + BarChart + Sparkline",
-    "min KB": "113.8",
-    "gzip KB": "41.6",
-    "budget KB": 42,
+    "min KB": "116.1",
+    "gzip KB": "42.4",
+    "budget KB": 43,
     "status": "ok"
   },
   {
     "scenario": "app: everything from @startupjafari/charts",
-    "min KB": "228.0",
-    "gzip KB": "81.3",
-    "budget KB": 82,
+    "min KB": "233.0",
+    "gzip KB": "83.1",
+    "budget KB": 84,
+    "status": "ok"
+  },
+  {
+    "scenario": "vanilla: createChart (chart families lazy)",
+    "min KB": "3.6",
+    "gzip KB": "1.6",
+    "budget KB": 2,
     "status": "ok"
   },
   {
@@ -71,9 +78,9 @@
   },
   {
     "scenario": "export module",
-    "min KB": "5.8",
-    "gzip KB": "2.5",
-    "budget KB": 4,
+    "min KB": "28.8",
+    "gzip KB": "11.5",
+    "budget KB": 12,
     "status": "ok"
   },
   {

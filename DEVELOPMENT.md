@@ -37,8 +37,10 @@ packages/core     math core (scales, geometry, layout, data, chart models)
 packages/themes   tokens, CSS stylesheet, createTheme
 packages/canvas   Canvas 2D renderer
 packages/react    React components (ChartView shell, primitives, charts)
-packages/export   SVG/PNG/WebP/CSV export
+packages/export   SVG/PNG/WebP/PDF/CSV/JSON export
 packages/charts   @startupjafari/charts umbrella
+packages/vue      Vue 3 component (mounts the React charts via createChart)
+packages/svelte   Svelte action (mounts the React charts via createChart)
 apps/docs         the site: documentation, chart builder and the playground scenes
                   (src/lab, `#/playground/<scene>`: fixtures for e2e/visual/bench)
 benchmarks        size and performance scripts, committed results
@@ -58,7 +60,9 @@ scripts           build helpers (vite-lib, size, pack-check, screenshots)
 
 ## Releasing
 
-The six packages in `packages/*` share one version. Apps and benchmarks are private.
+The eight packages in `packages/*` share one version. Apps and benchmarks are private. The
+Vue and Svelte adapters (`packages/vue`, `packages/svelte`) were added after 1.0.0: configure
+npm trusted publishing for them before their first release.
 
 1. Bump `version` in every `packages/*/package.json` (and the root/apps for
    consistency); move the `[Unreleased]` notes in `CHANGELOG.md` under
@@ -85,7 +89,7 @@ The six packages in `packages/*` share one version. Apps and benchmarks are priv
    creates the GitHub release from the `CHANGELOG.md` section and its compare link. Running the workflow by
    hand, or a pull request touching it, does everything except publishing.
 
-   npm credentials: configure npm trusted publishing for each of the six packages
+   npm credentials: configure npm trusted publishing for each of the eight packages
    (package settings → Trusted Publisher → GitHub Actions, repository
    `startupjafari/jafari-charts`, workflow `release.yml`); until then the workflow uses the
    `NPM_TOKEN` secret (a granular token with read and write access to `@startupjafari`):

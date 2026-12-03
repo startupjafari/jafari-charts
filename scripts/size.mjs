@@ -71,9 +71,11 @@ const scenarios = {
   // 34 → 36 KB (Dec 2026, measured +1.9 KB): the DrillDown component (see its row).
   // 36 → 41 KB (Dec 2026, measured +4.2 KB): the DrillDown morph (see its row) and the
   // scene that ChartView publishes to it.
+  // 41 → 43 KB (Dec 2026, measured +1.7 KB): the plugin host (+0.7 KB, see the app rows) and
+  // the three built-in plugins (watermark, threshold bands, event markers).
   'react layer: all components (core external)': [
     all('@startupjafari/charts-react'),
-    41,
+    43,
     CORE_EXTERNAL,
   ],
   // Includes the stylesheet (~2.6 KB) and the Kazakh ICU fallback (~1.2 KB).
@@ -88,20 +90,34 @@ const scenarios = {
   // (x and value domains, series presence, values carried along x) instead of tweening
   // marks after the entry, with ticks flowing on the moving scales; the mark tween stays
   // for the entry animation. The same +4 KB applies to the two rows below.
-  'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 42],
+  // 42 → 43 KB (Dec 2026, measured +0.7 KB): the plugin host every chart carries (two layer
+  // slots, merged provider/chart plugins, hover/click/zoom events). The same +1 KB applies to
+  // the row below.
+  'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 43],
   'app: AreaChart + BarChart + Sparkline': [
     use('AreaChart, BarChart, Sparkline', '@startupjafari/charts'),
-    42,
+    43,
   ],
   // 75 → 77 KB (Dec 2026, measured +2.1 KB): DrillDown and its en/ru/kk strings.
   // 77 → 82 KB (Dec 2026, measured +4.2 KB): the DrillDown morph between any two charts.
-  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 82],
+  // 82 → 84 KB (Dec 2026, measured +1.8 KB): the plugin host and the built-in plugins.
+  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 84],
+  // Framework-free mounting (and the base of the Vue/Svelte adapters): createChart plus the
+  // on-demand loaders; each chart family is a lazy chunk, not counted here.
+  'vanilla: createChart (chart families lazy)': [
+    use('createChart', '@startupjafari/charts/vanilla'),
+    2,
+    CORE_EXTERNAL,
+  ],
   'canvas renderer (lazy chunk, core external)': [
     all('@startupjafari/charts-canvas'),
     3,
     ['@startupjafari/charts-core', '@startupjafari/charts-core/internal'],
   ],
-  'export module': [all('@startupjafari/charts/export'), 4],
+  // 4 → 12 KB (Dec 2026, measured 11.5 KB): PDF export (a PDF writer, SVG path/arc/transform
+  // parsing, SVG → PDF vector conversion, Helvetica metrics) and JSON export. The module is
+  // loaded on demand (`await import('@startupjafari/charts/export')`), never in the main bundle.
+  'export module': [all('@startupjafari/charts/export'), 12],
   'themes: tokens only': [
     use('lightTokens, darkTokens, createTheme', '@startupjafari/charts-themes'),
     2,

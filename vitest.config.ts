@@ -31,6 +31,8 @@ export default defineConfig({
             'packages/canvas/src/**/*.test.{ts,tsx}',
             'packages/export/src/**/*.test.{ts,tsx}',
             'packages/charts/src/**/*.test.{ts,tsx}',
+            'packages/vue/src/**/*.test.{ts,tsx}',
+            'packages/svelte/src/**/*.test.{ts,tsx}',
           ],
           exclude: ['**/*.ssr.test.tsx'],
           setupFiles: ['packages/react/src/test/setup.ts'],
