@@ -351,7 +351,26 @@ depend on the machine; these come from an Intel i5-12400 without GPU acceleratio
 - 50 charts on one page: mount 147 ms, filter switch 46 ms, resize 43 ms.
 - No leak: 0.17 MB heap growth over 3 500 chart mounts after warm-up, 0 DOM nodes left.
 
-No comparison with other libraries is claimed.
+### Against Chart.js, ECharts and uPlot
+
+`pnpm bench:compare` runs the same scenarios through each library's public API in the
+same container and writes [benchmarks/results/COMPARE.md](benchmarks/results/COMPARE.md),
+including a generated list of where Jafari Charts loses. The current file is one run in
+the normal condition only (software rendering, no GPU), so treat it as indicative:
+
+- Line and area charts up to 1 M points pan at 60 FPS in every library; Jafari uses the
+  least main-thread time while panning (10 k points and more), and its 1 M-point first render (30 ms) trails
+  Chart.js (18 ms).
+- Bars: Jafari leads at 10 k (56 vs 33 FPS panning, Chart.js next) and in first render
+  up to 1 M bars.
+- Scatter plots with 100 k points and dashboards of 24 charts trail uPlot (28 vs 49 FPS;
+  up to ×5 on 24 bar or scatter charts with 10 k points each), and Jafari keeps more
+  memory (it retains rows and columns; uPlot draws from plain arrays).
+- Size of a one-line-chart app (gzip): uPlot 21.6 KB, Jafari 46.1 KB (React external),
+  Chart.js 52.2 KB, ECharts 161 KB.
+
+`pnpm bench:targets` checks the project's own goals: 22 of 24 pass; panning 10 k bars
+(51.7 FPS) and 100 k scatter points (28 FPS) miss their 55 and 50 FPS targets.
 
 ## Packages
 

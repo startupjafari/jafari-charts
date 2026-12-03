@@ -1,6 +1,6 @@
 {
  "meta": {
-  "date": "2026-12-03T14:09:46.809Z",
+  "date": "2026-12-03T15:17:45.996Z",
   "cpu": "12th Gen Intel(R) Core(TM) i5-12400",
   "cores": 4,
   "memoryGB": 13,
@@ -19,7 +19,7 @@
   "variants": [
    "jafari-canvas"
   ],
-  "durationS": 193
+  "durationS": 186
  },
  "condition": "normal",
  "renderer": "canvas",
@@ -29,8 +29,8 @@
    "chart": "line",
    "metric": "mountMs",
    "limit": "<= 100",
-   "median": 20.4,
-   "spread": "18.1–38",
+   "median": 17.9,
+   "spread": "17.8–18.1",
    "status": "ok"
   },
   {
@@ -38,134 +38,134 @@
    "chart": "line",
    "metric": "updateMs",
    "limit": "<= 100",
+   "median": 17.6,
+   "spread": "17.2–17.7",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "line",
+   "metric": "pan.fps",
+   "limit": ">= 55",
+   "median": 60,
+   "spread": "60–60",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "area",
+   "metric": "mountMs",
+   "limit": "<= 100",
+   "median": 17.9,
+   "spread": "17.9–18",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "area",
+   "metric": "updateMs",
+   "limit": "<= 100",
+   "median": 17.4,
+   "spread": "17.3–17.9",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "area",
+   "metric": "pan.fps",
+   "limit": ">= 55",
+   "median": 60,
+   "spread": "60–60",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "bar",
+   "metric": "mountMs",
+   "limit": "<= 100",
+   "median": 51.6,
+   "spread": "51.2–51.7",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "bar",
+   "metric": "updateMs",
+   "limit": "<= 100",
+   "median": 45.2,
+   "spread": "41.1–45.3",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "bar",
+   "metric": "pan.fps",
+   "limit": ">= 55",
+   "median": 51.7,
+   "spread": "51.4–51.7",
+   "status": "FAIL"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "scatter",
+   "metric": "mountMs",
+   "limit": "<= 100",
+   "median": 57.9,
+   "spread": "57.8–58",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "scatter",
+   "metric": "updateMs",
+   "limit": "<= 100",
+   "median": 48,
+   "spread": "47.7–48.2",
+   "status": "ok"
+  },
+  {
+   "target": "10k: easy",
+   "chart": "scatter",
+   "metric": "pan.fps",
+   "limit": ">= 55",
+   "median": 56.7,
+   "spread": "56.7–56.7",
+   "status": "ok"
+  },
+  {
+   "target": "100k: smooth",
+   "chart": "line",
+   "metric": "pan.fps",
+   "limit": ">= 50",
+   "median": 60,
+   "spread": "60–60",
+   "status": "ok"
+  },
+  {
+   "target": "100k: smooth",
+   "chart": "line",
+   "metric": "mountMs",
+   "limit": "<= 500",
    "median": 18,
-   "spread": "17.8–19.8",
+   "spread": "17.8–18.1",
    "status": "ok"
   },
   {
-   "target": "10k: easy",
-   "chart": "line",
+   "target": "100k: smooth",
+   "chart": "area",
    "metric": "pan.fps",
-   "limit": ">= 55",
+   "limit": ">= 50",
    "median": 60,
    "spread": "60–60",
    "status": "ok"
   },
   {
-   "target": "10k: easy",
+   "target": "100k: smooth",
    "chart": "area",
    "metric": "mountMs",
-   "limit": "<= 100",
+   "limit": "<= 500",
    "median": 20.8,
-   "spread": "19–44",
-   "status": "ok"
-  },
-  {
-   "target": "10k: easy",
-   "chart": "area",
-   "metric": "updateMs",
-   "limit": "<= 100",
-   "median": 24.9,
-   "spread": "17.3–26.6",
-   "status": "ok"
-  },
-  {
-   "target": "10k: easy",
-   "chart": "area",
-   "metric": "pan.fps",
-   "limit": ">= 55",
-   "median": 59.3,
-   "spread": "59–60",
-   "status": "ok"
-  },
-  {
-   "target": "10k: easy",
-   "chart": "bar",
-   "metric": "mountMs",
-   "limit": "<= 100",
-   "median": 127,
-   "spread": "55.6–143.3",
-   "status": "FAIL"
-  },
-  {
-   "target": "10k: easy",
-   "chart": "bar",
-   "metric": "updateMs",
-   "limit": "<= 100",
-   "median": 88.4,
-   "spread": "46.5–98.6",
-   "status": "ok"
-  },
-  {
-   "target": "10k: easy",
-   "chart": "bar",
-   "metric": "pan.fps",
-   "limit": ">= 55",
-   "median": 42.5,
-   "spread": "30.3–47.4",
-   "status": "FAIL"
-  },
-  {
-   "target": "10k: easy",
-   "chart": "scatter",
-   "metric": "mountMs",
-   "limit": "<= 100",
-   "median": 67.2,
-   "spread": "59.3–119.3",
-   "status": "ok"
-  },
-  {
-   "target": "10k: easy",
-   "chart": "scatter",
-   "metric": "updateMs",
-   "limit": "<= 100",
-   "median": 66.6,
-   "spread": "50.5–91.3",
-   "status": "ok"
-  },
-  {
-   "target": "10k: easy",
-   "chart": "scatter",
-   "metric": "pan.fps",
-   "limit": ">= 55",
-   "median": 53,
-   "spread": "51.7–56.7",
-   "status": "FAIL"
-  },
-  {
-   "target": "100k: smooth",
-   "chart": "line",
-   "metric": "pan.fps",
-   "limit": ">= 50",
-   "median": 60,
-   "spread": "59.7–60",
-   "status": "ok"
-  },
-  {
-   "target": "100k: smooth",
-   "chart": "line",
-   "metric": "mountMs",
-   "limit": "<= 500",
-   "median": 29.8,
-   "spread": "29.2–31",
-   "status": "ok"
-  },
-  {
-   "target": "100k: smooth",
-   "chart": "area",
-   "metric": "pan.fps",
-   "limit": ">= 50",
-   "median": 60,
-   "spread": "60–60",
-   "status": "ok"
-  },
-  {
-   "target": "100k: smooth",
-   "chart": "area",
-   "metric": "mountMs",
-   "limit": "<= 500",
-   "median": 25.4,
-   "spread": "24.9–38.7",
+   "spread": "20–21.5",
    "status": "ok"
   },
   {
@@ -173,8 +173,8 @@
    "chart": "scatter",
    "metric": "pan.fps",
    "limit": ">= 50",
-   "median": 27.7,
-   "spread": "23.5–28.2",
+   "median": 28.2,
+   "spread": "28.2–28.2",
    "status": "FAIL"
   },
   {
@@ -182,8 +182,8 @@
    "chart": "scatter",
    "metric": "mountMs",
    "limit": "<= 500",
-   "median": 443.8,
-   "spread": "434.5–511.8",
+   "median": 432.5,
+   "spread": "432.1–434.4",
    "status": "ok"
   },
   {
@@ -191,8 +191,8 @@
    "chart": "line",
    "metric": "mountMs",
    "limit": "<= 1000",
-   "median": 69.4,
-   "spread": "48.8–75.4",
+   "median": 37.1,
+   "spread": "36.1–38.1",
    "status": "ok"
   },
   {
@@ -200,8 +200,8 @@
    "chart": "line",
    "metric": "updateMs",
    "limit": "<= 500",
-   "median": 51,
-   "spread": "47–51.4",
+   "median": 28.8,
+   "spread": "28–38",
    "status": "ok"
   },
   {
@@ -218,8 +218,8 @@
    "chart": "area",
    "metric": "mountMs",
    "limit": "<= 1000",
-   "median": 80.6,
-   "spread": "64.2–83.4",
+   "median": 39,
+   "spread": "37.8–39.4",
    "status": "ok"
   },
   {
@@ -227,8 +227,8 @@
    "chart": "area",
    "metric": "updateMs",
    "limit": "<= 500",
-   "median": 50.3,
-   "spread": "49–50.8",
+   "median": 31.3,
+   "spread": "30.3–38.8",
    "status": "ok"
   },
   {
@@ -236,8 +236,8 @@
    "chart": "area",
    "metric": "pan.fps",
    "limit": ">= 20",
-   "median": 59.3,
-   "spread": "59–59.7",
+   "median": 60,
+   "spread": "60–60",
    "status": "ok"
   }
  ]
