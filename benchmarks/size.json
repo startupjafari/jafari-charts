@@ -8,16 +8,16 @@
   },
   {
     "scenario": "core: base (scales, ticks, geometry, curves, data, formatting)",
-    "min KB": "30.8",
-    "gzip KB": "11.9",
+    "min KB": "31.9",
+    "gzip KB": "12.3",
     "budget KB": 15,
     "status": "ok"
   },
   {
     "scenario": "core: everything (incl. chart models)",
-    "min KB": "122.3",
-    "gzip KB": "46.4",
-    "budget KB": 47,
+    "min KB": "158.9",
+    "gzip KB": "59.2",
+    "budget KB": 60,
     "status": "ok"
   },
   {
@@ -36,30 +36,72 @@
   },
   {
     "scenario": "react layer: all components (core external)",
-    "min KB": "136.7",
-    "gzip KB": "48.0",
-    "budget KB": 49,
+    "min KB": "161.2",
+    "gzip KB": "55.3",
+    "budget KB": 56,
     "status": "ok"
   },
   {
     "scenario": "app: LineChart (React layer + core it needs)",
-    "min KB": "123.9",
-    "gzip KB": "45.6",
+    "min KB": "124.9",
+    "gzip KB": "46.0",
     "budget KB": 47,
     "status": "ok"
   },
   {
     "scenario": "app: AreaChart + BarChart + Sparkline",
-    "min KB": "124.7",
-    "gzip KB": "45.9",
+    "min KB": "125.8",
+    "gzip KB": "46.3",
     "budget KB": 47,
     "status": "ok"
   },
   {
     "scenario": "app: everything from @startupjafari/charts",
-    "min KB": "262.6",
-    "gzip KB": "94.3",
-    "budget KB": 95,
+    "min KB": "323.3",
+    "gzip KB": "114.3",
+    "budget KB": 116,
+    "status": "ok"
+  },
+  {
+    "scenario": "react layer: SunburstChart (core external)",
+    "min KB": "32.4",
+    "gzip KB": "12.1",
+    "budget KB": 13,
+    "status": "ok"
+  },
+  {
+    "scenario": "react layer: SankeyChart (core external)",
+    "min KB": "29.3",
+    "gzip KB": "11.0",
+    "budget KB": 11,
+    "status": "ok"
+  },
+  {
+    "scenario": "react layer: TreeChart (core external)",
+    "min KB": "28.9",
+    "gzip KB": "10.9",
+    "budget KB": 11,
+    "status": "ok"
+  },
+  {
+    "scenario": "react layer: NetworkChart (core external)",
+    "min KB": "37.9",
+    "gzip KB": "14.2",
+    "budget KB": 15,
+    "status": "ok"
+  },
+  {
+    "scenario": "react layer: GeoChart (core external)",
+    "min KB": "39.0",
+    "gzip KB": "14.6",
+    "budget KB": 15,
+    "status": "ok"
+  },
+  {
+    "scenario": "app: SunburstChart + SankeyChart + TreeChart + NetworkChart + GeoChart",
+    "min KB": "134.3",
+    "gzip KB": "48.3",
+    "budget KB": 50,
     "status": "ok"
   },
   {
@@ -85,8 +127,8 @@
   },
   {
     "scenario": "app: TimelineChart (React layer + core it needs)",
-    "min KB": "96.8",
-    "gzip KB": "35.3",
+    "min KB": "97.9",
+    "gzip KB": "35.7",
     "budget KB": 36,
     "status": "ok"
   },

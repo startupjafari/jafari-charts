@@ -471,3 +471,74 @@ export const roomBookings = [
   { room: 'C-012', course: 'Biology lab', from: '2026-03-02T13:00', to: '2026-03-02T16:00' },
   { room: 'Hall', course: 'Open lecture', from: '2026-03-02T15:00', to: '2026-03-02T16:30' },
 ];
+
+// ─── Flows, graphs and maps (sankey, network, geo) ─────────────────────────
+
+/** Where the university budget comes from and where it goes (million ₸). */
+export const budgetFlows = [
+  { source: 'Tuition', target: 'Budget', value: 620 },
+  { source: 'State grants', target: 'Budget', value: 410 },
+  { source: 'Research grants', target: 'Budget', value: 180 },
+  { source: 'Endowment', target: 'Budget', value: 75 },
+  { source: 'Budget', target: 'Salaries', value: 540 },
+  { source: 'Budget', target: 'Research', value: 210 },
+  { source: 'Budget', target: 'Campus', value: 265 },
+  { source: 'Budget', target: 'Scholarships', value: 160 },
+  { source: 'Budget', target: 'IT', value: 91 },
+  { source: 'Salaries', target: 'Teaching staff', value: 380 },
+  { source: 'Salaries', target: 'Administration', value: 160 },
+  { source: 'Campus', target: 'Dormitories', value: 120 },
+  { source: 'Campus', target: 'Maintenance', value: 145 },
+];
+
+/** Researchers (by faculty) and their joint papers: a co-authorship network. */
+export const coauthors = (() => {
+  const r = random(17);
+  const faculties = ['Engineering', 'Medicine', 'Economics', 'Law'];
+  const sizes = [14, 11, 9, 6];
+  const nodes: { id: string; name: string; group: string; value: number }[] = [];
+  const links: { source: string; target: string; value: number }[] = [];
+  const link = (a: number, b: number, value: number) =>
+    links.push({ source: nodes[a]!.id, target: nodes[b]!.id, value });
+  faculties.forEach((group, g) => {
+    const start = nodes.length;
+    for (let i = 0; i < (sizes[g] ?? 0); i++) {
+      nodes.push({
+        id: `${group[0]}${i + 1}`,
+        name: `${group.slice(0, 3)}. ${i + 1}`,
+        group,
+        value: 2 + Math.round(r() * 30),
+      });
+      // Every researcher writes with one or two colleagues of the faculty.
+      const self = nodes.length - 1;
+      if (i > 0) link(start + Math.floor(r() * i), self, 1 + Math.round(r() * 4));
+      if (i > 2 && r() < 0.5) link(start + Math.floor(r() * (i - 1)), self, 1);
+    }
+  });
+  // A few papers across faculties.
+  for (let k = 0; k < 9; k++) {
+    const a = Math.floor(r() * nodes.length);
+    const b = Math.floor(r() * nodes.length);
+    if (nodes[a]!.group !== nodes[b]!.group) link(a, b, 1);
+  }
+  return { nodes, links };
+})();
+
+/** Large cities with their population (millions, approximate). */
+export const cities = [
+  { name: 'Tokyo', lon: 139.7, lat: 35.7, value: 37.2 },
+  { name: 'Delhi', lon: 77.2, lat: 28.6, value: 32.9 },
+  { name: 'Shanghai', lon: 121.5, lat: 31.2, value: 29.2 },
+  { name: 'São Paulo', lon: -46.6, lat: -23.5, value: 22.6 },
+  { name: 'Mexico City', lon: -99.1, lat: 19.4, value: 22.3 },
+  { name: 'Cairo', lon: 31.2, lat: 30.0, value: 22.2 },
+  { name: 'Mumbai', lon: 72.9, lat: 19.1, value: 21.3 },
+  { name: 'New York', lon: -74.0, lat: 40.7, value: 18.9 },
+  { name: 'Lagos', lon: 3.4, lat: 6.5, value: 15.9 },
+  { name: 'Istanbul', lon: 29.0, lat: 41.0, value: 15.8 },
+  { name: 'Moscow', lon: 37.6, lat: 55.8, value: 12.7 },
+  { name: 'London', lon: -0.1, lat: 51.5, value: 9.6 },
+  { name: 'Sydney', lon: 151.2, lat: -33.9, value: 5.1 },
+  { name: 'Almaty', lon: 76.9, lat: 43.2, value: 2.2 },
+  { name: 'Astana', lon: 71.4, lat: 51.2, value: 1.4 },
+];

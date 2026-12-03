@@ -14,6 +14,11 @@ const families = [
   'drilldown',
   'timeline',
   'plugins',
+  'sunburst',
+  'sankey',
+  'tree',
+  'network',
+  'geo',
 ];
 
 export default defineConfig(

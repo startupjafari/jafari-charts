@@ -23,6 +23,11 @@ import { waterfallChart } from './waterfall-chart';
 import { histogramChart } from './histogram-chart';
 import { candlestickChart } from './candlestick-chart';
 import { timelineChart } from './timeline-chart';
+import { sunburstChart } from './sunburst-chart';
+import { sankeyChart } from './sankey-chart';
+import { treeChart } from './tree-chart';
+import { networkChart } from './network-chart';
+import { geoChart } from './geo-chart';
 
 /**
  * Chart pages, in navigation order (grouped by `group` in the sidebar).
@@ -54,6 +59,11 @@ export const CHARTS: readonly ChartDoc[] = [
   candlestickChart,
   timelineChart,
   drillDown,
+  sunburstChart,
+  sankeyChart,
+  treeChart,
+  networkChart,
+  geoChart,
 ];
 
 /** Chart types proper: every page but `DrillDown`, which connects charts rather than draws one. */

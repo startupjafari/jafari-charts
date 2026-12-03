@@ -200,6 +200,68 @@ export {
   type TimelineModel,
 } from './charts/timeline';
 
+// Hierarchy, flow, graph and map models (sunburst, sankey, tree, network, geo)
+export { childKeys } from './charts/treemap';
+export {
+  SUNBURST_CENTER,
+  buildSunburstModel,
+  type SunburstSpec,
+  type SunburstArc,
+  type SunburstModel,
+} from './charts/sunburst';
+export {
+  sankeyLayout,
+  type SankeyLinkInput,
+  type SankeyAlign,
+  type SankeyLayoutOptions,
+  type SankeyNodeLayout,
+  type SankeyLinkLayout,
+  type SankeyLayout,
+} from './algorithms/sankey';
+export {
+  buildSankeyModel,
+  type SankeySpec,
+  type SankeyNode,
+  type SankeyLink,
+  type SankeyModel,
+} from './charts/sankey';
+export { tidyTree } from './algorithms/tidy-tree';
+export {
+  buildTreeModel,
+  type TreeOrientation,
+  type TreeLinkShape,
+  type TreeSpec,
+  type TreeNode,
+  type TreeRow,
+  type TreeModel,
+} from './charts/tree';
+export {
+  forceLayout,
+  seededRandom,
+  BARNES_HUT_MIN,
+  type ForceLink,
+  type ForceOptions,
+  type ForceResult,
+} from './algorithms/force';
+export {
+  buildNetworkModel,
+  type NetworkSpec,
+  type NetworkNode,
+  type NetworkModel,
+} from './charts/network';
+export {
+  rawProjection,
+  wrapLongitude,
+  prepareGeo,
+  fitBox,
+  type RawProjection,
+  type GeoProjectionOptions,
+  type GeoShape,
+  type PreparedGeo,
+  type GeoFit,
+} from './geo/projection';
+export { buildGeoModel, type ViewWindow, type GeoSpec, type GeoModel } from './charts/geo';
+
 // Locale fallback (Kazakh ICU data for runtimes without it)
 export {
   lacksIntlData,

@@ -53,9 +53,12 @@ const scenarios = {
   // 45 → 47 KB (Dec 2026, measured 44.6 → 46.4 KB): large data — one-pass column reads, viewport
   // decimation (min-max grid, MinMaxLTTB), block summaries and bucket reuse for append-only
   // columns, cached stacks and domains.
+  // 47 → 60 KB (Dec 2026, measured 46.4 → 59.2 KB): sunburst, sankey (layout + relaxation), tidy tree, force layout
+  // (Barnes–Hut), network, GeoJSON projections (antimeridian cut, fitting) and the geo model.
+  // Each lives in its own module, so only apps using a chart pay for it.
   'core: everything (incl. chart models)': [
     `${all('@startupjafari/charts-core')}\nimport * as i from '@startupjafari/charts-core/internal';\nglobalThis.__jci = i;`,
-    47,
+    60,
   ],
   'react layer: LineChart (core external)': [
     use('LineChart', '@startupjafari/charts-react'),
@@ -89,9 +92,11 @@ const scenarios = {
   // 47 → 49 KB (Dec 2026, measured 46.3 → 48.0 KB): the plugin host (+0.7 KB, see the app
   // rows) and the three built-in
   // plugins (watermark, threshold bands, event markers).
+  // 49 → 56 KB (Dec 2026, measured 48.0 → 55.3 KB): SunburstChart, SankeyChart, TreeChart, NetworkChart (drag, zoom)
+  // and GeoChart (choropleth, points, zoom); see their rows.
   'react layer: all components (core external)': [
     all('@startupjafari/charts-react'),
-    49,
+    56,
     CORE_EXTERNAL,
   ],
   // Includes the stylesheet (~2.6 KB) and the Kazakh ICU fallback (~1.2 KB).
@@ -115,6 +120,9 @@ const scenarios = {
   // 45 → 46 KB (Dec 2026, measured 44.3 → 45.0 and 44.6 → 45.2 KB): pluggable renderers.
   // 46 → 47 KB (Dec 2026, measured 45.0 → 45.6 and 45.2 → 45.9 KB): the plugin host every chart carries (two layer slots, merged
   // provider/chart plugins, hover/click/zoom events). The same applies to the row below.
+  // +0.4 KB (Dec 2026): the shared en/ru/kk strings of the sunburst, sankey, tree, network
+  // and geo charts (accessible names, table and tooltip labels) ship with the messages every
+  // chart uses. Same for the row below.
   'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 47],
   'app: AreaChart + BarChart + Sparkline': [
     use('AreaChart, BarChart, Sparkline', '@startupjafari/charts'),
@@ -127,7 +135,41 @@ const scenarios = {
   // 90 → 93 KB (Dec 2026, measured 89.5 → 91.9 KB): large data (see the rows above).
   // pluggable renderers: +0.7 KB (see the react layer row).
   // 93 → 95 KB (Dec 2026, measured 92.6 → 94.3 KB): the plugin host and the built-in plugins.
-  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 95],
+  // 95 → 116 KB (Dec 2026, measured 94.3 → 114.3 KB): the five hierarchy, flow, graph and map charts.
+  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 116],
+  // Measured Dec 2026 (gzip): SunburstChart 12.1, SankeyChart 11.0, TreeChart 10.9,
+  // NetworkChart 14.2, GeoChart 14.6 KB with the core external (ChartView included in each);
+  // the five in one app with the core they need 48.3 KB. Includes the renderer
+  // decision and plugin host every ChartView carries.
+  'react layer: SunburstChart (core external)': [
+    use('SunburstChart', '@startupjafari/charts-react'),
+    13,
+    CORE_EXTERNAL,
+  ],
+  'react layer: SankeyChart (core external)': [
+    use('SankeyChart', '@startupjafari/charts-react'),
+    11,
+    CORE_EXTERNAL,
+  ],
+  'react layer: TreeChart (core external)': [
+    use('TreeChart', '@startupjafari/charts-react'),
+    11,
+    CORE_EXTERNAL,
+  ],
+  'react layer: NetworkChart (core external)': [
+    use('NetworkChart', '@startupjafari/charts-react'),
+    15,
+    CORE_EXTERNAL,
+  ],
+  'react layer: GeoChart (core external)': [
+    use('GeoChart', '@startupjafari/charts-react'),
+    15,
+    CORE_EXTERNAL,
+  ],
+  'app: SunburstChart + SankeyChart + TreeChart + NetworkChart + GeoChart': [
+    use('SunburstChart, SankeyChart, TreeChart, NetworkChart, GeoChart', '@startupjafari/charts'),
+    50,
+  ],
   // Measured 18.9 KB (Dec 2026): the cartesian engine (as LineChart, 18.1 KB) plus the
   // histogram preset (~0.8 KB); the binning itself is in the core. 20 → 21 KB: large data
   // and pluggable renderers in the cartesian engine (measured 20.2 KB); same for candlestick.

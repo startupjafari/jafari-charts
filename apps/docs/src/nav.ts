@@ -3,6 +3,11 @@ import {
   Boxes,
   FileDown,
   Puzzle,
+  Sun,
+  Waypoints,
+  Network,
+  Share2,
+  Earth,
   Activity,
   BookOpen,
   Braces,
@@ -94,6 +99,11 @@ const CHART_ICONS: Record<string, LucideIcon> = {
   'histogram-chart': ChartSpline,
   'candlestick-chart': ChartCandlestick,
   'timeline-chart': ChartGantt,
+  'sunburst-chart': Sun,
+  'sankey-chart': Waypoints,
+  'tree-chart': Network,
+  'network-chart': Share2,
+  'geo-chart': Earth,
 };
 
 export function chartIcon(slug: string): LucideIcon {
