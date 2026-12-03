@@ -10,6 +10,8 @@ import { ChartPage } from './pages/ChartPage';
 import { ChartsIndex } from './pages/ChartsIndex';
 import { Components } from './pages/Components';
 import { Examples } from './pages/Examples';
+import { Export } from './pages/Export';
+import { Frameworks } from './pages/Frameworks';
 import { GettingStarted } from './pages/GettingStarted';
 import { GitHub } from './pages/GitHub';
 import { Home } from './pages/Home';
@@ -17,6 +19,7 @@ import { Installation } from './pages/Installation';
 import { NotFound } from './pages/NotFound';
 import { Performance } from './pages/Performance';
 import { Playground } from './pages/Playground';
+import { Plugins } from './pages/Plugins';
 import { QuickStart } from './pages/QuickStart';
 import { Themes } from './pages/Themes';
 
@@ -52,6 +55,9 @@ const STATIC: Record<string, (t: Messages) => ResolvedRoute> = {
   '/examples': (t) => ({ title: t.pages.examples, element: <Examples />, wide: true, rail: true }),
   '/changelog': (t) => ({ title: t.pages.changelog, element: <Changelog /> }),
   '/github': (t) => ({ title: t.pages.github, element: <GitHub /> }),
+  '/export': (t) => ({ title: t.pages.exporting, element: <Export /> }),
+  '/plugins': (t) => ({ title: t.pages.plugins, element: <Plugins /> }),
+  '/frameworks': (t) => ({ title: t.pages.frameworks, element: <Frameworks /> }),
 };
 
 export function resolveRoute(path: string, t: Messages, lang: Lang): ResolvedRoute {

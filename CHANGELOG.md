@@ -10,7 +10,37 @@ migration note.
 
 ### Added
 
+- **PDF export** (`format: 'pdf'`, `chartToPdf`, `toPdfBlob`): a dependency-free PDF 1.4
+  writer that draws the chart's SVG as vector paths and text (Helvetica), on A4, A3,
+  letter, legal, a custom page or `fit`, with orientation (`auto` by default), margins, a
+  title and author. Text the standard PDF fonts cannot show (Cyrillic, CJK…) is embedded
+  as a sharp image of that text; canvas-rendered charts are embedded as images;
+  `mode: 'raster'` embeds the whole chart as one image.
+- **JSON export** (`format: 'json'`, `toJson`, `toJsonBlob`, `chartJson`): the rows with
+  column types and the series metadata (key, label, colour, hidden) read from the chart,
+  plus title, timestamp and your own `meta`.
+- **Plugins** (`@experimental`): `plugins` on every chart and on `ChartProvider`. A plugin
+  adds SVG layers under (`background`) or over (`foreground`) the data and an `html`
+  layer, with `useChart()` access, and observes `onHover`, `onClick` (pointer and
+  keyboard) and `onZoom`. Built-in: `watermarkPlugin`, `thresholdBandPlugin`,
+  `eventMarkersPlugin`; `definePlugin` for your own. Also at
+  `@startupjafari/charts/react/plugins`.
+- **Framework-agnostic mounting** (`@experimental`): `createChart(element, Chart | type,
+props)` → `{ update, destroy, ready }` at `@startupjafari/charts/vanilla` (and
+  `@startupjafari/charts-react/vanilla`); a type name such as `'line'` loads its chart
+  family on demand.
+- **`@startupjafari/charts-vue`**: a Vue 3 `<JafariChart>` component, and
+  **`@startupjafari/charts-svelte`**: a `use:chart` action. Both mount the React
+  implementation through `createChart` (React and React DOM are peer dependencies); they
+  add no second renderer.
+- Docs: Export, Plugins and "Vue, Svelte & vanilla JS" pages (en/ru/kk); PDF and JSON in
+  the export scene.
+
 ### Changed
+
+- Size budgets: the plugin slots add about 0.7 KB gzip to each chart (all components
+  41 → 43 KB, everything 82 → 84 KB); the lazily loaded export module grows from 4 to
+  12 KB with the PDF writer.
 
 ### Fixed
 

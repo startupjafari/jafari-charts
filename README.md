@@ -233,6 +233,40 @@ The export module is a separate entry and is never part of your main bundle unle
 ```ts
 const { exportChart } = await import('@startupjafari/charts/export');
 await exportChart(element, { format: 'png', scale: 2, background: 'light', filename: 'growth' });
+await exportChart(element, { format: 'pdf', pdf: { title: 'Growth', page: 'a4' } });
+```
+
+Formats: `svg`, `png`, `webp`, `pdf` (vector, no dependencies), `csv` and `json` (rows and
+series metadata).
+
+## Plugins (experimental)
+
+`plugins` on a chart or on `ChartProvider` add layers under or over the data and observe
+hover, click and zoom:
+
+```tsx
+import { thresholdBandPlugin, watermarkPlugin } from '@startupjafari/charts';
+
+<LineChart
+  data={rows}
+  xKey="date"
+  yKey="value"
+  plugins={[thresholdBandPlugin({ bands: [{ from: 80 }] }), watermarkPlugin({ text: 'Draft' })]}
+/>;
+```
+
+## Vue, Svelte and vanilla JS
+
+`createChart` (`@startupjafari/charts/vanilla`), `@startupjafari/charts-vue` and
+`@startupjafari/charts-svelte` mount the React implementation into any element, so React
+and React DOM are installed as peer dependencies:
+
+```ts
+import { createChart } from '@startupjafari/charts/vanilla';
+
+const chart = createChart(el, 'line', { data: rows, xKey: 'month', yKey: 'revenue' });
+chart.update({ data: next });
+chart.destroy();
 ```
 
 ## Accessibility
@@ -316,7 +350,9 @@ No comparison with other libraries is claimed.
 | `@startupjafari/charts-react`  | React adapter                                      |
 | `@startupjafari/charts-canvas` | Canvas 2D renderer                                 |
 | `@startupjafari/charts-themes` | Tokens, themes, CSS                                |
-| `@startupjafari/charts-export` | SVG/PNG/WebP/CSV export                            |
+| `@startupjafari/charts-export` | SVG/PNG/WebP/PDF/CSV/JSON export                   |
+| `@startupjafari/charts-vue`    | Vue 3 component (mounts the React charts)          |
+| `@startupjafari/charts-svelte` | Svelte action (mounts the React charts)            |
 
 ## Development
 
