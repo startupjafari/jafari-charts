@@ -1,7 +1,6 @@
 import {
   formatAuto,
   labelColumn,
-  numericColumn,
   SYMBOL_SHAPES,
   toLabel,
   type Extent,
@@ -14,6 +13,7 @@ import {
 } from '@startupjafari/charts-core';
 import {
   buildScatterModel,
+  readColumns,
   type ScatterGroupSpec,
   type ScatterModel,
 } from '@startupjafari/charts-core/internal';
@@ -217,30 +217,47 @@ function usePreparedGroups<T extends object>(props: ScatterChartProps<T>): Prepa
   const signature = seriesSignature(props.series);
   return useMemo(() => {
     const n = data.length;
-    const xs = numericColumn(data, xKey);
-    const sizes = sizeKey ? numericColumn(data, sizeKey) : undefined;
+    const configs = props.series;
+    // Every numeric column in one pass over the rows: x, sizes, then y (or each series).
+    const yKeys: readonly string[] = configs?.length
+      ? configs.map((c) => String(c.key))
+      : yKey
+        ? [String(yKey)]
+        : [];
+    const keys = [String(xKey), ...(sizeKey ? [String(sizeKey)] : []), ...yKeys];
+    const read = keys.map(() => new Float64Array(n));
+    readColumns(
+      data,
+      keys.map((k, i) => ({ accessor: k as never, kind: 'number' as const, out: read[i]! })),
+      0,
+      n,
+      0,
+    );
+    const xs = read[0]!;
+    const sizes = sizeKey ? read[1] : undefined;
+    const yColumns = read.slice(sizeKey ? 2 : 1);
     const colors = colorKey
       ? data.map((d) => {
           const c = (d as Record<string, unknown>)[colorKey];
           return typeof c === 'string' && c ? c : undefined;
         })
       : undefined;
-    const all = Uint32Array.from({ length: n }, (_, i) => i);
+    const all = new Uint32Array(n);
+    for (let i = 0; i < n; i++) all[i] = i;
     const extras = (idx: Uint32Array | null) => ({
       ...(sizes ? { sizes: idx ? gather(sizes, idx) : sizes } : {}),
       ...(colors ? { colors: idx ? Array.from(idx, (i) => colors[i]) : colors } : {}),
     });
-    const configs = props.series;
     if (configs?.length) {
       if (groupKey) devWarn('"groupKey" is ignored when "series" is given.');
-      return configs.map((c) => ({
+      return configs.map((c, i) => ({
         id: String(c.key),
         label: c.label ?? String(c.key),
         ...(c.color ? { color: c.color } : {}),
         ...(c.symbol ? { symbol: c.symbol } : {}),
         indices: all,
         xs,
-        ys: numericColumn(data, c.key),
+        ys: yColumns[i]!,
         ...extras(null),
       }));
     }
@@ -249,7 +266,7 @@ function usePreparedGroups<T extends object>(props: ScatterChartProps<T>): Prepa
       devWarn('ScatterChart needs "yKey" or "series".');
       return [];
     }
-    const ys = numericColumn(data, key);
+    const ys = yColumns[0]!;
     if (!groupKey) {
       return [
         {

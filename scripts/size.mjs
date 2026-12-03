@@ -49,9 +49,12 @@ const scenarios = {
   // 41 → 45 KB (Dec 2026, measured 40.8 → 44.6 KB): histogram binning (Sturges,
   // Freedman–Diaconis, Scott, nice and explicit edges), the timeline model (lanes, packing,
   // milestones, progress, dependency arrows, hit tests, keyboard) and bar whiskers.
+  // 45 → 47 KB (Dec 2026, measured 44.6 → 46.4 KB): large data — one-pass column reads, viewport
+  // decimation (min-max grid, MinMaxLTTB), block summaries and bucket reuse for append-only
+  // columns, cached stacks and domains.
   'core: everything (incl. chart models)': [
     `${all('@startupjafari/charts-core')}\nimport * as i from '@startupjafari/charts-core/internal';\nglobalThis.__jci = i;`,
-    45,
+    47,
   ],
   'react layer: LineChart (core external)': [
     use('LineChart', '@startupjafari/charts-react'),
@@ -76,6 +79,8 @@ const scenarios = {
   // scene that ChartView publishes to it.
   // 41 → 46 KB (Dec 2026, measured 40.3 → 44.9 KB): HistogramChart, CandlestickChart,
   // TimelineChart / GanttChart and the ColumnChart / BubbleChart aliases (see their rows).
+  // Within 46 KB (Dec 2026, measured 44.9 → 45.7 KB): `incremental` column reads (append-only
+  // buffers with spare room) and one-pass column reads in scatter charts.
   'react layer: all components (core external)': [
     all('@startupjafari/charts-react'),
     46,
@@ -97,16 +102,19 @@ const scenarios = {
   // candlestick and timeline charts (every chart ships the shared messages, ~0.4 KB), bar
   // whiskers in the cartesian engine and preset tooltip rows (~0.4 KB). Also the row below
   // (41.6 → 42.4 KB).
-  'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 43],
+  // 43 → 45 KB (Dec 2026, measured 42.1 → 44.3 KB): large data in the cartesian engine (core
+  // and `incremental` rows above). Same for the row below (42.4 → 44.6 KB).
+  'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 45],
   'app: AreaChart + BarChart + Sparkline': [
     use('AreaChart, BarChart, Sparkline', '@startupjafari/charts'),
-    43,
+    45,
   ],
   // 75 → 77 KB (Dec 2026, measured +2.1 KB): DrillDown and its en/ru/kk strings.
   // 77 → 82 KB (Dec 2026, measured +4.2 KB): the DrillDown morph between any two charts.
   // 82 → 90 KB (Dec 2026, measured 81.3 → 89.5 KB): histogram, candlestick and timeline /
   // Gantt charts with their core models and strings, and the two aliases.
-  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 90],
+  // 90 → 93 KB (Dec 2026, measured 89.5 → 91.9 KB): large data (see the rows above).
+  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 93],
   // Measured 18.9 KB (Dec 2026): the cartesian engine (as LineChart, 18.1 KB) plus the
   // histogram preset (~0.8 KB); the binning itself is in the core.
   'react layer: HistogramChart (core external)': [

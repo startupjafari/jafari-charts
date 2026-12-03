@@ -33,8 +33,27 @@ migration note.
   `messages` prop takes `Partial<ChartMessages>`.
 - Docs: Histogram, Candlestick and Timeline & Gantt pages (en/ru/kk) with examples; the Bar
   and Scatter pages mention `ColumnChart` and `BubbleChart`.
+- `incremental` prop on cartesian charts (line, area, bar, combo, sparkline …) for live
+  data: when `data` only grows at the end (rows may also leave its start) and rows already
+  passed never change, each update reads only the new rows — appending N rows to M costs
+  O(N) instead of O(M). Anything else is read in full, as before. The Motion playground's
+  live chart uses it.
 
 ### Changed
+
+- Large line and area charts: only the visible x window is decimated, on a bucket grid that
+  stays put while panning, and the result is cached. The default `lttb` method runs on a
+  min-max preselection above about 8 points per pixel (MinMaxLTTB), so spikes are never
+  dropped; `minmax` keeps the first, lowest, highest and last point of every bucket. Gaps
+  stay gaps.
+- Faster and leaner large data (measured with `pnpm bench` steps): columns are read in one
+  pass over the rows; stacks and value domains are reused across animation frames; value
+  extents and decimation reuse their work on pans and appends; unstacked series no longer
+  allocate a zero baseline. With 1 M points, replacing the data takes 40–60% less time,
+  pans are 2–3× cheaper and the heap is 15–25% smaller; with `incremental`, appending 100
+  points to a 1 M-point line takes ~10× less time.
+- New data above 250 000 values (positions × series) is drawn at once instead of morphing
+  point by point; domains, ticks and series presence still animate.
 
 ### Fixed
 

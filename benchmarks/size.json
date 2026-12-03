@@ -8,22 +8,22 @@
   },
   {
     "scenario": "core: base (scales, ticks, geometry, curves, data, formatting)",
-    "min KB": "30.1",
-    "gzip KB": "11.6",
+    "min KB": "30.8",
+    "gzip KB": "11.9",
     "budget KB": 15,
     "status": "ok"
   },
   {
     "scenario": "core: everything (incl. chart models)",
-    "min KB": "117.8",
-    "gzip KB": "44.6",
-    "budget KB": 45,
+    "min KB": "122.3",
+    "gzip KB": "46.4",
+    "budget KB": 47,
     "status": "ok"
   },
   {
     "scenario": "react layer: LineChart (core external)",
-    "min KB": "48.2",
-    "gzip KB": "18.1",
+    "min KB": "49.6",
+    "gzip KB": "18.7",
     "budget KB": 25,
     "status": "ok"
   },
@@ -36,43 +36,43 @@
   },
   {
     "scenario": "react layer: all components (core external)",
-    "min KB": "128.7",
-    "gzip KB": "44.9",
+    "min KB": "130.4",
+    "gzip KB": "45.7",
     "budget KB": 46,
     "status": "ok"
   },
   {
     "scenario": "app: LineChart (React layer + core it needs)",
-    "min KB": "115.0",
-    "gzip KB": "42.1",
-    "budget KB": 43,
+    "min KB": "120.2",
+    "gzip KB": "44.3",
+    "budget KB": 45,
     "status": "ok"
   },
   {
     "scenario": "app: AreaChart + BarChart + Sparkline",
-    "min KB": "115.8",
-    "gzip KB": "42.4",
-    "budget KB": 43,
+    "min KB": "121.0",
+    "gzip KB": "44.6",
+    "budget KB": 45,
     "status": "ok"
   },
   {
     "scenario": "app: everything from @startupjafari/charts",
-    "min KB": "250.7",
-    "gzip KB": "89.5",
-    "budget KB": 90,
+    "min KB": "256.3",
+    "gzip KB": "91.9",
+    "budget KB": 93,
     "status": "ok"
   },
   {
     "scenario": "react layer: HistogramChart (core external)",
-    "min KB": "50.4",
-    "gzip KB": "18.9",
+    "min KB": "51.8",
+    "gzip KB": "19.6",
     "budget KB": 20,
     "status": "ok"
   },
   {
     "scenario": "react layer: CandlestickChart (core external)",
-    "min KB": "50.6",
-    "gzip KB": "19.0",
+    "min KB": "52.1",
+    "gzip KB": "19.7",
     "budget KB": 20,
     "status": "ok"
   },
@@ -85,8 +85,8 @@
   },
   {
     "scenario": "app: TimelineChart (React layer + core it needs)",
-    "min KB": "92.6",
-    "gzip KB": "33.7",
+    "min KB": "93.2",
+    "gzip KB": "34.0",
     "budget KB": 35,
     "status": "ok"
   },

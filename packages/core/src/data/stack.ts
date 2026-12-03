@@ -25,34 +25,44 @@ export function stack(
   offset: StackOffset = 'diverging',
 ): StackResult {
   const m = series.length;
-  const n = m === 0 ? 0 : Math.max(...series.map((s) => s.length));
+  let n = 0;
+  for (const s of series) if (s.length > n) n = s.length;
   const y0 = series.map(() => new Float64Array(n));
   const y1 = series.map(() => new Float64Array(n));
-  for (let i = 0; i < n; i++) {
-    let pos = 0;
-    let neg = 0;
-    let total = 0;
-    if (offset === 'expand') {
-      for (let s = 0; s < m; s++) {
-        const v = (series[s] as ArrayLike<number>)[i] as number;
-        if (Number.isFinite(v)) total += Math.abs(v);
+  // Series by series (sequential memory access), with running totals per position.
+  const pos = new Float64Array(n);
+  const neg = offset === 'zero' ? pos : new Float64Array(n);
+  let scale: Float64Array | null = null;
+  if (offset === 'expand') {
+    scale = new Float64Array(n);
+    for (let s = 0; s < m; s++) {
+      const col = series[s] as ArrayLike<number>;
+      for (let i = 0; i < col.length; i++) {
+        const v = col[i] as number;
+        if (v - v === 0) scale[i] = (scale[i] as number) + Math.abs(v);
       }
     }
-    const k = offset === 'expand' ? (total > 0 ? 1 / total : 0) : 1;
-    for (let s = 0; s < m; s++) {
-      const raw = (series[s] as ArrayLike<number>)[i] as number;
-      const v = Number.isFinite(raw) ? raw * k : 0;
-      const lo = y0[s] as Float64Array;
-      const hi = y1[s] as Float64Array;
-      if (offset === 'zero') {
-        lo[i] = pos;
-        hi[i] = pos += v;
-      } else if (v >= 0) {
-        lo[i] = pos;
-        hi[i] = pos += v;
+    for (let i = 0; i < n; i++) {
+      const total = scale[i] as number;
+      scale[i] = total > 0 ? 1 / total : 0;
+    }
+  }
+  for (let s = 0; s < m; s++) {
+    const col = series[s] as ArrayLike<number>;
+    const lo = y0[s] as Float64Array;
+    const hi = y1[s] as Float64Array;
+    const len = col.length;
+    for (let i = 0; i < n; i++) {
+      const raw = i < len ? (col[i] as number) : Number.NaN;
+      const v = raw - raw === 0 ? (scale ? raw * (scale[i] as number) : raw) : 0;
+      if (v >= 0 || offset === 'zero') {
+        const at = pos[i] as number;
+        lo[i] = at;
+        hi[i] = pos[i] = at + v;
       } else {
-        hi[i] = neg;
-        lo[i] = neg += v;
+        const at = neg[i] as number;
+        hi[i] = at;
+        lo[i] = neg[i] = at + v;
       }
     }
   }
