@@ -202,6 +202,57 @@ describe('cartesian motion', () => {
     expect(staticLayer(container)).toBe(staticLayer(target));
   });
 
+  it('ends the tick fades after a drag, when the frame itself no longer changes', () => {
+    // Flat data: the drag moves x at once and the value axis stays, so only ticks fade.
+    const flat = Array.from({ length: 40 }, (_, i) => ({ x: i, students: 5, teachers: 5 }));
+    function Pannable() {
+      const [domain, setDomain] = useState<readonly [number, number] | null>([0, 10]);
+      return (
+        <LineChart
+          id="f"
+          data={flat}
+          xKey="x"
+          series={series}
+          width={600}
+          zoom
+          xDomain={domain}
+          onXDomainChange={setDomain}
+          animation={motion}
+        />
+      );
+    }
+    const { container } = render(<Pannable />);
+    frames(300);
+    const el = container.querySelector('svg.jc-surface') as SVGSVGElement;
+    const pointer = { pointerId: 1, pointerType: 'mouse', button: 0, clientY: 150 };
+    fireEvent.pointerDown(el, { ...pointer, clientX: 500 });
+    fireEvent.pointerMove(el, { ...pointer, clientX: 300 });
+    fireEvent.pointerUp(el, { ...pointer, clientX: 300 });
+    frames(500);
+    const faded = container.querySelectorAll('.jc-axis text[opacity], .jc-grid line[opacity]');
+    expect(faded.length).toBe(0);
+  });
+
+  it('jumps to the target when animation is turned off mid-flight', () => {
+    // Values, domains, ticks and the label column all stop where the chart settles.
+    const data = (k: number) => days.map((d) => ({ ...d, students: d.students * k }));
+    const chart = (k: number, animation: object | false) => (
+      <LineChart id="j" data={data(k)} xKey="x" series={series} width={600} animation={animation} />
+    );
+    const { container, rerender } = render(chart(1, motion));
+    rerender(chart(100, motion));
+    frames(48);
+    const target = render(chart(100, false)).container;
+    expect(staticLayer(container)).not.toBe(staticLayer(target));
+    rerender(chart(100, false));
+    expect(staticLayer(container)).toBe(staticLayer(target));
+    expect(leftTicks(container)).toEqual(leftTicks(target));
+    // At most the frame already requested runs; nothing moves after it.
+    frames(16);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(staticLayer(container)).toBe(staticLayer(target));
+  });
+
   it('schedules no frames once settled', () => {
     const raf = vi.spyOn(globalThis, 'requestAnimationFrame');
     render(<LineChart data={days} xKey="x" series={series} width={600} animation={motion} />);

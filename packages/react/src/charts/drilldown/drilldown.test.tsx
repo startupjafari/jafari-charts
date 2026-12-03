@@ -95,6 +95,10 @@ describe('DrillDown', () => {
     fireEvent.click(screen.getByRole('button', { name: 'All' }));
     expect(onPathChange).toHaveBeenLastCalledWith([]);
     expect(screen.getByTestId('level-0')).toBeTruthy();
+    // The top level is announced too once the user has moved (not on the first render).
+    expect(document.querySelector('.jc-drilldown > [aria-live]')?.textContent).toBe(
+      'All: 2 items',
+    );
   });
 
   it('goes back with the back button and Backspace', () => {
@@ -225,6 +229,43 @@ describe('DrillDown', () => {
     );
     fireEvent.keyDown(bars, { key: 'Backspace' });
     expect(crumbs()).toEqual(['Все']);
+  });
+
+  it('hands the keyboard focus to a level whose children load first', async () => {
+    render(
+      <DrillDown
+        data={[
+          { name: 'Remote', value: 1 },
+          { name: 'Local', value: 2 },
+        ]}
+        loadChildren={async (item: Unit) => [
+          { name: `${item.name} A`, value: 1 },
+          { name: `${item.name} B`, value: 2 },
+        ]}
+        animation={false}
+        render={({ items, drill }) => (
+          <PieChart
+            data={items}
+            labelKey="name"
+            valueKey="value"
+            width={300}
+            animation={false}
+            {...drill}
+          />
+        )}
+      />,
+    );
+    const pie = screen.getByRole('img');
+    act(() => pie.focus());
+    fireEvent.keyDown(pie, { key: 'ArrowRight' });
+    fireEvent.keyDown(pie, { key: 'Enter' });
+    // Loading: nothing in the level takes the focus yet.
+    expect(crumbs()).toEqual(['All', 'Remote']);
+    expect(await screen.findByText('Remote: 2 items')).toBeTruthy();
+    // Loaded: the new chart has it, so the keyboard user stays in the chart.
+    const loaded = screen.getByRole('img');
+    expect(loaded).not.toBe(pie);
+    expect(document.activeElement).toBe(loaded);
   });
 });
 

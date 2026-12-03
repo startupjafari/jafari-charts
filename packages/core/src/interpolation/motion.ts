@@ -68,12 +68,13 @@ export function createMotion(initial: number): Motion {
       return segments.length > 0;
     },
     set(next, timing) {
-      if (Object.is(next, target)) return;
+      // Without timing the value is the target at once, also when only the motion was left.
       if (!timing || !(timing.duration > 0) || !Number.isFinite(next) || !Number.isFinite(target)) {
         target = next;
         segments = [];
         return;
       }
+      if (Object.is(next, target)) return;
       if (segments.length >= MAX_SEGMENTS) segments.shift();
       segments.push({
         delta: target - next,
@@ -123,7 +124,7 @@ export function createDomainMotion(initial: Extent, initialLog = false): DomainM
       return a || b;
     },
     set(next, timing, nextLog = false) {
-      if (next[0] === target[0] && next[1] === target[1] && nextLog === log) return;
+      if (next[0] === target[0] && next[1] === target[1] && nextLog === log && timing) return;
       const t = nextLog === log ? timing : null;
       log = nextLog;
       target = [next[0], next[1]];

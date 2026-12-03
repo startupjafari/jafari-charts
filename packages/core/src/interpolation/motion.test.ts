@@ -67,6 +67,24 @@ describe('motion', () => {
     expect(m.value(0)).toBe(5);
   });
 
+  it('settles at once when the target is set again without timing mid-flight', () => {
+    // A resize or reduced motion re-sets the same targets without timing: no animation left.
+    const m = createMotion(0);
+    m.set(10, timing);
+    m.stamp(0);
+    expect(m.value(50)).toBeCloseTo(5);
+    m.set(10, null);
+    expect(m.value(50)).toBe(10);
+    expect(m.moving(50)).toBe(false);
+
+    const d = createDomainMotion([0, 10]);
+    d.set([0, 20], timing);
+    d.stamp(0);
+    d.set([0, 20], null);
+    expect(d.value(50)).toEqual([0, 20]);
+    expect(d.moving(50)).toBe(false);
+  });
+
   it('animates log domains in log space and jumps when the scale type changes', () => {
     const d = createDomainMotion([1, 10], true);
     d.set([1, 1000], timing, true);
@@ -118,6 +136,13 @@ describe('tick flow', () => {
     flow.update([tick(10)], null);
     expect(flow.at(0, (v) => v, [0, 60]).map((t) => t.value)).toEqual([10]);
     expect(flow.moving(0)).toBe(false);
+
+    // A tick fading in is shown in full once the same ticks come without timing.
+    flow.update([tick(10), tick(20)], timing);
+    flow.stamp(0);
+    flow.update([tick(10), tick(20)], null);
+    expect(flow.at(50, (v) => v, [0, 60]).map((t) => t.opacity)).toEqual([undefined, undefined]);
+    expect(flow.moving(50)).toBe(false);
   });
 });
 
