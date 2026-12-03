@@ -14,15 +14,15 @@ rename or narrowing below is a **proposal** for the lead to decide.
 
 ## Surface at a glance
 
-| Entry                                              | Exports | Notes                                                                                   |
-| -------------------------------------------------- | ------: | --------------------------------------------------------------------------------------- |
-| `@startupjafari/charts` (main)                     |     163 | React entry plus 10 theme and 11 core re-exports                                        |
-| `@startupjafari/charts/core` = `charts-core`       |     305 | `export *` of 47 modules; **130 now tagged `@internal`**                                |
-| `@startupjafari/charts/themes` = `charts-themes`   |      22 | 3 tagged `@internal`                                                                    |
-| `@startupjafari/charts/export` = `charts-export`   |      16 |                                                                                         |
-| `@startupjafari/charts-react` (+ 10 subpaths)      |     142 | 20 charts, `DrillDown`, primitives and the building blocks for new chart types          |
-| `@startupjafari/charts-canvas`                     |       6 | Loaded lazily by the React layer                                                        |
-| `styles.css` (`charts`, `charts-themes`)           |       — |                                                                                         |
+| Entry                                            | Exports | Notes                                                                          |
+| ------------------------------------------------ | ------: | ------------------------------------------------------------------------------ |
+| `@startupjafari/charts` (main)                   |     163 | React entry plus 10 theme and 11 core re-exports                               |
+| `@startupjafari/charts/core` = `charts-core`     |     305 | `export *` of 47 modules; **130 now tagged `@internal`**                       |
+| `@startupjafari/charts/themes` = `charts-themes` |      22 | 3 tagged `@internal`                                                           |
+| `@startupjafari/charts/export` = `charts-export` |      16 |                                                                                |
+| `@startupjafari/charts-react` (+ 10 subpaths)    |     142 | 20 charts, `DrillDown`, primitives and the building blocks for new chart types |
+| `@startupjafari/charts-canvas`                   |       6 | Loaded lazily by the React layer                                               |
+| `styles.css` (`charts`, `charts-themes`)         |       — |                                                                                |
 
 Some of this has never been published. `DrillDown`, the `/drilldown` subpath, core
 `motion`/`tick-flow`/`morph`, `ChartViewProps.morphKey` and the new `ChartMessages` keys
@@ -94,7 +94,7 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
   `CartesianFrame.labelWidths` as public additions. If the tags stand, that entry should
   say they are internal engine APIs. I did not edit `CHANGELOG.md` (the lead does).
 
-### 2. React building blocks: exclude them from semver for now (do now)
+### 2. React building blocks: exclude them from semver for now (done)
 
 - **What.** The primitives entry exports the toolkit for writing new chart types:
   - `ChartView` and `ChartViewProps`;
@@ -105,6 +105,7 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
   - and through `useChart()`, `ChartInstance.adapter`, `.store` and `.frame`.
 
   The API reference documents them as "Building blocks for new chart types".
+
 - **Why.** They describe internals, not a designed extension API, and they keep
   changing:
   - `ChartViewProps` has 31 members, among them `morphKey` (added this cycle),
@@ -116,6 +117,7 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
 
   Freezing them blocks most future React work, or forces 2.0 for small refactors.
   `ChartAdapter` is implemented by users, so even adding a required method breaks them.
+
 - **Options.**
   - Add `@experimental` to the TSDoc of these exports and say in the API reference
     ("Building blocks") and the README that they are excluded from semver until a 1.x
@@ -131,8 +133,12 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
 - **Migration.** None for the tag. With the subpath move, change the import path.
 - **Recommendation: do now** (the `@experimental` tag plus the doc sentence). The tag is
   not breaking; deciding it later is.
+- **Done.** `@experimental` on every export listed above and on `ChartInstance.adapter`,
+  `.store` and `.frame`; the README status note and the API reference "Building blocks"
+  lead (en/ru/kk) say they are outside semver until a 1.x release declares them stable.
+  No subpath move.
 
-### 3. `texts` duplicates `messages` on FunnelChart, TreemapChart and DrillDown (do now)
+### 3. `texts` duplicates `messages` on FunnelChart, TreemapChart and DrillDown (done)
 
 - **What.** Three props of the same kind:
   - `FunnelChart` `texts?: Partial<FunnelTexts>`;
@@ -141,6 +147,7 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
 
   Each `*Texts` type is a `Pick<ChartMessages, …>`, and the charts already merge
   `messages` over the same keys.
+
 - **Why.** Two props set the same strings, and it is not obvious which one wins (`texts`
   does). The pattern also invites a fourth `texts` on the next chart. `messages` works
   per chart and in `ChartProvider`. `texts` works only per chart.
@@ -150,8 +157,11 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
   and Treemap (in 0.1.0) either remove it in 1.0, or keep it with `@deprecated` and
   remove it in 2.0. The `FunnelTexts`, `TreemapTexts` and `DrillDownTexts` types go with
   it.
+- **Done.** `DrillDown` `texts` and `DrillDownTexts` are removed (strings from
+  `messages`). Funnel and Treemap `texts`, `FunnelTexts` and `TreemapTexts` are
+  `@deprecated` (still working, `texts` still wins), to be removed in 2.0.
 
-### 4. `lightTheme` / `darkTheme` are tokens, not themes (do now, additively)
+### 4. `lightTheme` / `darkTheme` are tokens, not themes (done)
 
 - **What.** `lightTheme` and `darkTheme` (themes, and the umbrella main entry) are
   `ThemeTokens`, while `theme=` takes a `ThemeInput` (`'light' | 'dark' | 'auto' | Theme`).
@@ -161,8 +171,11 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
 - **Migration.** Add `lightTokens`/`darkTokens` typed `Readonly<ThemeTokens>`. Keep
   `lightTheme`/`darkTheme` as `@deprecated` aliases until 2.0. Nothing breaks.
 - **Recommendation: do now** (additive). Make the new names `Readonly` from the start.
+- **Done.** `lightTokens`/`darkTokens: Readonly<ThemeTokens>` in themes and the umbrella;
+  `lightTheme`/`darkTheme` are `@deprecated` aliases of the same objects. Internal uses,
+  the docs and the size scenario use the new names.
 
-### 5. TreemapChart: `onDrilldown` and `onDrilldownPathChange` overlap (do now)
+### 5. TreemapChart: `onDrilldown` and `onDrilldownPathChange` overlap (done)
 
 - **What.** Both fire on every drill. `onDrilldownPathChange(path)` gives the ids used
   by `drilldownPath` (`name#1` for duplicate siblings). `onDrilldown(path)` gives display
@@ -173,6 +186,8 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
   `onClick(event).path` (already names).
 - **Recommendation: do now.** Mark `onDrilldown` `@deprecated` in 1.0 and remove it in
   2.0, or remove it in 1.0 if 0.1.0 adoption is negligible.
+- **Done.** `onDrilldown` is `@deprecated` (still fires). The docs props table lists
+  `drilldownPath` / `onDrilldownPathChange` and the drill-down example uses the latter.
 
 ### 6. Pie: `labels={false}` does not hide the labels (behaviour bug, fix before 1.0)
 
@@ -187,7 +202,7 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
   baseline update in the same change.
 - **Recommendation: do now**, together with `pnpm test:visual:docs:update`.
 
-### 7. Mutable exported constants (do now, low risk)
+### 7. Mutable exported constants (done)
 
 - **What.** These are typed as mutable objects:
   - `DURATION: Record<TimeUnit, number>` (core);
@@ -195,13 +210,17 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
 
   `palette`, `lightSeries`, `darkSeries`, `MESSAGES`, `CURVES`, `SYMBOL_SHAPES` and
   `EASINGS` are already `as const` or `Readonly`.
+
 - **Why.** A write to any of them changes library behaviour globally.
   `Readonly<…>` costs nothing for readers: TS lets readonly values go where mutable
   ones are expected.
 - **Migration.** Only code that assigns into library constants breaks.
 - **Recommendation: do now.**
+- **Done.** `DURATION` is `Readonly<Record<TimeUnit, number>>`; `lightTheme`/`darkTheme`
+  (and `lightTokens`/`darkTokens`) are `Readonly<ThemeTokens>`. Type level only, no
+  `Object.freeze`.
 
-### 8. Unused exported type `Orientation` (do now, trivial)
+### 8. Unused exported type `Orientation` (done)
 
 - **What.** `Orientation = 'vertical' | 'horizontal'` (core `types`) is not used by any
   declaration. Bar charts spell the union inline for `layout`, and funnels for
@@ -209,6 +228,9 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
 - **Recommendation: do now.** Remove it, or use it for `BarChartProps.layout` and
   `FunnelChartProps.orientation`; the second is non-breaking. (`Locale` had the same
   problem; this branch now uses it for every `locale` prop.)
+- **Done: removed.** The simpler option: using it would add core type imports to the
+  bar and funnel prop files for no gain in the emitted types (the inline union reads the
+  same in editors). The CHANGELOG gives the one-line migration.
 
 ### 9. Waterfall `colors` has a different shape from every other `colors` (keep)
 
@@ -223,16 +245,16 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
 
 - **What.** Payloads share `datum`, `index` and `value`, and differ in the rest:
 
-  | Chart     | Name field          | Other fields                                      |
-  | --------- | ------------------- | ------------------------------------------------- |
-  | Cartesian | (none; `x` is raw)  | `series`, `x`                                     |
-  | Pie       | `label`             | `share`                                           |
-  | Funnel    | `label`             | `ofFirst`, `ofPrevious`, `dropOff`, `dropOffRate` |
-  | Radar     | `label`             | `series`                                          |
-  | Scatter   | (none)              | `series`, `x`, `y`, `size`                        |
-  | Heatmap   | `xLabel`, `yLabel`  | `x`, `y`, `xIndex`, `yIndex`                      |
-  | Calendar  | (none)              | `date`                                            |
-  | Treemap   | **`name`**          | `key`, `path`, `share`, `depth`, `leaf`           |
+  | Chart     | Name field         | Other fields                                      |
+  | --------- | ------------------ | ------------------------------------------------- |
+  | Cartesian | (none; `x` is raw) | `series`, `x`                                     |
+  | Pie       | `label`            | `share`                                           |
+  | Funnel    | `label`            | `ofFirst`, `ofPrevious`, `dropOff`, `dropOffRate` |
+  | Radar     | `label`            | `series`                                          |
+  | Scatter   | (none)             | `series`, `x`, `y`, `size`                        |
+  | Heatmap   | `xLabel`, `yLabel` | `x`, `y`, `xIndex`, `yIndex`                      |
+  | Calendar  | (none)             | `date`                                            |
+  | Treemap   | **`name`**         | `key`, `path`, `share`, `depth`, `leaf`           |
 
 - **Why it is acceptable.** Each payload fits its chart, and `DrillDown` relies only on
   `datum`, which all of them have. The one real naming outlier is Treemap's `name`.
@@ -242,14 +264,14 @@ Each item gives: **what** would change, **why**, the **migration** for users, an
 
 ### 11. Same concept, different prop names (keep; aliases in 1.x if wanted)
 
-| Concept                | Names in use                                                                                  |
-| ---------------------- | --------------------------------------------------------------------------------------------- |
-| Bar/funnel direction   | `layout` (bar charts) / `orientation` (funnel)                                                |
-| Mark corner rounding   | `barRadius` (bar charts) / `cornerRadius` (pie, heatmap, treemap)                             |
-| Centre text            | `centerValue` + `centerLabel` (donut, radial progress) / `label` (gauge)                      |
-| Value-axis tick format | `yAxis.format` (cartesian, scatter) / `tickFormatter` (radar)                                 |
-| Stacking               | `BarChart stacked: boolean \| 'absolute' \| 'percent'` / `StackedBarChart mode`               |
-| Legend option type     | `boolean \| LegendOptions` everywhere, but `RadialProgressChart legend: boolean`              |
+| Concept                | Names in use                                                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Bar/funnel direction   | `layout` (bar charts) / `orientation` (funnel)                                                                                                   |
+| Mark corner rounding   | `barRadius` (bar charts) / `cornerRadius` (pie, heatmap, treemap)                                                                                |
+| Centre text            | `centerValue` + `centerLabel` (donut, radial progress) / `label` (gauge)                                                                         |
+| Value-axis tick format | `yAxis.format` (cartesian, scatter) / `tickFormatter` (radar)                                                                                    |
+| Stacking               | `BarChart stacked: boolean \| 'absolute' \| 'percent'` / `StackedBarChart mode`                                                                  |
+| Legend option type     | `boolean \| LegendOptions` everywhere, but `RadialProgressChart legend: boolean`                                                                 |
 | Numeric range tuples   | `readonly [number, number]` (`xDomain`, `yDomain`, `categoryRange`, heatmap `domain`) / mutable `[number, number]` (`ScatterBrushEvent.x`, `.y`) |
 
 None of these is wrong on its own chart. All can be aligned later with additive aliases
@@ -331,6 +353,7 @@ All of it is non-breaking. Commits are on the worktree branch, fast-forwarded on
    - `RasterExportOptions.quality` is WebP only (JPEG is not supported);
    - `GaugeChart.color` is overridden by band colours;
    - scatter grids draw vertical lines by default.
+
 2. **Named prop types.** The API reference already promises `<Chart>Props` for every
    chart; four were missing. Added `LineChartProps`, `HorizontalBarChartProps`,
    `GroupedBarChartProps`, `ComboChartProps` (aliases identical to what the components

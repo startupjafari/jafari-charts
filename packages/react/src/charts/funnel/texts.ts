@@ -1,6 +1,11 @@
 import type { ChartMessages } from '@startupjafari/charts-core';
 
-/** Funnel-specific strings; defaults come from the chart's `ChartMessages` (en/ru/kk). */
+/**
+ * Funnel-specific strings; defaults come from the chart's `ChartMessages` (en/ru/kk).
+ *
+ * @deprecated Type of the deprecated `FunnelChart` `texts` prop; use `messages`
+ * (`Partial<ChartMessages>`). Removed in 2.0.
+ */
 export type FunnelTexts = Pick<ChartMessages, 'stage' | 'ofFirst' | 'ofPrevious' | 'dropOff'>;
 
 /** Resolves the funnel strings: chart messages, then the `texts` prop overrides. */

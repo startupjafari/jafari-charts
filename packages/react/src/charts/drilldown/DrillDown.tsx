@@ -39,9 +39,6 @@ import {
   type MorphShape,
 } from './morph';
 
-/** Drill-down strings; defaults come from the chart messages (en/ru/kk). */
-export type DrillDownTexts = Pick<ChartMessages, 'all' | 'back' | 'drilldown' | 'drillLevel'>;
-
 /** Props to spread into the chart of a level (`<PieChart {...level.drill} />`). */
 export interface DrillDownChartProps<T> {
   /** Clicking (or pressing Enter on) an item with children drills into it. */
@@ -107,11 +104,12 @@ export interface DrillDownProps<T extends object> {
   rootLabel?: string;
   /** Show the back button and breadcrumbs above the level. Default true. */
   breadcrumbs?: boolean;
-  /** Overrides for the drill-down strings (back button, breadcrumbs, announcements). */
-  texts?: Partial<DrillDownTexts>;
   /** Locale of the built-in strings (default: `ChartProvider`, then `'en'`). */
   locale?: Locale;
-  /** Overrides of built-in strings (as on charts). */
+  /**
+   * Overrides of built-in strings (as on charts). The drill-down's own strings are the
+   * `all`, `back`, `drilldown` and `drillLevel` keys.
+   */
   messages?: Partial<ChartMessages>;
   /** Theme of the breadcrumbs and transitions (as on charts). */
   theme?: ThemeInput;
@@ -195,13 +193,6 @@ export function DrillDown<T extends object>(props: DrillDownProps<T>) {
     config.messages || props.messages
       ? getMessages(locale, { ...config.messages, ...props.messages })
       : getMessages(locale);
-  const texts: DrillDownTexts = {
-    all: messages.all,
-    back: messages.back,
-    drilldown: messages.drilldown,
-    drillLevel: messages.drillLevel,
-    ...props.texts,
-  };
   const themeInput = props.theme ?? config.theme ?? 'auto';
   const reducedMotion = useReducedMotion();
   const anim = props.animation ?? config.animation ?? true;
@@ -746,10 +737,12 @@ export function DrillDown<T extends object>(props: DrillDownProps<T>) {
     goTo,
   };
 
-  const rootName = props.rootLabel ?? texts.all;
+  const rootName = props.rootLabel ?? messages.all;
   const names = [rootName, ...trail.map(label)];
   const announcement =
-    state === 'ready' ? texts.drillLevel(names.at(-1) as string, items.length) : messages.loading;
+    state === 'ready'
+      ? messages.drillLevel(names.at(-1) as string, items.length)
+      : messages.loading;
 
   return (
     <div
@@ -762,9 +755,9 @@ export function DrillDown<T extends object>(props: DrillDownProps<T>) {
       <ChartStyles />
       {props.breadcrumbs === false ? null : (
         <Breadcrumbs
-          label={texts.drilldown}
+          label={messages.drilldown}
           names={names}
-          backLabel={texts.back}
+          backLabel={messages.back}
           back={depth > 0}
           onBack={() => up()}
           onSelect={goTo}

@@ -77,7 +77,13 @@ export interface FunnelChartProps<T extends object> extends BaseChartProps {
   percentFormatter?: (ratio: number) => string;
   /** Tooltip of the active stage: `false` hides it. */
   tooltip?: boolean | TooltipOptions;
-  /** Overrides for funnel-specific strings (tooltip rows, table headers). */
+  /**
+   * Overrides for funnel-specific strings (tooltip rows, table headers). Wins over
+   * `messages` for the same keys.
+   *
+   * @deprecated Use `messages` with the same keys (`stage`, `ofFirst`, `ofPrevious`,
+   * `dropOff`); it also works in `ChartProvider`. Removed in 2.0.
+   */
   texts?: Partial<FunnelTexts>;
   /** Controlled active stage index (`null` = none). */
   activeIndex?: number | null;

@@ -48,6 +48,9 @@ export interface CanvasMarksProps {
 /**
  * Canvas data layer: same marks as the SVG renderer, drawn on a HiDPI canvas.
  * Loads the renderer on first use and redraws only when marks, size or theme change.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
  */
 export function CanvasMarks({ marks, width, height, clip, themeKey }: CanvasMarksProps) {
   const ref = useRef<HTMLCanvasElement>(null);

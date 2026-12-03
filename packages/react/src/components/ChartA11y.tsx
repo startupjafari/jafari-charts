@@ -2,7 +2,12 @@ import { memo } from 'react';
 import { useStoreSelector } from '../hooks/useStoreSelector';
 import { useChart, type InteractionState } from '../providers/ChartContext';
 
-/** Content of the visually hidden data table: formatted cells, row by row. */
+/**
+ * Content of the visually hidden data table: formatted cells, row by row.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
+ */
 export interface DataTable {
   /** Column headers. */
   columns: string[];
@@ -10,7 +15,12 @@ export interface DataTable {
   rows: string[][];
 }
 
-/** Visually hidden data table: the text equivalent of the chart for assistive technology. */
+/**
+ * Visually hidden data table: the text equivalent of the chart for assistive technology.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
+ */
 export const ChartDataTable = memo(function ChartDataTable({
   table,
   caption,

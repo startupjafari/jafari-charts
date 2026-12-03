@@ -1,4 +1,4 @@
-import { darkTheme, lightTheme, tokensToVars, type ThemeTokens } from './tokens';
+import { darkTokens, lightTokens, tokensToVars, type ThemeTokens } from './tokens';
 
 function block(selector: string, vars: Record<string, string>, extra = ''): string {
   const body = Object.entries(vars)
@@ -121,8 +121,8 @@ const COMPONENT_CSS = `
  * the React components (once per document).
  */
 export function createStylesheet(
-  light: ThemeTokens = lightTheme,
-  dark: ThemeTokens = darkTheme,
+  light: ThemeTokens = lightTokens,
+  dark: ThemeTokens = darkTokens,
 ): string {
   return `${themeRules(light, dark)}\n${COMPONENT_CSS.trim()}`;
 }

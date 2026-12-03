@@ -283,21 +283,12 @@ export const drillDown: ChartDoc = {
           },
         },
         {
-          name: 'texts',
-          type: 'Partial<DrillDownTexts>',
-          description: {
-            en: 'Overrides for `all`, `back`, `drilldown`, `drillLevel` (built in for en, ru, kk).',
-            ru: 'Переопределения текстов `all`, `back`, `drilldown`, `drillLevel` (встроены для en, ru, kk).',
-            kk: '`all`, `back`, `drilldown`, `drillLevel` мәтіндерін қайта анықтау (en, ru, kk үшін кірістірілген).',
-          },
-        },
-        {
           name: 'locale / messages / theme / className / style',
           type: '…',
           description: {
-            en: 'As on charts; the charts inside keep their own props.',
-            ru: 'Как у диаграмм; у диаграмм внутри — свои пропсы.',
-            kk: 'Диаграммалардағыдай; ішіндегі диаграммалардың өз пропстары бар.',
+            en: 'As on charts; the charts inside keep their own props. The drill-down strings are the `messages` keys `all`, `back`, `drilldown`, `drillLevel` (built in for en, ru, kk).',
+            ru: 'Как у диаграмм; у диаграмм внутри — свои пропсы. Тексты детализации — ключи `messages` `all`, `back`, `drilldown`, `drillLevel` (встроены для en, ru, kk).',
+            kk: 'Диаграммалардағыдай; ішіндегі диаграммалардың өз пропстары бар. Тереңдеп қарау мәтіндері — `messages` кілттері `all`, `back`, `drilldown`, `drillLevel` (en, ru, kk үшін кірістірілген).',
           },
         },
       ],

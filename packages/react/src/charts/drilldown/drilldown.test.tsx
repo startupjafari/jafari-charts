@@ -117,6 +117,20 @@ describe('DrillDown', () => {
     expect(screen.getByTestId('level-0')).toBeTruthy();
   });
 
+  it('takes its strings from messages', () => {
+    render(
+      <DrillDown
+        data={university}
+        defaultPath={['Engineering']}
+        messages={{ all: 'Campus', back: 'Up', drilldown: 'Units' }}
+        render={(level) => <Buttons level={level} />}
+      />,
+    );
+    expect(crumbs()).toEqual(['Campus', 'Engineering']);
+    expect(screen.getByRole('navigation', { name: 'Units' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Up/ })).toBeTruthy();
+  });
+
   it('follows a controlled path and stops at ids that do not match', () => {
     function Controlled() {
       const [path, setPath] = useState<string[]>(['Engineering', 'Nope', 'CS-21']);

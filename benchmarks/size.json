@@ -29,8 +29,8 @@
   },
   {
     "scenario": "react layer: DrillDown (core external)",
-    "min KB": "19.0",
-    "gzip KB": "8.1",
+    "min KB": "18.9",
+    "gzip KB": "8.0",
     "budget KB": 9,
     "status": "ok"
   },

@@ -18,6 +18,9 @@ export interface SeriesLayerProps {
  * legend highlight can dim whole series with one CSS rule) and same-style marks
  * are merged into one `<path>`; a 365-bar chart renders a handful of elements.
  * Memoised: pointer movement never re-renders it.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
  */
 export const SeriesLayer = memo(function SeriesLayer({
   marks,
@@ -76,7 +79,12 @@ export const SeriesLayer = memo(function SeriesLayer({
   );
 });
 
-/** Renders marks one element each (used for the small set of active/highlight marks). */
+/**
+ * Renders marks one element each (used for the small set of active/highlight marks).
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
+ */
 export function MarkList({ marks, chartId }: { marks: readonly Mark[]; chartId: string }) {
   return (
     <>

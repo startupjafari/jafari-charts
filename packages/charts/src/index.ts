@@ -21,7 +21,9 @@ export * from './react/drilldown';
 export {
   createTheme,
   darkTheme,
+  darkTokens,
   lightTheme,
+  lightTokens,
   palette,
   seriesColor,
   cssVar,

@@ -82,7 +82,12 @@ interface TreemapCommonProps<D> extends BaseChartProps {
   drilldownPath?: readonly string[];
   /** Called with the new path (as in `drilldownPath`) when the user drills in or out. */
   onDrilldownPathChange?: (path: string[]) => void;
-  /** Overrides for treemap-specific strings. */
+  /**
+   * Overrides for treemap-specific strings. Wins over `messages` for the same keys.
+   *
+   * @deprecated Use `messages` with the same keys (`all`, `back`, `breadcrumb`, `share`,
+   * `ofParent`); it also works in `ChartProvider`. Removed in 2.0.
+   */
   texts?: Partial<TreemapTexts>;
   /** Controlled hidden top-level categories (names); the legend toggles them. */
   hiddenSeries?: readonly string[];
@@ -94,7 +99,13 @@ interface TreemapCommonProps<D> extends BaseChartProps {
   onHover?: (event: TreemapItemEvent<D> | null) => void;
   /** Called on a click, tap or Enter on a tile (also when it drills in). */
   onClick?: (event: TreemapItemEvent<D>) => void;
-  /** Called with the zoomed path (names) after a drill-down navigation. */
+  /**
+   * Called with the zoomed path (display names) after a drill-down navigation.
+   *
+   * @deprecated Use `onDrilldownPathChange` (the ids `drilldownPath` takes; `name#1` for
+   * siblings with equal names). For display names, read `path` of the `onClick` event.
+   * Removed in 2.0.
+   */
   onDrilldown?: (path: string[]) => void;
 }
 

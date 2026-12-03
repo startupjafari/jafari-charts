@@ -95,7 +95,7 @@ const scenarios = {
   ],
   'export module': [all('@startupjafari/charts/export'), 4],
   'themes: tokens only': [
-    use('lightTheme, darkTheme, createTheme', '@startupjafari/charts-themes'),
+    use('lightTokens, darkTokens, createTheme', '@startupjafari/charts-themes'),
     2,
   ],
 };

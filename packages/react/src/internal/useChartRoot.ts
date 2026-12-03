@@ -86,7 +86,12 @@ export interface ResolvedAnimation {
   maxComplexity: number;
 }
 
-/** What `useChartRoot` resolves for a chart: size, locale, texts, theme and the store. */
+/**
+ * What `useChartRoot` resolves for a chart: size, locale, texts, theme and the store.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
+ */
 export interface ChartRoot {
   /** Attach to the chart's root element: its width is measured from it. */
   ref: RefObject<HTMLDivElement | null>;
@@ -132,6 +137,9 @@ export function createInteractionStore(): Store<InteractionState> {
 /**
  * Resolves the shared chart state for a new chart type: size (measured), locale, messages,
  * animation, theme and the interaction store. Pass the result to `ChartView` as `root`.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
  */
 export function useChartRoot(props: BaseChartProps, defaults: { height: number }): ChartRoot {
   const config = useChartConfig();

@@ -1,4 +1,4 @@
-import { cssVar, darkTheme, lightTheme, palette, type ThemeTokens } from '@startupjafari/charts';
+import { cssVar, darkTokens, lightTokens, palette, type ThemeTokens } from '@startupjafari/charts';
 import { useLang, useT, useText, type L } from '../i18n';
 import { Callout, Section } from '../ui/Callout';
 import { PageHeader } from '../ui/page-header';
@@ -478,7 +478,7 @@ export function Themes() {
               </tr>
             </thead>
             <tbody>
-              {lightTheme.series.map((c, i) => (
+              {lightTokens.series.map((c, i) => (
                 <tr key={c}>
                   <th scope="row">
                     <code>--jc-series-{i + 1}</code>
@@ -487,7 +487,7 @@ export function Themes() {
                     <Value value={c} />
                   </td>
                   <td>
-                    <Value value={darkTheme.series[i] ?? ''} />
+                    <Value value={darkTokens.series[i] ?? ''} />
                   </td>
                 </tr>
               ))}
@@ -527,10 +527,10 @@ export function Themes() {
                     <code className="muted">{cssVar(token).slice(4, -1)}</code>
                   </th>
                   <td>
-                    <Value value={lightTheme[token]} />
+                    <Value value={lightTokens[token]} />
                   </td>
                   <td>
-                    <Value value={darkTheme[token]} />
+                    <Value value={darkTokens[token]} />
                   </td>
                   <td>{TOKEN_NOTES[token][lang]}</td>
                 </tr>

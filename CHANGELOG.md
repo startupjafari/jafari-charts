@@ -61,6 +61,12 @@ keeps compiling and working after the upgrade. What to expect:
   of an animating view), `AxisSpec.tickDomain`, `CartesianSeriesSpec.presence`,
   `FrameOptions.labelWidths` and `CartesianFrame.labelWidths`.
 
+#### Themes (`@startupjafari/charts-themes`)
+
+- `lightTokens` / `darkTokens`: the default token values under names that say what they
+  are (tokens, not a `Theme`), typed `Readonly<ThemeTokens>`. They replace `lightTheme` /
+  `darkTheme` (see "Deprecated"); also exported from `@startupjafari/charts`.
+
 #### Documentation site and playground
 
 - Drill-down page with six examples, among them "Any chart at any level".
@@ -101,6 +107,25 @@ keeps compiling and working after the upgrade. What to expect:
 
 - The React peer range is `^18.2.0 || ^19.0.0` (was `>=18.2.0`, which also
   accepted untested future majors); every package declares `engines.node >=18`.
+- The React building blocks for new chart types (`ChartView`/`ChartViewProps`,
+  `useChartRoot`/`ChartRoot`, `ChartAdapter`, `InteractionState`, `ActiveItem`,
+  `SurfaceHandlers`, `SeriesLayer`, `MarkList`, `CanvasMarks`, `TextLabels`,
+  `ChartDataTable`/`DataTable`, `useStoreSelector` and `useChart()`'s `adapter`, `store`
+  and `frame`) are tagged `@experimental`: they are outside semver until a 1.x release
+  declares them stable. The composition API (primitives, provider, hooks, axes, grid,
+  tooltip, legend) is stable.
+
+#### Types
+
+- Exported constants are read-only: `DURATION` (core) is
+  `Readonly<Record<TimeUnit, number>>`, and `lightTheme` / `darkTheme` (and the new
+  `lightTokens` / `darkTokens`) are `Readonly<ThemeTokens>`. Writing into them changed
+  every chart globally. **Migration:** reading is unchanged; code that assigned into
+  them copies instead, e.g. `createTheme({ grid: '#123456' })` or
+  `{ ...lightTokens, grid: '#123456' }`.
+- The unused type `Orientation` (core) is removed; no declaration referred to it.
+  **Migration:** write the union yourself, `type Orientation = 'vertical' | 'horizontal'`
+  (the values of `BarChartProps.layout` and `FunnelChartProps.orientation`).
 
 #### Documentation site and playground
 
@@ -123,6 +148,20 @@ keeps compiling and working after the upgrade. What to expect:
   `chart`/`points`/`charts`/`renderer` parameters are unchanged.
 - The site reads the library version from `@startupjafari/charts`; status notes describe
   the 1.0 stability promise.
+
+### Deprecated
+
+Deprecated names keep working in 1.x and are removed in 2.0.
+
+- `FunnelChart` and `TreemapChart` `texts` (and the `FunnelTexts` / `TreemapTexts`
+  types): use `messages` with the same keys, e.g. `texts={{ stage: 'Шаг' }}` becomes
+  `messages={{ stage: 'Шаг' }}`. `messages` also works in `ChartProvider`. (`DrillDown`
+  never had a released `texts` prop; its strings come from `messages`: `all`, `back`,
+  `drilldown`, `drillLevel`.)
+- `lightTheme` / `darkTheme`: use `lightTokens` / `darkTokens` (the same objects).
+- `TreemapChart` `onDrilldown`: use `onDrilldownPathChange`, which gets the ids that
+  `drilldownPath` takes (`name#1` for siblings with equal names). For display names, read
+  `path` of the `onClick` event.
 
 ### Fixed
 

@@ -8,7 +8,12 @@ import type {
 } from '@startupjafari/charts-core';
 import { createContext, useContext, type ReactNode } from 'react';
 
-/** The item under the pointer or keyboard focus. */
+/**
+ * The item under the pointer or keyboard focus.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
+ */
 export interface ActiveItem {
   /** Position along the primary dimension (sorted x, slice index, cell index…). */
   position: number;
@@ -20,7 +25,12 @@ export interface ActiveItem {
   y: number;
 }
 
-/** Fast-changing state of a chart, kept in its store (`useChart().store`). */
+/**
+ * Fast-changing state of a chart, kept in its store (`useChart().store`).
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
+ */
 export interface InteractionState {
   /** The active item (pointer, touch, keyboard, controlled or synchronised), or null. */
   active: ActiveItem | null;
@@ -92,7 +102,12 @@ export interface TooltipData {
   footer?: string;
 }
 
-/** Everything a chart type contributes to the shared interaction layer. */
+/**
+ * Everything a chart type contributes to the shared interaction layer.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
+ */
 export interface ChartAdapter {
   /** Static data marks. */
   marks: Mark[];
@@ -127,9 +142,19 @@ export interface ChartInstance {
   height: number;
   /** Plot rectangle inside the axes, px. */
   plot: Rect;
-  /** Present for cartesian charts. */
+  /**
+   * Present for cartesian charts.
+   *
+   * @experimental Outside semver until a 1.x release declares it stable (building block for
+   * new chart types).
+   */
   frame: CartesianFrame | null;
-  /** Interaction store (read with `useStoreSelector`). */
+  /**
+   * Interaction store (read with `useStoreSelector`).
+   *
+   * @experimental Outside semver until a 1.x release declares it stable (building block for
+   * new chart types).
+   */
   store: Store<InteractionState>;
   /** Resolved locale. */
   locale: string;
@@ -139,7 +164,12 @@ export interface ChartInstance {
   series: SeriesInfo[];
   /** Shows or hides a series (as a legend click does). */
   toggleSeries(id: string): void;
-  /** The chart type's adapter. */
+  /**
+   * The chart type's adapter.
+   *
+   * @experimental Outside semver until a 1.x release declares it stable (building block for
+   * new chart types).
+   */
   adapter: ChartAdapter;
   /** Renderer in use for the data marks. */
   renderer: 'svg' | 'canvas';

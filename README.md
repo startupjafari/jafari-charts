@@ -13,6 +13,14 @@ libraries — every scale, curve, layout and interaction is implemented here.
 > [CHANGELOG.md](CHANGELOG.md). Minor versions add features, patch versions fix bugs.
 > Rendering details (exact pixels, animation curves, the generated DOM and internal class
 > names) may be refined in any release. Upgrading from 0.1 needs no code changes.
+>
+> **Experimental:** the building blocks for writing new chart types (`ChartView`,
+> `useChartRoot`, `ChartAdapter`, `InteractionState`, `ActiveItem`, `SurfaceHandlers`,
+> `SeriesLayer`, `MarkList`, `CanvasMarks`, `TextLabels`, `ChartDataTable`,
+> `useStoreSelector` and the `adapter`, `store` and `frame` of `useChart()`) are tagged
+> `@experimental` and are outside semver until a 1.x release declares them stable; a minor
+> version may change them. The composition API (primitives, `ChartProvider`, `useChart`,
+> axes, grid, tooltip, legend, reference and annotation primitives) is stable.
 
 ## Install
 
@@ -159,7 +167,6 @@ Chart-specific interaction props:
 | `CalendarHeatmap` `activeDate` / `onActiveDateChange`    | Controlled highlighted day (`Date`, timestamp or ISO string; `null` = none).                       |
 | `CalendarHeatmap` `brush` / `onBrush({ from, to })`      | Drag across days, or Shift + arrows, to select a date range (highlighted until Escape or a click). |
 | `TreemapChart` `drilldownPath` / `onDrilldownPathChange` | Controlled drill-down: names from the top-level category (`[]` = whole tree).                      |
-| `FunnelChart` / `TreemapChart` `texts`                   | Per-chart overrides of their strings (defaults come from `messages`).                              |
 
 Pie, donut, gauge, radial progress and radar charts intentionally have no zoom.
 

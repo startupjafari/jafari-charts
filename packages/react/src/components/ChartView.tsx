@@ -39,7 +39,12 @@ import { ChartEmptyState, ChartErrorState, ChartLoadingState } from './ChartStat
 import { ChartStyles } from './ChartStyles';
 import { ChartTooltip, type TooltipOptions } from './ChartTooltip';
 
-/** Props of `ChartView`, the shell every chart renders into. */
+/**
+ * Props of `ChartView`, the shell every chart renders into.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
+ */
 export interface ChartViewProps {
   /** Result of `useChartRoot` for this chart. */
   root: ChartRoot;
@@ -113,6 +118,9 @@ export interface ChartViewProps {
  * Extra handlers on the chart surface (zoom, pan, brush), called before hover handling.
  * `x`/`y` are surface pixels. Returning `true` marks the event as handled: the default
  * hover (or keyboard navigation) is skipped.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
  */
 export interface SurfaceHandlers {
   /** Pointer pressed on the surface. */
@@ -216,6 +224,9 @@ function ActiveLayer({ chartId }: { chartId: string }) {
 /**
  * Shared shell of every chart: container, layers (SVG or Canvas), interaction,
  * tooltip, legend, states and accessibility.
+ *
+ * @experimental Building block for new chart types: outside semver until a 1.x release
+ * declares it stable, so a minor version may change it.
  */
 export function ChartView(props: ChartViewProps) {
   const { root, base, adapter, frame, plot, series, empty, tooltip, legend } = props;

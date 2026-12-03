@@ -1,4 +1,4 @@
-import { darkTheme, lightTheme, tokensToVars, type ThemeTokens } from './tokens';
+import { darkTokens, lightTokens, tokensToVars, type ThemeTokens } from './tokens';
 
 /**
  * `light` or `dark` force a mode; `auto` follows the host app: a `.dark` /
@@ -60,7 +60,7 @@ export function normalizeTheme(input: ThemeInput | undefined): Theme {
  */
 export function resolveTokens(theme: ThemeInput | undefined, mode: 'light' | 'dark'): ThemeTokens {
   const t = normalizeTheme(theme);
-  const base = mode === 'dark' ? darkTheme : lightTheme;
+  const base = mode === 'dark' ? darkTokens : lightTokens;
   return { ...base, ...t.tokens, ...(mode === 'dark' ? t.dark : t.light) };
 }
 

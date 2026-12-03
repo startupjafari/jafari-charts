@@ -3,5 +3,4 @@ export type {
   DrillDownProps,
   DrillDownLevel,
   DrillDownChartProps,
-  DrillDownTexts,
 } from '../charts/drilldown/DrillDown';

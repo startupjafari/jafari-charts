@@ -13,7 +13,7 @@ export interface TimeInterval {
 }
 
 /** Approximate length of each unit, ms (months as 30 days, years as 365). */
-export const DURATION: Record<TimeUnit, number> = {
+export const DURATION: Readonly<Record<TimeUnit, number>> = {
   millisecond: 1,
   second: 1e3,
   minute: 6e4,

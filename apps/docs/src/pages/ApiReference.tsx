@@ -320,12 +320,12 @@ const THEMING: ApiEntry[] = [
     section: 'create-theme',
   },
   {
-    name: 'lightTheme / darkTheme',
-    signature: 'ThemeTokens',
+    name: 'lightTokens / darkTokens',
+    signature: 'Readonly<ThemeTokens>',
     description: {
-      en: 'Default token values.',
-      ru: 'Значения токенов по умолчанию.',
-      kk: 'Токендердің әдепкі мәндері.',
+      en: 'Default token values (read-only). `lightTheme` / `darkTheme` are deprecated aliases, removed in 2.0.',
+      ru: 'Значения токенов по умолчанию (только для чтения). `lightTheme` / `darkTheme` — устаревшие псевдонимы, будут удалены в 2.0.',
+      kk: 'Токендердің әдепкі мәндері (тек оқу үшін). `lightTheme` / `darkTheme` — ескірген бүркеншік атаулар, 2.0 нұсқасында алынып тасталады.',
     },
     to: '/themes',
     section: 'tokens',
@@ -529,6 +529,8 @@ const { exportChart } = await import('@startupjafari/charts/export'); // lazy`,
     primitives: 'Primitives',
     providers: 'Provider and hooks',
     buildingBlocks: 'Building blocks for new chart types',
+    buildingBlocksLead:
+      'Experimental: these exports, and `ChartViewProps`, `ChartRoot`, `ChartAdapter`, `InteractionState`, `ActiveItem`, `SurfaceHandlers`, `DataTable`, `useStoreSelector` and the `adapter`, `store` and `frame` of `useChart()`, are outside semver until a 1.x release declares them stable: a minor release may change them. `ChartStyles` and the composition API above (primitives, provider and hooks) are stable.',
     theming: 'Theming',
     formatting: 'Formatting and localisation',
   },
@@ -565,6 +567,8 @@ const { exportChart } = await import('@startupjafari/charts/export'); // лен�
       primitives: 'Примитивы',
       providers: 'Провайдер и хуки',
       buildingBlocks: 'Строительные блоки для новых типов диаграмм',
+      buildingBlocksLead:
+        'Экспериментальные: эти экспорты, а также `ChartViewProps`, `ChartRoot`, `ChartAdapter`, `InteractionState`, `ActiveItem`, `SurfaceHandlers`, `DataTable`, `useStoreSelector` и поля `adapter`, `store` и `frame` из `useChart()` не подпадают под semver, пока один из выпусков 1.x не объявит их стабильными: минорный выпуск может их изменить. `ChartStyles` и API композиции выше (примитивы, провайдер и хуки) стабильны.',
       theming: 'Темы',
       formatting: 'Форматирование и локализация',
     },
@@ -598,6 +602,8 @@ const { exportChart } = await import('@startupjafari/charts/export'); // кеш�
       primitives: 'Примитивтер',
       providers: 'Провайдер және хуктар',
       buildingBlocks: 'Диаграмманың жаңа түрлеріне арналған құрылыс блоктары',
+      buildingBlocksLead:
+        'Тәжірибелік: бұл экспорттар, сондай-ақ `ChartViewProps`, `ChartRoot`, `ChartAdapter`, `InteractionState`, `ActiveItem`, `SurfaceHandlers`, `DataTable`, `useStoreSelector` және `useChart()` нәтижесіндегі `adapter`, `store`, `frame` өрістері 1.x нұсқаларының бірі оларды тұрақты деп жарияламайынша semver кепілдігіне кірмейді: минор нұсқа оларды өзгертуі мүмкін. `ChartStyles` пен жоғарыдағы композиция API-і (примитивтер, провайдер және хуктар) тұрақты.',
       theming: 'Тақырыптар',
       formatting: 'Пішімдеу және локализация',
     },
@@ -689,6 +695,7 @@ export function ApiReference() {
     {
       id: 'building-blocks',
       title: t.groups.buildingBlocks,
+      lead: t.groups.buildingBlocksLead,
       entries: BUILDING_BLOCKS,
     },
     { id: 'theming', title: t.groups.theming, entries: THEMING },
@@ -707,7 +714,12 @@ export function ApiReference() {
       <PageHeader eyebrow={ui.nav.reference} title={ui.pages.api} lead={t.lead} />
       <CodeBlock code={t.importsCode} />
       {groups.map((g) => (
-        <Section key={g.id} id={g.id} title={g.title} lead={g.lead}>
+        <Section
+          key={g.id}
+          id={g.id}
+          title={g.title}
+          lead={g.lead ? inlineCode(g.lead) : undefined}
+        >
           <ApiTable entries={g.entries} />
         </Section>
       ))}

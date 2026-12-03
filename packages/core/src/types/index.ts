@@ -47,8 +47,5 @@ export type NumericKey<T> = KeysMatching<T, number>;
 /** Keys of `T` usable as the x / category dimension. */
 export type DimensionKey<T> = KeysMatching<T, AxisValue>;
 
-/** Direction of bars and similar marks. */
-export type Orientation = 'vertical' | 'horizontal';
-
 /** A locale tag: the built-in `en`, `ru`, `kk`, or any BCP 47 tag. */
 export type Locale = 'en' | 'ru' | 'kk' | (string & {});
