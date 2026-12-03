@@ -76,10 +76,14 @@ export function useAnimatedModel({ root, spec, positions, x, xInstant }: Animate
   );
   // The label columns need another width: this frame keeps the drawn one (a second layout,
   // only on the frame the width starts to move; later frames pass it in `view`).
+  // Without timing they jump: a width still moving in `view` is dropped.
   const widths = motion.labels(laidOut.frame.labelWidths, live, clock.now);
-  const model =
-    widths && (widths.left !== view?.labelWidths?.left || widths.right !== view?.labelWidths?.right)
+  const model = widths
+    ? widths.left !== view?.labelWidths?.left || widths.right !== view?.labelWidths?.right
       ? buildCartesianModel({ ...spec, series, view: { ...view, labelWidths: widths } })
+      : laidOut
+    : view?.labelWidths
+      ? buildCartesianModel({ ...spec, series, view: { ...view, labelWidths: undefined } })
       : laidOut;
   const frame = motion.ticks(model.frame, live, clock.now);
 

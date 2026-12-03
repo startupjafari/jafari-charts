@@ -199,7 +199,8 @@ export function createCartesianMotion(): CartesianMotion {
           data = { columns, positions: targets.positions };
         }
       } else data = { columns, positions: targets.positions };
-      if (morph && !morph.progress.moving(now)) morph = null;
+      // Without timing (resize, reduced motion, heavy scene) values jump like everything else.
+      if (morph && (!timing || !morph.progress.moving(now))) morph = null;
 
       // Presence: hidden series fade out (and leave their stack and bar slot), shown ones in.
       for (const s of targets.series) {
