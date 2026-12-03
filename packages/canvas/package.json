@@ -8,10 +8,10 @@
   "keywords": [
     "charts",
     "data-visualization",
-    "svg",
     "canvas",
-    "react",
-    "typescript"
+    "canvas2d",
+    "hidpi",
+    "renderer"
   ],
   "description": "Canvas 2D renderer for Jafari Charts scenes (HiDPI, layered, hit-testable).",
   "repository": {
@@ -40,8 +40,11 @@
     "README.md",
     "LICENSE"
   ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/dts-extensions.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "publishConfig": {

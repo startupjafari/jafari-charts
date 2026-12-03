@@ -8,10 +8,11 @@
   "keywords": [
     "charts",
     "data-visualization",
+    "export",
     "svg",
-    "canvas",
-    "react",
-    "typescript"
+    "png",
+    "webp",
+    "csv"
   ],
   "description": "SVG, PNG, WebP and CSV export for Jafari Charts.",
   "repository": {
@@ -40,8 +41,11 @@
     "README.md",
     "LICENSE"
   ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/dts-extensions.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "publishConfig": {

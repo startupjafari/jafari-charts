@@ -97,6 +97,11 @@ keeps compiling and working after the upgrade. What to expect:
   41.3 KB (0.1.0: 37.6 KB), everything from `@startupjafari/charts` 81.2 KB (0.1.0:
   71.0 KB); `DrillDown` alone is 8.0 KB with the core external.
 
+#### Packages
+
+- The React peer range is `^18.2.0 || ^19.0.0` (was `>=18.2.0`, which also
+  accepted untested future majors); every package declares `engines.node >=18`.
+
 #### Documentation site and playground
 
 - Redesigned site in StudentHub's look (Tailwind CSS, Inter, StudentHub's buttons,
@@ -127,6 +132,11 @@ keeps compiling and working after the upgrade. What to expect:
   benchmark and overview scenes.
 - Tests: the hydration test unmounts its root, so no React work runs after jsdom is torn
   down (a CI failure although every test passed).
+- Type declarations resolve with `moduleResolution: "node16"`/`"nodenext"`: relative
+  imports in the published `.d.ts` files now carry `.js` extensions (before, TypeScript
+  could not follow them and the imported types were lost).
+- The npm README of `@startupjafari/charts` links to the changelog, licence and docs on
+  GitHub instead of files that are not in the package.
 
 ## [0.1.0] - 2026-11-27
 
