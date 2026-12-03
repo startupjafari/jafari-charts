@@ -97,6 +97,18 @@
       "import": "./dist/entries/timeline.js",
       "default": "./dist/entries/timeline.js"
     },
+    "./plugins": {
+      "@startupjafari/source": "./src/entries/plugins.ts",
+      "types": "./dist/entries/plugins.d.ts",
+      "import": "./dist/entries/plugins.js",
+      "default": "./dist/entries/plugins.js"
+    },
+    "./vanilla": {
+      "@startupjafari/source": "./src/entries/vanilla.ts",
+      "types": "./dist/entries/vanilla.d.ts",
+      "import": "./dist/entries/vanilla.js",
+      "default": "./dist/entries/vanilla.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
@@ -176,6 +188,16 @@
         "types": "./dist/entries/timeline.d.ts",
         "import": "./dist/entries/timeline.js",
         "default": "./dist/entries/timeline.js"
+      },
+      "./plugins": {
+        "types": "./dist/entries/plugins.d.ts",
+        "import": "./dist/entries/plugins.js",
+        "default": "./dist/entries/plugins.js"
+      },
+      "./vanilla": {
+        "types": "./dist/entries/vanilla.d.ts",
+        "import": "./dist/entries/vanilla.js",
+        "default": "./dist/entries/vanilla.js"
       },
       "./package.json": "./package.json"
     }

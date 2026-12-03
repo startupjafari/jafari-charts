@@ -2,6 +2,8 @@ import type { RendererModule } from '@startupjafari/charts-canvas';
 import type { ChartMessages, EasingFunction, EasingName, Locale } from '@startupjafari/charts-core';
 import type { ThemeInput } from '@startupjafari/charts-themes';
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { mergePlugins } from '../plugins/merge';
+import type { ChartPlugin } from '../plugins/types';
 
 /**
  * Renderer of the data marks: `'svg'` (default), `'canvas'` (loaded lazily), `'webgl'`
@@ -44,6 +46,13 @@ export interface ChartConfig {
   messages?: Partial<ChartMessages>;
   /** Inject the stylesheet automatically (default true). Disable when importing `styles.css`. */
   injectStyles?: boolean;
+  /**
+   * Plugins of every chart below; added to those of outer providers. A chart's own
+   * `plugins` (or an inner provider's) replace a plugin with the same name.
+   *
+   * @experimental The plugin API is outside semver until a 1.x release declares it stable.
+   */
+  plugins?: readonly ChartPlugin[];
 }
 
 const ChartConfigContext = createContext<ChartConfig>({});
@@ -71,6 +80,7 @@ export function ChartProvider({
   renderer,
   messages,
   injectStyles,
+  plugins,
 }: ChartProviderProps) {
   const parent = useContext(ChartConfigContext);
   const value = useMemo<ChartConfig>(
@@ -82,8 +92,9 @@ export function ChartProvider({
       ...(renderer !== undefined ? { renderer } : {}),
       ...(messages !== undefined ? { messages: { ...parent.messages, ...messages } } : {}),
       ...(injectStyles !== undefined ? { injectStyles } : {}),
+      ...(plugins !== undefined ? { plugins: mergePlugins(parent.plugins, plugins) } : {}),
     }),
-    [parent, locale, theme, animation, renderer, messages, injectStyles],
+    [parent, locale, theme, animation, renderer, messages, injectStyles, plugins],
   );
   return <ChartConfigContext.Provider value={value}>{children}</ChartConfigContext.Provider>;
 }

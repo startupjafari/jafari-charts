@@ -1,7 +1,16 @@
 import { BarChart, LineChart } from '@startupjafari/charts';
 import * as exporter from '@startupjafari/charts/export';
 import type { ExportBackground, ExportFormat } from '@startupjafari/charts/export';
-import { Check, Download, FileCode, FileImage, FileSpreadsheet, Info } from 'lucide-react';
+import {
+  Check,
+  Download,
+  FileBraces,
+  FileCode,
+  FileImage,
+  FileSpreadsheet,
+  FileText,
+  Info,
+} from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import { registrations, timeSeries } from '../data';
 import { defineCards, formatNum, useCards, useLang, useText, type L, type Lang } from '../i18n';
@@ -86,7 +95,8 @@ const TEXT: L<ExportText> = {
     bytes: 'B',
     kilobytes: 'KB',
     hintButtons: 'Each button downloads the chart above it',
-    hintScale: 'Scale applies to PNG and WebP; CSV exports the source rows',
+    hintScale:
+      'Scale applies to PNG and WebP; PDF is vector (A4, titled); CSV and JSON export the source rows',
   },
   ru: {
     scale: 'Масштаб растра',
@@ -97,7 +107,8 @@ const TEXT: L<ExportText> = {
     bytes: 'Б',
     kilobytes: 'КБ',
     hintButtons: 'Каждая кнопка скачивает диаграмму над ней',
-    hintScale: 'Масштаб действует на PNG и WebP; CSV выгружает исходные строки',
+    hintScale:
+      'Масштаб действует на PNG и WebP; PDF векторный (A4, с заголовком); CSV и JSON выгружают исходные строки',
   },
   kk: {
     scale: 'Растр масштабы',
@@ -108,7 +119,8 @@ const TEXT: L<ExportText> = {
     bytes: 'Б',
     kilobytes: 'КБ',
     hintButtons: 'Әр түйме өзінің үстіндегі диаграмманы жүктеп алады',
-    hintScale: 'Масштаб PNG мен WebP-ке қолданылады; CSV бастапқы жолдарды экспорттайды',
+    hintScale:
+      'Масштаб PNG мен WebP-ке қолданылады; PDF векторлық (A4, тақырыбымен); CSV мен JSON бастапқы жолдарды экспорттайды',
   },
 };
 
@@ -118,7 +130,9 @@ const FORMATS: ReadonlyArray<{ format: ExportFormat; label: string; icon: typeof
   { format: 'svg', label: 'SVG', icon: FileCode },
   { format: 'png', label: 'PNG', icon: FileImage },
   { format: 'webp', label: 'WebP', icon: FileImage },
+  { format: 'pdf', label: 'PDF', icon: FileText },
   { format: 'csv', label: 'CSV', icon: FileSpreadsheet },
+  { format: 'json', label: 'JSON', icon: FileBraces },
 ];
 
 function formatBytes(n: number, lang: Lang, text: ExportText) {
@@ -158,7 +172,14 @@ function ExportCard<T extends object>({
     if (!el) return;
     setError(null);
     try {
-      const blob = await exporter.exportChart(el, { format, filename, data, scale, background });
+      const blob = await exporter.exportChart(el, {
+        format,
+        filename,
+        data,
+        scale,
+        background,
+        pdf: { title },
+      });
       setLast({ file: `${filename}.${format}`, size: blob.size });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

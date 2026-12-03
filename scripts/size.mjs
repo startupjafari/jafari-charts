@@ -86,9 +86,12 @@ const scenarios = {
   // (`'webgl'`, `'auto'` thresholds, GPU probe, fallback state, `data-jc-renderer`) and the
   // canvas layer that loads Canvas 2D, WebGL or a custom `RendererModule`. About the same
   // applies to the three app rows below.
+  // 47 → 49 KB (Dec 2026, measured 46.3 → 48.0 KB): the plugin host (+0.7 KB, see the app
+  // rows) and the three built-in
+  // plugins (watermark, threshold bands, event markers).
   'react layer: all components (core external)': [
     all('@startupjafari/charts-react'),
-    47,
+    49,
     CORE_EXTERNAL,
   ],
   // Includes the stylesheet (~2.6 KB) and the Kazakh ICU fallback (~1.2 KB).
@@ -110,10 +113,12 @@ const scenarios = {
   // 43 → 45 KB (Dec 2026, measured 42.1 → 44.3 KB): large data in the cartesian engine (core
   // and `incremental` rows above). Same for the row below (42.4 → 44.6 KB).
   // 45 → 46 KB (Dec 2026, measured 44.3 → 45.0 and 44.6 → 45.2 KB): pluggable renderers.
-  'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 46],
+  // 46 → 47 KB (Dec 2026, measured 45.0 → 45.6 and 45.2 → 45.9 KB): the plugin host every chart carries (two layer slots, merged
+  // provider/chart plugins, hover/click/zoom events). The same applies to the row below.
+  'app: LineChart (React layer + core it needs)': [use('LineChart', '@startupjafari/charts'), 47],
   'app: AreaChart + BarChart + Sparkline': [
     use('AreaChart, BarChart, Sparkline', '@startupjafari/charts'),
-    46,
+    47,
   ],
   // 75 → 77 KB (Dec 2026, measured +2.1 KB): DrillDown and its en/ru/kk strings.
   // 77 → 82 KB (Dec 2026, measured +4.2 KB): the DrillDown morph between any two charts.
@@ -121,33 +126,43 @@ const scenarios = {
   // Gantt charts with their core models and strings, and the two aliases.
   // 90 → 93 KB (Dec 2026, measured 89.5 → 91.9 KB): large data (see the rows above).
   // pluggable renderers: +0.7 KB (see the react layer row).
-  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 93],
+  // 93 → 95 KB (Dec 2026, measured 92.6 → 94.3 KB): the plugin host and the built-in plugins.
+  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 95],
   // Measured 18.9 KB (Dec 2026): the cartesian engine (as LineChart, 18.1 KB) plus the
   // histogram preset (~0.8 KB); the binning itself is in the core. 20 → 21 KB: large data
   // and pluggable renderers in the cartesian engine (measured 20.2 KB); same for candlestick.
+  // 21 → 22 KB: the plugin host (measured 20.9 KB; candlestick 21.0 KB).
   'react layer: HistogramChart (core external)': [
     use('HistogramChart', '@startupjafari/charts-react'),
-    21,
+    22,
     CORE_EXTERNAL,
   ],
   // Measured 19.0 KB (Dec 2026): the cartesian engine plus the OHLC preset (tooltip rows,
   // volume bars, events, ~0.9 KB).
   'react layer: CandlestickChart (core external)': [
     use('CandlestickChart', '@startupjafari/charts-react'),
-    21,
+    22,
     CORE_EXTERNAL,
   ],
   // Measured 13.7 KB (Dec 2026): ChartView, axes, grid, legend, zoom gestures and the
-  // timeline component (lanes, groups, dependencies, tooltips, table).
+  // timeline component (lanes, groups, dependencies, tooltips, table). 15 → 16 KB: renderers
+  // and the plugin host (measured 15.0 KB); the app row below 35 → 36 KB (35.3 KB).
   'react layer: TimelineChart + GanttChart (core external)': [
     use('TimelineChart, GanttChart', '@startupjafari/charts-react'),
-    15,
+    16,
     CORE_EXTERNAL,
   ],
   // Measured 33.7 KB (Dec 2026): no cartesian engine, so lighter than a LineChart app.
   'app: TimelineChart (React layer + core it needs)': [
     use('TimelineChart', '@startupjafari/charts'),
-    35,
+    36,
+  ],
+  // Framework-free mounting (and the base of the Vue/Svelte adapters): createChart plus the
+  // on-demand loaders; each chart family is a lazy chunk, not counted here.
+  'vanilla: createChart (chart families lazy)': [
+    use('createChart', '@startupjafari/charts/vanilla'),
+    2,
+    CORE_EXTERNAL,
   ],
   'canvas renderer (lazy chunk, core external)': [
     all('@startupjafari/charts-canvas'),
@@ -167,7 +182,10 @@ const scenarios = {
       '@startupjafari/charts-canvas',
     ],
   ],
-  'export module': [all('@startupjafari/charts/export'), 4],
+  // 4 → 12 KB (Dec 2026, measured 11.5 KB): PDF export (a PDF writer, SVG path/arc/transform
+  // parsing, SVG → PDF vector conversion, Helvetica metrics) and JSON export. The module is
+  // loaded on demand (`await import('@startupjafari/charts/export')`), never in the main bundle.
+  'export module': [all('@startupjafari/charts/export'), 12],
   'themes: tokens only': [
     use('lightTokens, darkTokens, createTheme', '@startupjafari/charts-themes'),
     2,

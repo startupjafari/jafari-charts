@@ -57,4 +57,7 @@ export const ROUTES = [
   '/api',
   '/changelog',
   '/github',
+  '/export',
+  '/plugins',
+  '/frameworks',
 ] as const;

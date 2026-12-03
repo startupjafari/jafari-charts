@@ -24,6 +24,7 @@ import {
 } from 'react';
 import { useElementWidth } from '../hooks/useElementWidth';
 import { useIsClientMount, useReducedMotion } from '../hooks/useReducedMotion';
+import type { ChartPlugin } from '../plugins/types';
 import type { InteractionState } from '../providers/ChartContext';
 import {
   useChartConfig,
@@ -78,6 +79,13 @@ export interface BaseChartProps {
   emptyMessage?: ReactNode;
   /** Render a visually hidden data table (default: when ≤ 60 rows). Number = row limit. */
   accessibilityTable?: boolean | number;
+  /**
+   * Plugins: extra layers and interaction observers (see `ChartPlugin`). Added to the
+   * plugins of `ChartProvider`; a plugin here replaces a provider plugin with the same name.
+   *
+   * @experimental The plugin API is outside semver until a 1.x release declares it stable.
+   */
+  plugins?: readonly ChartPlugin[];
 }
 
 /** Animation settings after merging the chart prop, the provider and reduced motion. */

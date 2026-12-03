@@ -22,8 +22,8 @@
   },
   {
     "scenario": "react layer: LineChart (core external)",
-    "min KB": "50.9",
-    "gzip KB": "19.3",
+    "min KB": "53.2",
+    "gzip KB": "20.0",
     "budget KB": 25,
     "status": "ok"
   },
@@ -36,58 +36,65 @@
   },
   {
     "scenario": "react layer: all components (core external)",
-    "min KB": "131.7",
-    "gzip KB": "46.3",
-    "budget KB": 47,
+    "min KB": "136.7",
+    "gzip KB": "48.0",
+    "budget KB": 49,
     "status": "ok"
   },
   {
     "scenario": "app: LineChart (React layer + core it needs)",
-    "min KB": "121.6",
-    "gzip KB": "45.0",
-    "budget KB": 46,
+    "min KB": "123.9",
+    "gzip KB": "45.6",
+    "budget KB": 47,
     "status": "ok"
   },
   {
     "scenario": "app: AreaChart + BarChart + Sparkline",
-    "min KB": "122.4",
-    "gzip KB": "45.2",
-    "budget KB": 46,
+    "min KB": "124.7",
+    "gzip KB": "45.9",
+    "budget KB": 47,
     "status": "ok"
   },
   {
     "scenario": "app: everything from @startupjafari/charts",
-    "min KB": "257.7",
-    "gzip KB": "92.6",
-    "budget KB": 93,
+    "min KB": "262.6",
+    "gzip KB": "94.3",
+    "budget KB": 95,
     "status": "ok"
   },
   {
     "scenario": "react layer: HistogramChart (core external)",
-    "min KB": "53.1",
-    "gzip KB": "20.2",
-    "budget KB": 21,
+    "min KB": "55.4",
+    "gzip KB": "20.9",
+    "budget KB": 22,
     "status": "ok"
   },
   {
     "scenario": "react layer: CandlestickChart (core external)",
-    "min KB": "53.4",
-    "gzip KB": "20.3",
-    "budget KB": 21,
+    "min KB": "55.7",
+    "gzip KB": "21.0",
+    "budget KB": 22,
     "status": "ok"
   },
   {
     "scenario": "react layer: TimelineChart + GanttChart (core external)",
-    "min KB": "37.8",
-    "gzip KB": "14.3",
-    "budget KB": 15,
+    "min KB": "40.1",
+    "gzip KB": "15.0",
+    "budget KB": 16,
     "status": "ok"
   },
   {
     "scenario": "app: TimelineChart (React layer + core it needs)",
-    "min KB": "94.5",
-    "gzip KB": "34.6",
-    "budget KB": 35,
+    "min KB": "96.8",
+    "gzip KB": "35.3",
+    "budget KB": 36,
+    "status": "ok"
+  },
+  {
+    "scenario": "vanilla: createChart (chart families lazy)",
+    "min KB": "3.6",
+    "gzip KB": "1.6",
+    "budget KB": 2,
     "status": "ok"
   },
   {
@@ -106,9 +113,9 @@
   },
   {
     "scenario": "export module",
-    "min KB": "5.8",
-    "gzip KB": "2.5",
-    "budget KB": 4,
+    "min KB": "28.8",
+    "gzip KB": "11.5",
+    "budget KB": 12,
     "status": "ok"
   },
   {

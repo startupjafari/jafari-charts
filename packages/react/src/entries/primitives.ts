@@ -77,3 +77,11 @@ export { useChartRoot } from '../internal/useChartRoot';
 export type { BaseChartProps, ChartRoot } from '../internal/useChartRoot';
 export { useReducedMotion } from '../hooks/useReducedMotion';
 export { useStoreSelector } from '../hooks/useStoreSelector';
+export { definePlugin } from '../plugins/types';
+export type {
+  ChartPlugin,
+  ChartPluginLayerProps,
+  ChartHoverEvent,
+  ChartClickEvent,
+  ChartZoomEvent,
+} from '../plugins/types';

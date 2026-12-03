@@ -19,6 +19,7 @@ export * from './react/funnel';
 export * from './react/treemap';
 export * from './react/drilldown';
 export * from './react/timeline';
+export * from './react/plugins';
 export {
   createTheme,
   darkTheme,

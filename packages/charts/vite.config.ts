@@ -13,6 +13,7 @@ const families = [
   'treemap',
   'drilldown',
   'timeline',
+  'plugins',
 ];
 
 export default defineConfig(
@@ -22,6 +23,7 @@ export default defineConfig(
       core: 'src/core.ts',
       themes: 'src/themes.ts',
       export: 'src/export.ts',
+      vanilla: 'src/vanilla.ts',
       // Kept as separate local modules so `import { LineChart } from '@startupjafari/charts'`
       // resolves to one chart family under barrel optimisation.
       ...Object.fromEntries(families.map((f) => [`react/${f}`, `src/react/${f}.ts`])),

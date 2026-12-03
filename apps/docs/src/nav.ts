@@ -1,5 +1,8 @@
 import {
   ListTree,
+  Boxes,
+  FileDown,
+  Puzzle,
   Activity,
   BookOpen,
   Braces,
@@ -147,6 +150,9 @@ export function navigation(t: Messages, lang: Lang): NavGroup[] {
         { to: '/themes', label: t.pages.themes, icon: Palette },
         { to: '/performance', label: t.pages.performance, icon: Zap },
         { to: '/examples', label: t.pages.examples, icon: LayoutDashboard },
+        { to: '/export', label: t.pages.exporting, icon: FileDown },
+        { to: '/plugins', label: t.pages.plugins, icon: Puzzle },
+        { to: '/frameworks', label: t.pages.frameworks, icon: Boxes },
       ],
     },
     {
