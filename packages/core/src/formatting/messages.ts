@@ -47,6 +47,10 @@ export interface ChartMessages {
   share: string;
   /** Treemap: tooltip footer, share of the parent category. */
   ofParent: (share: string, parent: string) => string;
+  /** Drill-down: accessible name of the breadcrumb navigation. */
+  drilldown: string;
+  /** Drill-down: announced after moving to a level — its name and number of items. */
+  drillLevel: (name: string, count: number) => string;
   /** Heatmaps: text before the colour scale. */
   less: string;
   /** Heatmaps: text after the colour scale. */
@@ -92,6 +96,8 @@ const en: ChartMessages = {
   breadcrumb: 'Treemap level',
   share: 'Share',
   ofParent: (share, parent) => `${share} of ${parent}`,
+  drilldown: 'Drill-down path',
+  drillLevel: (name, count) => `${name}: ${count} ${count === 1 ? 'item' : 'items'}`,
   less: 'Less',
   more: 'More',
   month: 'Month',
@@ -141,6 +147,9 @@ const ru: ChartMessages = {
   breadcrumb: 'Уровень диаграммы',
   share: 'Доля',
   ofParent: (share, parent) => `${share} от «${parent}»`,
+  drilldown: 'Путь детализации',
+  drillLevel: (name, count) =>
+    `${name}: ${count} ${ruPlural(count, 'элемент', 'элемента', 'элементов')}`,
   less: 'Меньше',
   more: 'Больше',
   month: 'Месяц',
@@ -204,6 +213,8 @@ const kk: ChartMessages = {
   breadcrumb: 'Диаграмма деңгейі',
   share: 'Үлесі',
   ofParent: (share, parent) => `«${parent}» ішінен ${share}`,
+  drilldown: 'Нақтылау жолы',
+  drillLevel: (name, count) => `${name}: ${count} элемент`,
   less: 'Аз',
   more: 'Көп',
   month: 'Ай',

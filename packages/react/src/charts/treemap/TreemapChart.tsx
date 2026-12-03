@@ -12,6 +12,7 @@ import type { DataTable } from '../../components/ChartA11y';
 import type { LegendOptions } from '../../components/ChartLegend';
 import type { TooltipOptions } from '../../components/ChartTooltip';
 import { ChartView, type SurfaceHandlers } from '../../components/ChartView';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { useControllableState } from '../../hooks/useControllableState';
 import { useStoreSelector } from '../../hooks/useStoreSelector';
 import { useChartRoot, type BaseChartProps } from '../../internal/useChartRoot';
@@ -392,80 +393,14 @@ export function TreemapChart<T extends object>(props: TreemapChartProps<T>): Rea
 
   const controls =
     drillable && model.focus.key ? (
-      <nav
-        aria-label={texts.breadcrumb}
-        style={{
-          // Explicit resets: host pages often style <nav>, <ol> and <button> globally.
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          right: 0,
-          height: BREADCRUMB - 6,
-          margin: 0,
-          padding: 0,
-          border: 0,
-          background: 'none',
-          boxSizing: 'border-box',
-          flexWrap: 'nowrap',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          fontSize: 12,
-          color: 'var(--jc-text-secondary)',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-        }}
-      >
-        <button type="button" className="jc-button" onClick={zoomOut}>
-          <span aria-hidden="true">←</span> {texts.back}
-        </button>
-        <ol
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            minWidth: 0,
-            margin: 0,
-            padding: 0,
-            listStyle: 'none',
-            overflow: 'hidden',
-          }}
-        >
-          {[tree.name || texts.all, ...model.focus.path].map((name, i, all) => {
-            const last = i === all.length - 1;
-            return (
-              <li
-                key={`${i}:${name}`}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}
-              >
-                {i > 0 ? <span aria-hidden="true">›</span> : null}
-                {last ? (
-                  <span
-                    aria-current="location"
-                    style={{
-                      color: 'var(--jc-text)',
-                      fontWeight: 600,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
-                    {name}
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    className="jc-legend-item"
-                    style={{ margin: 0 }}
-                    onClick={() => drillTo(current.slice(0, i))}
-                  >
-                    {name}
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+      <Breadcrumbs
+        label={texts.breadcrumb}
+        names={[tree.name || texts.all, ...model.focus.path]}
+        backLabel={texts.back}
+        onBack={zoomOut}
+        onSelect={(i) => drillTo(current.slice(0, i))}
+        style={{ position: 'absolute', left: 0, top: 0, right: 0, height: BREADCRUMB - 6 }}
+      />
     ) : null;
 
   const tooltipOpts =

@@ -11,3 +11,4 @@ export * from './entries/radar';
 export * from './entries/heatmap';
 export * from './entries/funnel';
 export * from './entries/treemap';
+export * from './entries/drilldown';

@@ -47,12 +47,20 @@ const scenarios = {
     25,
     CORE_EXTERNAL,
   ],
+  // Measured 3.2 KB (Dec 2026): path resolution, on-demand loading, breadcrumbs (shared
+  // with the treemap), the level transition and the live region. Only apps importing it pay.
+  'react layer: DrillDown (core external)': [
+    use('DrillDown', '@startupjafari/charts-react'),
+    4,
+    CORE_EXTERNAL,
+  ],
   // 30 → 32 KB: 2D scatter zoom/brush, calendar range selection, controlled drill-down.
   // 32 → 34 KB (Dec 2026, measured +2.0 KB): the cartesian motion driver (frame clock,
   // animated model, per-axis tick flow, label-width motion).
+  // 34 → 36 KB (Dec 2026, measured +1.9 KB): the DrillDown component (see its row).
   'react layer: all components (core external)': [
     all('@startupjafari/charts-react'),
-    34,
+    36,
     CORE_EXTERNAL,
   ],
   // Includes the stylesheet (~2.6 KB) and the Kazakh ICU fallback (~1.2 KB).
@@ -72,7 +80,8 @@ const scenarios = {
     use('AreaChart, BarChart, Sparkline', '@startupjafari/charts'),
     42,
   ],
-  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 75],
+  // 75 → 77 KB (Dec 2026, measured +2.1 KB): DrillDown and its en/ru/kk strings.
+  'app: everything from @startupjafari/charts': [all('@startupjafari/charts'), 77],
   'canvas renderer (lazy chunk, core external)': [
     all('@startupjafari/charts-canvas'),
     3,

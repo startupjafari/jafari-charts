@@ -17,6 +17,7 @@ export * from './react/radar';
 export * from './react/heatmap';
 export * from './react/funnel';
 export * from './react/treemap';
+export * from './react/drilldown';
 export {
   createTheme,
   darkTheme,

@@ -8,15 +8,15 @@
   },
   {
     "scenario": "core: base (scales, ticks, geometry, curves, data, formatting)",
-    "min KB": "28.6",
-    "gzip KB": "11.1",
+    "min KB": "28.9",
+    "gzip KB": "11.2",
     "budget KB": 15,
     "status": "ok"
   },
   {
     "scenario": "core: everything (incl. chart models)",
-    "min KB": "106.8",
-    "gzip KB": "40.6",
+    "min KB": "107.1",
+    "gzip KB": "40.7",
     "budget KB": 41,
     "status": "ok"
   },
@@ -28,31 +28,38 @@
     "status": "ok"
   },
   {
+    "scenario": "react layer: DrillDown (core external)",
+    "min KB": "6.9",
+    "gzip KB": "3.2",
+    "budget KB": 4,
+    "status": "ok"
+  },
+  {
     "scenario": "react layer: all components (core external)",
-    "min KB": "99.0",
-    "gzip KB": "33.6",
-    "budget KB": 34,
+    "min KB": "103.9",
+    "gzip KB": "35.5",
+    "budget KB": 36,
     "status": "ok"
   },
   {
     "scenario": "app: LineChart (React layer + core it needs)",
-    "min KB": "112.1",
-    "gzip KB": "41.0",
+    "min KB": "112.4",
+    "gzip KB": "41.1",
     "budget KB": 42,
     "status": "ok"
   },
   {
     "scenario": "app: AreaChart + BarChart + Sparkline",
-    "min KB": "112.9",
-    "gzip KB": "41.3",
+    "min KB": "113.2",
+    "gzip KB": "41.4",
     "budget KB": 42,
     "status": "ok"
   },
   {
     "scenario": "app: everything from @startupjafari/charts",
-    "min KB": "210.2",
-    "gzip KB": "74.4",
-    "budget KB": 75,
+    "min KB": "215.3",
+    "gzip KB": "76.5",
+    "budget KB": 77,
     "status": "ok"
   },
   {

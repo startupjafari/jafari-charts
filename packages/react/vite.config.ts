@@ -11,6 +11,7 @@ const families = [
   'heatmap',
   'funnel',
   'treemap',
+  'drilldown',
 ];
 
 // Component modules are client modules in React Server Components environments.

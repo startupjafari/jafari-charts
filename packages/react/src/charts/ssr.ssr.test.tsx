@@ -10,6 +10,7 @@ import {
   StackedAreaChart,
   WaterfallChart,
 } from './cartesian/charts';
+import { DrillDown } from './drilldown/DrillDown';
 
 const data = [
   { day: '2025-01-01', a: 1, b: 2 },
@@ -43,5 +44,21 @@ describe('server rendering (no DOM)', () => {
     const react19 = typeof (React as { use?: unknown }).use === 'function';
     if (react19) expect(html).toMatch(/jc-root\{/);
     else expect(html).not.toMatch(/jc-root\{/); // documented: import styles.css for SSR on React 18
+  });
+
+  it('renders a drill-down level from a path, with its breadcrumbs', () => {
+    const tree = [{ name: 'Engineering', value: 2, children: [{ name: 'CS', value: 2 }] }];
+    const el = (
+      <DrillDown
+        data={tree}
+        defaultPath={['Engineering']}
+        render={({ items }) => <BarChart data={items} xKey="name" yKey="value" />}
+      />
+    );
+    const html = renderToString(el);
+    expect(html).toContain('jc-drilldown');
+    expect(html).toContain('aria-current="location"');
+    expect(html).toContain('<svg');
+    expect(renderToString(el)).toBe(html);
   });
 });

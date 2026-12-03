@@ -84,6 +84,12 @@
       "import": "./dist/entries/treemap.js",
       "default": "./dist/entries/treemap.js"
     },
+    "./drilldown": {
+      "@startupjafari/source": "./src/entries/drilldown.ts",
+      "types": "./dist/entries/drilldown.d.ts",
+      "import": "./dist/entries/drilldown.js",
+      "default": "./dist/entries/drilldown.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
@@ -150,6 +156,11 @@
         "types": "./dist/entries/treemap.d.ts",
         "import": "./dist/entries/treemap.js",
         "default": "./dist/entries/treemap.js"
+      },
+      "./drilldown": {
+        "types": "./dist/entries/drilldown.d.ts",
+        "import": "./dist/entries/drilldown.js",
+        "default": "./dist/entries/drilldown.js"
       },
       "./package.json": "./package.json"
     }
