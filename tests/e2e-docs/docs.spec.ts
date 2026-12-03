@@ -231,6 +231,43 @@ test('examples switch between preview and code, and code can be copied', async (
   await expect(example.locator('.example-stage')).toHaveAttribute('data-width', '320');
 });
 
+test('DrillDown: Enter drills in, breadcrumbs and Backspace go back up', async ({ page }) => {
+  const errors = await openDocs(page, '/charts/drill-down');
+  const example = page.locator('section.example').first();
+  const trail = example.getByRole('navigation', { name: 'Drill-down path' });
+  const current = trail.locator('[aria-current="location"]');
+  await expect(current).toHaveText('University');
+  await expect(trail.getByRole('button', { name: 'Back' })).toHaveCount(0);
+
+  // Top level (donut of faculties): the first faculty opens its departments.
+  await example.locator('.jc-layers[role="img"]').first().focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(current).not.toHaveText('University');
+  const faculty = await current.textContent();
+  await expect(example.locator('[data-jc-depth="1"]')).toBeVisible();
+  await expect(example.locator('[aria-live="polite"]').last()).toContainText(`${faculty}:`);
+
+  // One level deeper, then the breadcrumb goes straight back to the top.
+  await example.locator('.jc-layers[role="img"]').first().focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(example.locator('[data-jc-depth="2"]')).toBeVisible();
+  await expect(trail.getByRole('button', { name: faculty! })).toBeVisible();
+  await trail.getByRole('button', { name: 'University' }).click();
+  await expect(current).toHaveText('University');
+  await expect(example.locator('[data-jc-depth="0"]')).toBeVisible();
+
+  // Backspace inside the chart goes up one level.
+  await example.locator('.jc-layers[role="img"]').first().focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(example.locator('[data-jc-depth="1"]')).toBeVisible();
+  await page.keyboard.press('Backspace');
+  await expect(current).toHaveText('University');
+  expect(errors).toEqual([]);
+});
+
 test('props groups expand and collapse with their toggle button', async ({ page }) => {
   await openDocs(page, '/charts/bar-chart');
   const group = page.locator('[data-prop-group]').nth(2);

@@ -48,6 +48,7 @@ export const ROUTES = [
   '/charts/combo-chart',
   '/charts/calendar-heatmap',
   '/charts/stacked-area-chart',
+  '/charts/drill-down',
   '/components',
   '/themes',
   '/performance',

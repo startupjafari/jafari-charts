@@ -11,6 +11,7 @@ for (const scene of [
   'radar',
   'funnel',
   'treemap',
+  'motion',
 ]) {
   for (const theme of ['light', 'dark']) {
     test(`${scene} (${theme}) has no serious accessibility violations`, async ({ page }) => {
