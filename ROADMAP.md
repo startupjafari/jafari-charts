@@ -2,9 +2,10 @@
 
 Status legend: ✅ done · 🔄 in progress · ⏳ planned
 
-**1.0.0 (2026-12-03)** delivers Phases 1–6 and 8–9 below: 20 chart types plus `DrillDown`,
-SVG and Canvas renderers, themes, export, en/ru/kk, accessibility, SSR, and the
-documentation site with the playground. From 1.0 the public API follows Semantic
+**1.0.0 (2026-12-04)** delivers Phases 1–6 and 8–9 below: 31 chart types plus `DrillDown`,
+SVG, Canvas and WebGL renderers, themes, export (including PDF and JSON), plugins, Vue and
+Svelte adapters, en/ru/kk, accessibility, SSR, and the documentation site with the
+playground. From 1.0 the public API follows Semantic
 Versioning (see the README). Phase 7 (StudentHub) is outside this repository; what is
 left after 1.0 is listed under "After 1.0".
 
@@ -83,7 +84,7 @@ StudentHub's own build: chart chunks 124.8 → 51.6 KB gzip, long tasks while ho
 107 ms → 0, hover p95 33.3 → 16.8 ms at 4× CPU slowdown. Report:
 `docs/reports/jafari-charts-migration.md` in StudentHub.
 
-Remaining: `0.1.0` is on npm (published 2026-11-27); 1.0.0 is prepared on 2026-12-03. In
+Remaining: `0.1.0` is on npm (published 2026-11-27); 1.0.0 is published on 2026-12-04. In
 StudentHub, replace the temporary tarball install with the npm release —
 `@startupjafari/charts@^1.0.0` once it is published (StudentHub's 7-day
 `minimumReleaseAge` allows a release seven days after publishing, or with an exception for
