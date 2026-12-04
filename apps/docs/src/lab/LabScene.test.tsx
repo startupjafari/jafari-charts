@@ -15,10 +15,14 @@ function open(url: string) {
   );
 }
 
+/** How long a lazily loaded scene may take to appear (cold module graph in CI). */
+const LAZY = 10_000;
+
 /** The scene's title once its code has loaded (scenes are lazy chunks). */
 async function title() {
-  // The loading state shows the same title: wait for the scene itself.
-  await screen.findByRole('switch', { name: /./ });
+  // The loading state shows the same title: wait for the scene itself. The first scene of
+  // the file also compiles the site and the chunk, which takes seconds on a loaded runner.
+  await screen.findByRole('switch', { name: /./ }, { timeout: LAZY });
   return screen.getByRole('heading', { level: 1 }).textContent;
 }
 
@@ -33,7 +37,7 @@ beforeAll(() => {
 beforeEach(() => localStorage.clear());
 afterEach(() => localStorage.clear());
 
-describe('playground scenes inside the site', () => {
+describe('playground scenes inside the site', { timeout: 20_000 }, () => {
   it('opens a scene at #/playground/<scene> in the site shell', async () => {
     open('/?animation=off#/playground/gallery');
     expect(await title()).toBe('Gallery');
