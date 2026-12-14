@@ -73,7 +73,7 @@ describe('axis ticks', () => {
   it('thins and truncates long category labels', () => {
     const labels = Array.from(
       { length: 40 },
-      (_, i) => `Al-Farabi Kazakh National University ${i}`,
+      (_, i) => `Ak-Zhaiyk Steppe National University ${i}`,
     );
     const scale = createBandScale({ domain: labels, range: [0, 400] });
     const ticks = bandTicks({ scale, direction: 'x', fontSize: 11 });
@@ -170,17 +170,17 @@ describe('computeCartesianFrame', () => {
 
 const width = (text: string) => estimateTextWidth(text, 11);
 const UNIVERSITIES = [
-  'Казахская национальная академия искусств',
-  'Казахская национальная аграрная исследовательский университет',
-  'Казахский национальный университет имени аль-Фараби',
-  'Евразийский национальный университет имени Л. Н. Гумилёва',
-  'Satbayev University',
+  'Приречная национальная академия искусств',
+  'Приречная национальная аграрная исследовательский университет',
+  'Приречный национальный университет долины Ак-Жайык',
+  'Северо-Степной национальный университет права и экономики',
+  'Baitoru University',
 ];
 
 describe('wrapText', () => {
   it('keeps text that fits on one line unchanged', () => {
-    expect(wrapText('Satbayev University', 200, 2, 11)).toEqual({
-      lines: ['Satbayev University'],
+    expect(wrapText('Baitoru University', 200, 2, 11)).toEqual({
+      lines: ['Baitoru University'],
       cut: -1,
     });
   });
@@ -189,10 +189,10 @@ describe('wrapText', () => {
     const a = wrapText(UNIVERSITIES[0]!, 160, 2, 11);
     const b = wrapText(UNIVERSITIES[1]!, 160, 2, 11);
     expect(a).toEqual({
-      lines: ['Казахская национальная', 'академия искусств'],
+      lines: ['Приречная национальная', 'академия искусств'],
       cut: -1,
     });
-    expect(b.lines[0]).toBe('Казахская национальная');
+    expect(b.lines[0]).toBe('Приречная национальная');
     expect(b.lines[1]).toMatch(/^аграрная/);
     for (const name of UNIVERSITIES) {
       for (const line of wrapText(name, 160, 2, 11).lines)
@@ -201,15 +201,15 @@ describe('wrapText', () => {
   });
 
   it('breaks after a hyphen inside a word', () => {
-    expect(wrapText('имени аль-Фараби', width('имени аль-'), 2, 11).lines).toEqual([
-      'имени аль-',
-      'Фараби',
+    expect(wrapText('парк Северо-Степной', width('парк Северо-'), 2, 11).lines).toEqual([
+      'парк Северо-',
+      'Степной',
     ]);
   });
 
   it('balances the lines instead of filling the first one', () => {
-    expect(wrapText('Al-Farabi Kazakh National University', 180, 2, 11).lines).toEqual([
-      'Al-Farabi Kazakh',
+    expect(wrapText('Ak-Zhaiyk Steppe National University', 180, 2, 11).lines).toEqual([
+      'Ak-Zhaiyk Steppe',
       'National University',
     ]);
   });
@@ -268,8 +268,8 @@ describe('wrapped category ticks', () => {
     });
     // (40 − 2) / 13.2 → 2 lines fit even though 3 are allowed.
     expect(tall.map((t) => t.lines?.length ?? 1)).toEqual([2, 2, 2, 2, 1]);
-    expect(tall[0]!.lines).toEqual(['Казахская национальная', 'академия искусств']);
-    expect(tall[0]!.label).toBe('Казахская национальная академия искусств');
+    expect(tall[0]!.lines).toEqual(['Приречная национальная', 'академия искусств']);
+    expect(tall[0]!.label).toBe('Приречная национальная академия искусств');
     expect(
       bandTicks({
         scale: scaleWithStep(UNIVERSITIES, 60),
@@ -299,7 +299,7 @@ describe('wrapped category ticks', () => {
       maxLines: 2,
     });
     expect(ticks).toHaveLength(UNIVERSITIES.length);
-    expect(ticks[0]!.lines).toEqual(['Казахская национальная', 'академия искусств']);
+    expect(ticks[0]!.lines).toEqual(['Приречная национальная', 'академия искусств']);
     for (const t of ticks)
       for (const l of t.lines ?? [t.label]) expect(width(l)).toBeLessThanOrEqual(137);
     // Without wrapping the same axis is thinned.
@@ -317,7 +317,7 @@ describe('wrapped category ticks', () => {
       maxLines: 2,
     });
     expect(ticks).toHaveLength(UNIVERSITIES.length);
-    expect(ticks[1]!.lines![0]).toBe('Казахская');
+    expect(ticks[1]!.lines![0]).toBe('Приречная');
     expect(ticks[1]!.lines![1]!.endsWith('…')).toBe(true);
     // Shortened lines stop minGap (8 px) short of the 87 px line to keep neighbours apart.
     for (const t of ticks)
@@ -351,12 +351,12 @@ describe('wrapped category ticks', () => {
     const tick: AxisTick = {
       value: 0,
       position: 0,
-      label: 'Казахская национальная академия искусств',
-      lines: ['Казахская национальная', 'академия искусств'],
+      label: 'Приречная национальная академия искусств',
+      lines: ['Приречная национальная', 'академия искусств'],
       anchor: 'middle',
     };
-    expect(tickLabelWidth(tick, 11)).toBe(width('Казахская национальная'));
-    expect(maxLabelWidth([tick], 11)).toBe(width('Казахская национальная'));
+    expect(tickLabelWidth(tick, 11)).toBe(width('Приречная национальная'));
+    expect(maxLabelWidth([tick], 11)).toBe(width('Приречная национальная'));
   });
 });
 
@@ -387,7 +387,7 @@ describe('computeCartesianFrame with wrapped labels', () => {
         width: 600,
         height: 120,
         x: { kind: 'linear', domain: [0, 100] },
-        y: { kind: 'band', labels: [UNIVERSITIES[2]!, 'Satbayev University'], maxLines },
+        y: { kind: 'band', labels: [UNIVERSITIES[2]!, 'Baitoru University'], maxLines },
       }).plot.x;
     expect(one(2)).toBeLessThan(one(1) - 10);
   });

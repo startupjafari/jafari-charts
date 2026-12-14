@@ -388,7 +388,18 @@ the normal condition only (software rendering, no GPU), so treat it as indicativ
 
 ## Development
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) and [ARCHITECTURE.md](ARCHITECTURE.md).
+The repository has one entry point for running it: `deploy.sh`.
+
+```bash
+./deploy.sh doctor      # Node 24 (via nvm), pnpm, free ports
+./deploy.sh up          # docs site + playground on http://localhost:5180 (background)
+./deploy.sh up storybook
+./deploy.sh status      # what runs and where; ./deploy.sh logs, ./deploy.sh down
+./deploy.sh test        # the CI quality checks
+```
+
+`./deploy.sh help` lists every command. See [DEVELOPMENT.md](DEVELOPMENT.md) and
+[ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## License
 

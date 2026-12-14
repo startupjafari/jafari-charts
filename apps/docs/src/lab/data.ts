@@ -47,13 +47,14 @@ export const registrations = months.map((m, i) => ({
   admins: 4 + (i % 4),
 }));
 
+/** Survey scores of fictional universities (invented names). */
 export const universities = [
-  { name: 'Al-Farabi Kazakh National University', score: 92 },
-  { name: 'Nazarbayev University', score: 89 },
-  { name: 'L.N. Gumilyov Eurasian National University', score: 84 },
-  { name: 'Satbayev University', score: 81 },
-  { name: 'KIMEP University', score: 76 },
-  { name: 'Astana IT University', score: 72 },
+  { name: 'Northern Steppe National University', score: 91 },
+  { name: 'Aqtal University', score: 87 },
+  { name: 'Central Plains Interregional State University', score: 84 },
+  { name: 'Baitoru Technical University', score: 79 },
+  { name: 'Sarybel Business Institute', score: 77 },
+  { name: 'Qyzyltal IT University', score: 70 },
 ];
 
 export const complaints = [

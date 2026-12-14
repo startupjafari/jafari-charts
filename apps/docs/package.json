@@ -5,9 +5,9 @@
   "type": "module",
   "description": "Documentation website for Jafari Charts, built only with Jafari Charts.",
   "scripts": {
-    "dev": "vite --port 5180",
+    "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview --port 5180",
+    "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

@@ -24,6 +24,9 @@ packages/charts/README.md
 /https:/
 
 # Release tarballs (pnpm pack output for GitHub releases)
-/release/
 release/
 benchmarks/results/partial.json
+
+# deploy.sh: local state and settings
+.deploy/
+deploy.env

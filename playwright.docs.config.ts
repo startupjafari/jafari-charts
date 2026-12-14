@@ -26,7 +26,7 @@ export default defineConfig({
     },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
-  // `--bypass-lock`: a `pnpm dev:docs` server may already be running for this project.
+  // `--bypass-lock`: a `./deploy.sh up` server may already be running for this project.
   webServer: {
     command: `node node_modules/vite/bin/vite.js apps/docs --port ${PORT} --strictPort --bypass-lock`,
     port: PORT,
