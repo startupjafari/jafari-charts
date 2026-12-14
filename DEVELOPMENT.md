@@ -111,7 +111,9 @@ npm trusted publishing for them before their first release.
    tests, build, size budgets, `pack:check`: tarball contents, then a consumer project
    that installs the tarballs and server-renders from them and type-checks every subpath
    with `moduleResolution` node16 and bundler, once with React 19 and once with 18).
-3. Commit `chore(release): x.y.z`, push it and wait for CI. Then tag and push the tag:
+3. Commit `chore(release): x.y.z` on a branch from `develop`, merge it into `develop`, then
+   merge `develop` into `main` (pull request, CI green — see [CONTRIBUTING.md](CONTRIBUTING.md)).
+   Then tag `main` and push the tag:
 
    ```bash
    git tag -a vx.y.z -m "Jafari Charts x.y.z" && git push origin vx.y.z
