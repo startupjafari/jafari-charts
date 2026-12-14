@@ -22,6 +22,13 @@ migration note.
   `test:visual*` and `test:e2e:all` package scripts call it) and the root `dev`,
   `dev:docs` and `storybook` package scripts (now `./deploy.sh up [docs|storybook]`).
 
+### Documentation
+
+- The sample data of the docs site, the playground and Storybook names only invented
+  organisations: the real universities and browser brands (with made-up figures) are
+  replaced by fictional universities and traffic sources. Temperatures, user growth and
+  the Storybook series have realistic noise, seasonality and weekend dips.
+
 ## [1.0.0] - 2026-12-04
 
 The first stable release. From this version on the public API follows Semantic
