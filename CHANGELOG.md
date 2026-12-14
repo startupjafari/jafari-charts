@@ -8,6 +8,20 @@ migration note.
 
 ## [Unreleased]
 
+### Development
+
+- `deploy.sh` in the repository root is the single entry point for running the project:
+  `up`/`down`/`restart`/`status`/`logs`/`reset` for the docs site (`docs`, default) and
+  Storybook (`storybook`) as background dev servers with configurable ports
+  (`DEPLOY_PORT_DOCS`, `DEPLOY_PORT_STORYBOOK`), plus `doctor`, `config`, `build`, `test`
+  (`--e2e`, `--visual` in the pinned Playwright image) and `switch <ref>`. Settings come
+  from `deploy.env` (see `deploy.env.example`) and `DEPLOY_*` variables; state lives in
+  `.deploy/`. `server`, `seed` and `unseed` exit with code 2: the project has no server
+  form and no runtime data. The packages are unchanged.
+- Removed `scripts/e2e-docker.sh` (now `./deploy.sh test --e2e` / `--visual`; the
+  `test:visual*` and `test:e2e:all` package scripts call it) and the root `dev`,
+  `dev:docs` and `storybook` package scripts (now `./deploy.sh up [docs|storybook]`).
+
 ## [1.0.0] - 2026-12-04
 
 The first stable release. From this version on the public API follows Semantic

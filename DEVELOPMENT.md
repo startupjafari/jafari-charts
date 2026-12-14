@@ -2,35 +2,68 @@
 
 ## Requirements
 
-- Node.js 24 (`.nvmrc`; Node ≥ 22.12 works). With nvm: `nvm use` in the repo.
+- Node.js 24 (`.nvmrc`; Node ≥ 22.12 works). `deploy.sh` switches to it through nvm.
 - pnpm 12 (`packageManager` field).
-- Playwright Chromium for e2e/visual tests: `pnpm exec playwright install chromium`
+- curl (for `./deploy.sh status`); Docker for the browser suites in the pinned Playwright
+  image (`./deploy.sh test --e2e`, `--visual`).
+- Playwright Chromium for local e2e runs: `pnpm exec playwright install chromium`
   (the pinned Playwright 1.64.1 matches the browser already used by StudentHub).
 
-## Commands
+`./deploy.sh doctor` checks all of it and that the ports are free.
 
-| Task                                 | Command                                      |
-| ------------------------------------ | -------------------------------------------- |
-| Install                              | `pnpm install`                               |
-| Site: docs + playground (one app)    | `pnpm dev` → http://localhost:5180           |
-| Unit + component + SSR tests         | `pnpm test` (`pnpm test:watch`)              |
-| Coverage                             | `pnpm test:coverage`                         |
-| E2E / visual / a11y                  | `pnpm test:e2e`                              |
-| Docs site E2E / a11y                 | `pnpm test:e2e:docs`                         |
-| Docs site visual baselines           | `pnpm test:visual:docs` (`…:update`, Docker) |
-| Type check                           | `pnpm typecheck`                             |
-| Lint / format                        | `pnpm lint`, `pnpm format`                   |
-| Build packages                       | `pnpm build`                                 |
-| Bundle budgets                       | `pnpm size` (after `pnpm build`)             |
-| Package contents                     | `pnpm pack:check`                            |
-| Benchmarks                           | `pnpm bench`                                 |
-| vs Chart.js, ECharts, uPlot          | `pnpm bench:compare` (Docker, `--quick`)     |
-| Performance targets (exit 1 on miss) | `pnpm bench:targets` (Docker)                |
-| Everything CI runs                   | `pnpm check`                                 |
+## Running
 
-Tests and dev servers resolve workspace packages to their TypeScript sources
+Everything that starts, stops or switches the project goes through `deploy.sh` in the
+repository root (`./deploy.sh help` lists it). Two components: `docs` — the site with the
+documentation and the playground (default) — and `storybook`; `all` means both.
+
+| Task                                     | Command                                                   |
+| ---------------------------------------- | --------------------------------------------------------- |
+| Check tools, versions, free ports        | `./deploy.sh doctor`                                      |
+| Start the site (background)              | `./deploy.sh up` → http://localhost:5180                  |
+| Start Storybook / both                   | `./deploy.sh up storybook` (:6006) / `./deploy.sh up all` |
+| What runs, where                         | `./deploy.sh status`                                      |
+| Follow a log                             | `./deploy.sh logs [docs\|storybook]` (`--no-follow`)      |
+| Stop                                     | `./deploy.sh down [docs\|storybook\|all]`                 |
+| Stop and drop logs, build output, caches | `./deploy.sh reset [component] [--yes]`                   |
+| Build packages, static site, Storybook   | `./deploy.sh build`                                       |
+| Everything the CI quality job runs       | `./deploy.sh test`                                        |
+| Browser suites in the CI Docker image    | `./deploy.sh test --e2e [playwright args]`                |
+| Visual baselines (Docker)                | `./deploy.sh test --visual [--update-snapshots]`          |
+| Another branch or tag, and back          | `./deploy.sh switch <ref>`, `./deploy.sh switch -`        |
+| Effective settings                       | `./deploy.sh config`                                      |
+
+`up` installs the dependencies when `node_modules` is missing; `switch` refuses to run with
+local changes, reinstalls them when the lockfile differs and rebuilds (`DEPLOY_SKIP_BUILD=1`
+skips that). Ports and other settings: copy `deploy.env.example` to `deploy.env`, or set the
+`DEPLOY_*` variables in the environment (for example `DEPLOY_PORT_DOCS=5190 ./deploy.sh up`).
+Pid files and logs live in `.deploy/`. `./deploy.sh build` leaves the static site in
+`apps/docs/dist` (relative URLs, servable from any sub-path); it is not deployed anywhere,
+so `./deploy.sh server` exits with code 2. The sample datasets of the site and Storybook
+are part of their source, so there is no `seed` either.
+
+Dev servers and tests resolve workspace packages to their TypeScript sources
 (`@startupjafari/source` export condition), so no build is needed while developing.
 `pnpm size` and `pnpm pack:check` measure the built `dist` output.
+
+## Individual checks
+
+| Task                                 | Command                                                             |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| Install                              | `pnpm install` (done by `deploy.sh` when missing)                   |
+| Unit + component + SSR tests         | `pnpm test` (`pnpm test:watch`)                                     |
+| Coverage                             | `pnpm test:coverage`                                                |
+| E2E / visual / a11y (local Chromium) | `pnpm test:e2e`                                                     |
+| Docs site E2E / a11y                 | `pnpm test:e2e:docs`                                                |
+| Docs site visual baselines           | `pnpm test:visual:docs` (`…:update`; via `deploy.sh test --visual`) |
+| Type check                           | `pnpm typecheck`                                                    |
+| Lint / format                        | `pnpm lint`, `pnpm format`                                          |
+| Build packages                       | `pnpm build`                                                        |
+| Bundle budgets                       | `pnpm size` (after `pnpm build`)                                    |
+| Package contents                     | `pnpm pack:check`                                                   |
+| Benchmarks                           | `pnpm bench`                                                        |
+| vs Chart.js, ECharts, uPlot          | `pnpm bench:compare` (Docker, `--quick`)                            |
+| Performance targets (exit 1 on miss) | `pnpm bench:targets` (Docker)                                       |
 
 ## Layout
 
@@ -49,7 +82,7 @@ apps/docs         the site: documentation, chart builder and the playground scen
 benchmarks        size and performance scripts, committed results
 benchmarks/compare  Benchmark Lab: one page per library, harness, runner (COMPARE.md)
 tests/e2e         Playwright tests
-scripts           build helpers (vite-lib, size, pack-check, screenshots)
+scripts           build helpers (vite-lib, size, pack-check, release, screenshots)
 ```
 
 ## Conventions
@@ -178,7 +211,7 @@ npm trusted publishing for them before their first release.
 - Benchmarks: benchmarks/results/REPORT.md (browser), core.json (µs-level hit
   tests), leak check (no leak). Two performance fixes came from them: canvas
   path flushing and separate static/interactive SVG layers.
-- Storybook (`pnpm storybook`), docs site (`pnpm dev:docs`, 33 routes), CI.
+- Storybook, docs site (33 routes), CI.
 
 #### StudentHub analysis (read-only, Phase 7 preparation)
 
