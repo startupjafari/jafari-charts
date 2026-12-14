@@ -11,18 +11,18 @@ const roles = [
   { role: 'Curators', count: 340 },
   { role: 'Admins', count: 58 },
 ];
-const browsers = [
-  { name: 'Chrome', share: 61 },
-  { name: 'Safari', share: 19 },
-  { name: 'Edge', share: 9 },
-  { name: 'Firefox', share: 6 },
-  { name: 'Other', share: 5 },
+const channels = [
+  { name: 'Search', share: 43 },
+  { name: 'Direct', share: 26 },
+  { name: 'Referral', share: 15 },
+  { name: 'Email', share: 10 },
+  { name: 'Other', share: 6 },
 ];
 
 const CARDS = defineCards({
   en: {
     donut: { title: 'Donut chart', description: 'User roles, with the total in the centre.' },
-    pie: { title: 'Pie chart', description: 'Browser share with a legend.' },
+    pie: { title: 'Pie chart', description: 'Traffic sources with a legend.' },
     outside: {
       title: 'Pie chart (outside labels)',
       description: 'Labels with leader lines instead of a legend.',
@@ -33,7 +33,7 @@ const CARDS = defineCards({
   },
   ru: {
     donut: { title: 'Кольцевая диаграмма', description: 'Роли пользователей и итог в центре.' },
-    pie: { title: 'Круговая диаграмма', description: 'Доли браузеров с легендой.' },
+    pie: { title: 'Круговая диаграмма', description: 'Источники трафика с легендой.' },
     outside: {
       title: 'Круговая диаграмма (внешние подписи)',
       description: 'Подписи с выносными линиями вместо легенды.',
@@ -53,7 +53,7 @@ const CARDS = defineCards({
       title: 'Сақиналы диаграмма',
       description: 'Пайдаланушы рөлдері, ортасында жалпы саны.',
     },
-    pie: { title: 'Дөңгелек диаграмма', description: 'Браузерлердің үлесі, шартты белгілерімен.' },
+    pie: { title: 'Дөңгелек диаграмма', description: 'Трафик көздері, шартты белгілерімен.' },
     outside: {
       title: 'Дөңгелек диаграмма (сыртқы жазулар)',
       description: 'Шартты белгілердің орнына сілтеме сызықтары бар жазулар.',
@@ -111,11 +111,11 @@ export function Polar() {
             <DonutChart data={roles} labelKey="role" valueKey="count" animation={animation} />
           </Card>
           <Card {...card('pie')}>
-            <PieChart data={browsers} labelKey="name" valueKey="share" animation={animation} />
+            <PieChart data={channels} labelKey="name" valueKey="share" animation={animation} />
           </Card>
           <Card {...card('outside')}>
             <PieChart
-              data={browsers}
+              data={channels}
               labelKey="name"
               valueKey="share"
               labels="outside"

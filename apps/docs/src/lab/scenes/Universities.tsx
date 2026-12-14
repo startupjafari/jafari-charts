@@ -5,29 +5,29 @@ import { useAnimation } from '../context';
 import { Hint, ScenePage } from '../scene-page';
 import { ChartCard as Card, CardGrid } from '../../ui/chart-card';
 
-// Long Russian/Kazakh university names: wrapped category labels, per-bar colours, integer
+// Long Russian names of fictional universities: wrapped category labels, per-bar colours, integer
 // counts and orientation-independent axis props (#/playground/universities).
 const universities = [
   {
-    name: 'Казахская национальная академия искусств имени Т. Жургенова',
+    name: 'Приречная национальная академия искусств, музыки и дизайна',
     users: 412,
     complaints: 2,
   },
   {
-    name: 'Казахский национальный аграрный исследовательский университет',
+    name: 'Приречный национальный аграрный исследовательский университет',
     users: 655,
     complaints: 1,
   },
-  { name: 'Казахский национальный университет имени аль-Фараби', users: 1840, complaints: 0 },
+  { name: 'Степной национальный университет естественных наук', users: 1840, complaints: 0 },
   {
-    name: 'Евразийский национальный университет имени Л. Н. Гумилёва',
+    name: 'Северо-Степной национальный университет права и экономики',
     users: 1312,
     complaints: 2,
   },
-  { name: 'Казахстанско-Британский технический университет', users: 590, complaints: 1 },
-  { name: 'Satbayev University', users: 970, complaints: 0 },
+  { name: 'Приозёрный международный технический университет', users: 590, complaints: 1 },
+  { name: 'Baitoru Technical University', users: 970, complaints: 0 },
 ];
-const OWN = 'Казахский национальный университет имени аль-Фараби';
+const OWN = 'Степной национальный университет естественных наук';
 
 const CARDS = defineCards({
   en: {

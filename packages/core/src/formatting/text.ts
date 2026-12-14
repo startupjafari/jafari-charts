@@ -59,7 +59,7 @@ const isLetter = (ch: string | undefined): boolean =>
 
 /**
  * Breaks `text` into at most `maxLines` lines whose estimated width fits `maxWidth`, at
- * spaces and after hyphens inside words ("аль-Фараби"). Lines are balanced (the narrowest
+ * spaces and after hyphens inside words ("Северо-Степной"). Lines are balanced (the narrowest
  * width that needs no extra line). Text that still does not fit ends the last line with an
  * ellipsis; a single word wider than a line is shortened with one. Shortened lines fill
  * their width completely: `cutWidth` lets them stop short of it (e.g. to keep neighbouring

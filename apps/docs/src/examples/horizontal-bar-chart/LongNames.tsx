@@ -1,19 +1,19 @@
 import { HorizontalBarChart } from '@startupjafari/charts';
 
 const universities = [
-  { id: 'kaznu', name: 'Казахский национальный университет имени аль-Фараби', users: 1840 },
-  { id: 'enu', name: 'Евразийский национальный университет имени Л. Н. Гумилёва', users: 1312 },
-  { id: 'satbayev', name: 'Satbayev University', users: 970 },
+  { id: 'steppe', name: 'Степной национальный университет естественных наук', users: 1840 },
+  { id: 'north', name: 'Северо-Степной национальный университет права и экономики', users: 1312 },
+  { id: 'baitoru', name: 'Baitoru Technical University', users: 970 },
   {
-    id: 'kazatu',
-    name: 'Казахский национальный аграрный исследовательский университет',
+    id: 'agri',
+    name: 'Приречный национальный аграрный исследовательский университет',
     users: 655,
   },
-  { id: 'kbtu', name: 'Казахстанско-Британский технический университет', users: 590 },
-  { id: 'kaznai', name: 'Казахская национальная академия искусств имени Т. Жургенова', users: 412 },
+  { id: 'tech', name: 'Приозёрный международный технический университет', users: 590 },
+  { id: 'arts', name: 'Приречная национальная академия искусств, музыки и дизайна', users: 412 },
 ];
 
-const OWN = 'enu';
+const OWN = 'north';
 
 /**
  * Long names wrap at word boundaries onto two lines. `colorBy` highlights one bar;

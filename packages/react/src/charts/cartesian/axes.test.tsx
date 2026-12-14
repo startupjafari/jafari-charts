@@ -5,10 +5,10 @@ import { ScatterChart } from '../scatter/ScatterChart';
 import { BarChart, ComboChart, HorizontalBarChart, LineChart } from './charts';
 
 const universities = [
-  { name: 'Казахская национальная академия искусств имени Т. Жургенова', users: 2 },
-  { name: 'Казахская национальная аграрная исследовательский университет', users: 1 },
-  { name: 'Казахский национальный университет имени аль-Фараби', users: 0 },
-  { name: 'Satbayev University', users: 2 },
+  { name: 'Приречная национальная академия искусств, музыки и дизайна', users: 2 },
+  { name: 'Приречная национальная аграрная исследовательский университет', users: 1 },
+  { name: 'Приречный национальный университет долины Ак-Жайык', users: 0 },
+  { name: 'Baitoru University', users: 2 },
 ];
 
 type Position = 'bottom' | 'left' | 'right';
@@ -44,7 +44,7 @@ describe('axis props in horizontal charts', () => {
     );
     expect(axis(hideValues.container, 'bottom')).toBeNull();
     expect(tickLabels(hideValues.container, 'left')).toHaveLength(universities.length);
-    expect(tickLabels(hideValues.container, 'left')[3]).toBe('Satbayev University');
+    expect(tickLabels(hideValues.container, 'left')[3]).toBe('Baitoru University');
     hideValues.unmount();
 
     const hideCategories = render(
@@ -117,10 +117,10 @@ describe('wrapped category labels', () => {
     );
     const labels = tickLabels(container, 'left');
     expect(labels).toEqual([
-      'Казахская национальная академия / искусств имени Т. Жургенова',
-      'Казахская национальная аграрная / исследовательский университет',
-      'Казахский национальный / университет имени аль-Фараби',
-      'Satbayev University',
+      'Приречная национальная академия / искусств, музыки и дизайна',
+      'Приречная национальная аграрная / исследовательский университет',
+      'Приречный национальный / университет долины Ак-Жайык',
+      'Baitoru University',
     ]);
     const spans = axis(container, 'left')?.querySelectorAll('text')[0]?.querySelectorAll('tspan');
     expect(Array.from(spans ?? [], (s) => s.getAttribute('dy'))).toEqual(['-0.6em', '1.2em']);
@@ -166,8 +166,8 @@ describe('wrapped category labels', () => {
     const labels = tickLabels(container, 'bottom');
     expect(labels).toHaveLength(universities.length);
     // The shortened line stops `minGap` short of the category width.
-    expect(labels[0]).toBe('Казахская национальная / академия искусств им…');
-    expect(labels[3]).toBe('Satbayev University');
+    expect(labels[0]).toBe('Приречная национальная / академия искусств, м…');
+    expect(labels[3]).toBe('Baitoru University');
     const spans = axis(container, 'bottom')?.querySelectorAll('text')[0]?.querySelectorAll('tspan');
     expect(Array.from(spans ?? [], (s) => s.getAttribute('dy'))).toEqual(['0em', '1.2em']);
   });

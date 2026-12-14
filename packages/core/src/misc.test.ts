@@ -116,7 +116,7 @@ describe('messages', () => {
 describe('text estimation', () => {
   it('is monotonic and truncates with an ellipsis', () => {
     expect(estimateTextWidth('MMMM')).toBeGreaterThan(estimateTextWidth('iiii'));
-    const t = truncateText('Satbayev University of Technology', 80, 12);
+    const t = truncateText('Baitoru University of Technology', 80, 12);
     expect(t.endsWith('…')).toBe(true);
     expect(estimateTextWidth(t, 12)).toBeLessThanOrEqual(80);
     expect(truncateText('short', 200)).toBe('short');

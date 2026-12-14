@@ -48,15 +48,21 @@ export const activity = students.map((s, i) => ({
   staff: staff[i] ?? 0,
 }));
 
-/** Daily temperatures with missing readings (null) and values below zero. */
-export const temperature = Array.from({ length: 60 }, (_, i) => {
-  const base = -8 + i * 0.35 + Math.sin(i / 4) * 3;
-  return {
-    date: isoDay(i, Date.UTC(2025, 1, 1)),
-    almaty: i >= 18 && i <= 22 ? null : Math.round((base + 4) * 10) / 10,
-    astana: i >= 40 && i <= 43 ? null : Math.round((base - 3) * 10) / 10,
-  };
-});
+/**
+ * Daily mean temperatures, February–March: the seasonal warming, multi-day warm and cold
+ * spells, day-to-day noise, values below zero and missing readings (null).
+ */
+export const temperature = (() => {
+  const r = random(29);
+  return Array.from({ length: 60 }, (_, i) => {
+    const base = -8 + i * 0.35 + Math.sin(i / 4) * 3;
+    return {
+      date: isoDay(i, Date.UTC(2025, 1, 1)),
+      almaty: i >= 18 && i <= 22 ? null : Math.round((base + 4 + (r() - 0.5) * 3) * 10) / 10,
+      astana: i >= 40 && i <= 43 ? null : Math.round((base - 3 + (r() - 0.5) * 4) * 10) / 10,
+    };
+  });
+})();
 
 /** `n` hourly readings of server load (%), for zoom and canvas examples. */
 export function serverLoad(n: number) {
@@ -102,13 +108,14 @@ export const revenue = MONTHS.map((month, i) => ({
   margin: Math.round(18 + Math.sin(i / 2.2) * 6 + i * 0.6),
 }));
 
+/** Survey scores of fictional universities (invented names). */
 export const universities = [
-  { name: 'Al-Farabi Kazakh National University', score: 92 },
-  { name: 'Nazarbayev University', score: 89 },
-  { name: 'L.N. Gumilyov Eurasian National University', score: 84 },
-  { name: 'Satbayev University', score: 81 },
-  { name: 'KIMEP University', score: 76 },
-  { name: 'Astana IT University', score: 72 },
+  { name: 'Northern Steppe National University', score: 91 },
+  { name: 'Aqtal University', score: 87 },
+  { name: 'Central Plains Interregional State University', score: 84 },
+  { name: 'Baitoru Technical University', score: 79 },
+  { name: 'Sarybel Business Institute', score: 77 },
+  { name: 'Qyzyltal IT University', score: 70 },
 ];
 
 export const complaints = [
@@ -174,11 +181,23 @@ export const completion = [
 
 // ─── Dashboard ──────────────────────────────────────────────────────────────
 
-/** Registered users at the start of each month, two years. */
-export const userGrowth = Array.from({ length: 24 }, (_, i) => ({
-  month: new Date(Date.UTC(2024, i, 1)).toISOString().slice(0, 10),
-  users: Math.round(4200 * 1.055 ** i + Math.sin(i / 2) * 180),
-}));
+/**
+ * Registered users at the start of each month, two years: growth that varies month to
+ * month, faster in September (the academic year) and slower in summer.
+ */
+export const userGrowth = (() => {
+  const r = random(37);
+  let users = 4200;
+  return Array.from({ length: 24 }, (_, i) => {
+    const month = i % 12;
+    const seasonal = month === 8 ? 0.06 : month >= 5 && month <= 7 ? -0.02 : 0;
+    if (i > 0) users *= 1 + 0.045 + seasonal + (r() - 0.5) * 0.03;
+    return {
+      month: new Date(Date.UTC(2024, i, 1)).toISOString().slice(0, 10),
+      users: Math.round(users),
+    };
+  });
+})();
 
 /** One year of daily logins: quieter weekends and holidays, busier exam weeks. */
 export const dailyLogins = (() => {
